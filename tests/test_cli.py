@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from patrimoine.cli import main
 
 
@@ -20,3 +22,21 @@ def test_consolidate_end_to_end_offline(tmp_path):
     assert report["by_entity"]["sci"] == 90000.0
     assert report["observation"]["kind"] == "concentration"
     assert report["observation"]["advisory"] is True
+
+
+def test_allocate_end_to_end_offline(tmp_path):
+    fixtures = Path(__file__).parent / "fixtures"
+    data = tmp_path / "data"
+    data.mkdir()
+    for name in ("group.yaml", "prices.yaml", "fx.yaml", "target.yaml"):
+        (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
+
+    rc = main(["allocate", "--data", str(data), "--offline", "--root", "robin"])
+    assert rc == 0
+
+    d = json.loads((data / "drift.json").read_text(encoding="utf-8"))
+    assert d["base_eur"] == 241000.0
+    assert sum(cd["delta_eur"] for cd in d["drifts"]) == pytest.approx(0.0, abs=1e-6)
+    assert d["drifts"][0]["asset_class"] == "real_estate"   # largest drift first
+    assert d["observation"]["kind"] == "drift"
+    assert d["observation"]["advisory"] is True
