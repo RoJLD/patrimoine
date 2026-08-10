@@ -1,0 +1,21 @@
+entities:
+  - {id: robin,   name: Robin,   kind: personne_physique, fiscal_regime: IR}
+  - {id: holding, name: Holding, kind: holding,           fiscal_regime: IS}
+  - {id: sci,     name: SCI,     kind: sci,               fiscal_regime: IS}
+ownerships:
+  - {parent_id: robin,   child_id: holding, pct: 1.0}
+  - {parent_id: holding, child_id: sci,     pct: 0.60}
+accounts:
+  - {id: robin_crypto, entity_id: robin,   kind: crypto_wallet, label: "BTC wallet"}
+  - {id: robin_pea,    entity_id: robin,   kind: pea,           label: "PEA"}
+  - {id: robin_bank,   entity_id: robin,   kind: bank,          label: "Cash"}
+  - {id: holding_cto,  entity_id: holding, kind: cto,           label: "CTO"}
+  - {id: sci_immo,     entity_id: sci,     kind: real_estate,   label: "Appartement"}
+positions:
+  - {account_id: robin_crypto, instrument: BTC,       quantity: 0.5,   asset_class: crypto}
+  - {account_id: robin_pea,    instrument: CW8,       quantity: 100.0, asset_class: equity}
+  - {account_id: robin_bank,   instrument: EUR,       quantity: 20000.0, asset_class: cash}
+  - {account_id: holding_cto,  instrument: AAPL,      quantity: 50.0,  asset_class: equity}
+  - {account_id: sci_immo,     instrument: APPT_LYON, quantity: 1.0,   asset_class: real_estate}
+liabilities:
+  - {id: sci_loan, entity_id: sci, label: "Prêt immo", amount: 150000.0}
