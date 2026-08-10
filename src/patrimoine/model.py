@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 from enum import Enum
+
 from pydantic import BaseModel, field_validator, model_validator
 
 
@@ -102,7 +104,7 @@ class Group(BaseModel):
         return [x for x in self.liabilities if x.entity_id == entity_id]
 
     @model_validator(mode="after")
-    def _referential_integrity(self) -> "Group":
+    def _referential_integrity(self) -> Group:
         ids = self.entity_ids()
         account_ids = {a.id for a in self.accounts}
         for a in self.accounts:

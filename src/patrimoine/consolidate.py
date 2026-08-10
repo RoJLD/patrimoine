@@ -1,8 +1,9 @@
 from __future__ import annotations
-from dataclasses import dataclass, field
-from .model import Group, AssetClass, LiquidityTier
-from .valuation import PriceSource, FxConverter, value_position
 
+from dataclasses import dataclass
+
+from .model import AssetClass, Group, LiquidityTier
+from .valuation import FxConverter, PriceSource, value_position
 
 LIQUIDITY: dict[AssetClass, LiquidityTier] = {
     AssetClass.CRYPTO: LiquidityTier.LIQUID,

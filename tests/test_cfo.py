@@ -1,8 +1,8 @@
 import dataclasses
-from patrimoine.valuation import DictPriceSource, Money, StaticFx
-from patrimoine.consolidate import consolidate
-from patrimoine.cfo import CfoObservation, observe, observe_concentration
 
+from patrimoine.cfo import CfoObservation, observe, observe_concentration
+from patrimoine.consolidate import consolidate
+from patrimoine.valuation import DictPriceSource, Money, StaticFx
 
 PRICES = DictPriceSource({
     "BTC": Money(60000.0, "EUR"), "CW8": Money(20.0, "EUR"), "EUR": Money(1.0, "EUR"),

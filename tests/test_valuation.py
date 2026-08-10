@@ -1,9 +1,14 @@
 import pytest
-from patrimoine.model import Position, AssetClass
-from patrimoine.valuation import (
-    Money, DictPriceSource, CompositePriceSource, StaticFx, value_position,
-)
+
+from patrimoine.model import AssetClass, Position
 from patrimoine.sources.crypto import QuantMarketDataPriceSource
+from patrimoine.valuation import (
+    CompositePriceSource,
+    DictPriceSource,
+    Money,
+    StaticFx,
+    value_position,
+)
 
 
 def test_value_position_converts_to_eur():

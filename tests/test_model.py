@@ -1,7 +1,13 @@
 import pytest
+
 from patrimoine.model import (
-    Group, Entity, Ownership, Account, Position,
-    EntityKind, FiscalRegime, AccountKind, AssetClass,
+    Account,
+    AccountKind,
+    Entity,
+    EntityKind,
+    FiscalRegime,
+    Group,
+    Ownership,
 )
 
 

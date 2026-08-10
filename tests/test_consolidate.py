@@ -1,10 +1,12 @@
 import pytest
-from patrimoine.valuation import Money, DictPriceSource, StaticFx
+
 from patrimoine.consolidate import (
-    effective_ownership, standalone_net_worth, consolidate,
+    consolidate,
+    effective_ownership,
+    standalone_net_worth,
 )
 from patrimoine.model import AssetClass, LiquidityTier
-
+from patrimoine.valuation import DictPriceSource, Money, StaticFx
 
 PRICES = DictPriceSource({
     "BTC": Money(60000.0, "EUR"),
