@@ -50,8 +50,10 @@ explicitement flaggé, testé sans réseau, sans donnée réelle commitée.
   | real_estate × **IS** | **0.25** (IS) | ⚠️ amortissements non modélisés |
   | cash × * | **0.0** | |
 
-- **`LatentTax`** (frozen) : `instrument · asset_class · entity_id · gain_eur: float | None
-  · rate · tax_eur`.
+- Un breakdown **par position** (`LatentTax` : `instrument · asset_class · entity_id ·
+  gain_eur · rate · tax_eur`) a été envisagé mais **différé** — ③ livre l'agrégat
+  `TaxReport` (dont `by_entity` / `by_asset_class` / `unknown_cost_basis`) uniquement,
+  pas de type par position.
 - **`TaxReport`** : `gross_value_eur · latent_gain_eur · latent_tax_eur ·
   after_tax_net_worth_eur · by_entity: dict[str,float] · by_asset_class:
   dict[AssetClass,float] · unknown_cost_basis: list[str]`.

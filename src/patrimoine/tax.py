@@ -8,6 +8,16 @@ from .consolidate import effective_ownership
 from .model import AssetClass, FiscalRegime, Group
 from .valuation import FxConverter, PriceSource, value_position
 
+# Transparent ORDER-OF-MAGNITUDE defaults, NOT tax law. Indicative only — see
+# docs/specs/2026-08-10-patrimoine-latent-tax-design.md §3.6/§4 for what is
+# deliberately out of scope. Known simplifications baked into these numbers:
+#   - real_estate IR 0.362 (= 19% impot + 17.2% prelevements sociaux) ignores
+#     the duree-based abattements (progressive relief for long holding periods).
+#   - real_estate IS 0.25 ignores amortissements (depreciation deductions).
+#   - equity IR 0.30 (PFU flat tax) ignores the PEA nuance (tax-advantaged
+#     wrapper with its own regime).
+#   - there is no loss-offset modeled anywhere: a negative gain always yields
+#     tax 0.0, never a credit against other gains (see max(0.0, gain) below).
 DEFAULT_RATES: dict[AssetClass, dict[FiscalRegime, float]] = {
     AssetClass.CRYPTO: {FiscalRegime.IR: 0.30, FiscalRegime.IS: 0.25},
     AssetClass.EQUITY: {FiscalRegime.IR: 0.30, FiscalRegime.IS: 0.25},
