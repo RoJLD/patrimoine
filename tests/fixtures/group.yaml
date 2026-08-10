@@ -12,10 +12,10 @@ accounts:
   - {id: holding_cto,  entity_id: holding, kind: cto,           label: "CTO"}
   - {id: sci_immo,     entity_id: sci,     kind: real_estate,   label: "Appartement"}
 positions:
-  - {account_id: robin_crypto, instrument: BTC,       quantity: 0.5,   asset_class: crypto}
-  - {account_id: robin_pea,    instrument: CW8,       quantity: 100.0, asset_class: equity}
-  - {account_id: robin_bank,   instrument: EUR,       quantity: 20000.0, asset_class: cash}
-  - {account_id: holding_cto,  instrument: AAPL,      quantity: 50.0,  asset_class: equity}
-  - {account_id: sci_immo,     instrument: APPT_LYON, quantity: 1.0,   asset_class: real_estate}
+  - {account_id: robin_crypto, instrument: BTC,       quantity: 0.5,     asset_class: crypto,      cost_basis: 20000.0}
+  - {account_id: robin_pea,    instrument: CW8,       quantity: 100.0,   asset_class: equity,      cost_basis: 1500.0}
+  - {account_id: robin_bank,   instrument: EUR,       quantity: 20000.0, asset_class: cash,        cost_basis: 20000.0}
+  - {account_id: holding_cto,  instrument: AAPL,      quantity: 50.0,    asset_class: equity,      cost_basis: 6000.0}
+  - {account_id: sci_immo,     instrument: APPT_LYON, quantity: 1.0,     asset_class: real_estate, cost_basis: 250000.0}
 liabilities:
   - {id: sci_loan, entity_id: sci, label: "Prêt immo", amount: 150000.0}

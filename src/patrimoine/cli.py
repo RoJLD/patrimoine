@@ -6,9 +6,10 @@ import json
 from pathlib import Path
 
 from .allocation import compute_drift
-from .cfo import observe, observe_drift
+from .cfo import observe, observe_drift, observe_tax
 from .consolidate import consolidate
-from .loader import load_fx, load_group, load_prices, load_target
+from .loader import load_fx, load_group, load_prices, load_target, load_tax_rules
+from .tax import compute_latent_tax
 
 
 def _report_dict(report, observation) -> dict:
@@ -58,6 +59,28 @@ def _print_drift(d: dict) -> None:
     print("  observation :", d["observation"]["message"])
 
 
+def _tax_dict(tax, observation) -> dict:
+    return {
+        "gross_value_eur": tax.gross_value_eur,
+        "latent_gain_eur": tax.latent_gain_eur,
+        "latent_tax_eur": tax.latent_tax_eur,
+        "after_tax_net_worth_eur": tax.after_tax_net_worth_eur,
+        "by_entity": tax.by_entity,
+        "by_asset_class": {k.value: v for k, v in tax.by_asset_class.items()},
+        "unknown_cost_basis": tax.unknown_cost_basis,
+        "observation": dataclasses.asdict(observation),
+    }
+
+
+def _print_tax(d: dict) -> None:
+    print(f"Impôt latent indicatif : {d['latent_tax_eur']:,.0f} EUR  "
+          f"(net après impôt {d['after_tax_net_worth_eur']:,.0f} EUR)")
+    print("  par entité :", {k: round(v) for k, v in d["by_entity"].items()})
+    if d["unknown_cost_basis"]:
+        print("  sans prix d'acquisition (exclues) :", d["unknown_cost_basis"])
+    print("  observation :", d["observation"]["message"])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="patrimoine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -71,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
     a.add_argument("--root", default="robin", help="Entité racine")
     a.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
+
+    x = sub.add_parser("tax", help="Impôt latent indicatif sur le consolidé")
+    x.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    x.add_argument("--root", default="robin", help="Entité racine")
+    x.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     args = parser.parse_args(argv)
 
@@ -102,6 +130,21 @@ def main(argv: list[str] | None = None) -> int:
         d = _drift_dict(drift, observation)
         (data / "drift.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_drift(d)
+        return 0
+
+    if args.command == "tax":
+        data = Path(args.data)
+        group = load_group(data / "group.yaml")
+        prices = load_prices(data / "prices.yaml")
+        fx = load_fx(data / "fx.yaml")
+        rules = load_tax_rules(data / "tax_rules.yaml")
+        source = prices  # --offline: manual prices only
+        report = consolidate(group, args.root, source, fx)
+        tax = compute_latent_tax(group, args.root, source, fx, rules, report.net_worth_eur)
+        observation = observe_tax(tax)
+        d = _tax_dict(tax, observation)
+        (data / "tax.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+        _print_tax(d)
         return 0
 
     return 0

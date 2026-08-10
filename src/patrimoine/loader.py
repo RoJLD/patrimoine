@@ -5,7 +5,8 @@ from pathlib import Path
 import yaml
 
 from .allocation import TargetAllocation
-from .model import AssetClass, Group
+from .model import AssetClass, FiscalRegime, Group
+from .tax import TaxRuleSet
 from .valuation import DictPriceSource, Money, StaticFx
 
 
@@ -27,3 +28,16 @@ def load_fx(path: str | Path) -> StaticFx:
 def load_target(path: str | Path) -> TargetAllocation:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     return TargetAllocation(weights={AssetClass(k): float(v) for k, v in raw.items()})
+
+
+def load_tax_rules(path: str | Path) -> TaxRuleSet:
+    rules = TaxRuleSet.defaults()
+    p = Path(path)
+    if not p.exists():
+        return rules
+    raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    for ac_key, regimes in raw.items():
+        ac = AssetClass(ac_key)
+        for fr_key, value in regimes.items():
+            rules.rates.setdefault(ac, {})[FiscalRegime(fr_key)] = float(value)
+    return rules
