@@ -5,7 +5,15 @@ from patrimoine.consolidate import (
     effective_ownership,
     standalone_net_worth,
 )
-from patrimoine.model import AssetClass, LiquidityTier
+from patrimoine.model import (
+    AssetClass,
+    Entity,
+    EntityKind,
+    FiscalRegime,
+    Group,
+    LiquidityTier,
+    Ownership,
+)
 from patrimoine.valuation import DictPriceSource, Money, StaticFx
 
 PRICES = DictPriceSource({
@@ -49,3 +57,24 @@ def test_breakdowns_by_asset_class_and_liquidity(synthetic_group):
     # gross assets = 30000(btc)+2000(cw8)+20000(cash)+9000(aapl)+180000(immo) = 241000
     assert r.gross_assets_eur == pytest.approx(241000.0)
     assert r.liabilities_eur == pytest.approx(0.60 * 150000.0)
+
+
+def test_effective_ownership_terminates_on_cyclic_graph_defense_in_depth():
+    # Group itself rejects cycles (see test_model.py), so build one via model_construct
+    # to bypass that validation and prove effective_ownership has its own guard —
+    # defense in depth against ever being handed a bad graph.
+    g = Group.model_construct(
+        entities=[
+            Entity(id="a", name="A", kind=EntityKind.HOLDING, fiscal_regime=FiscalRegime.IS),
+            Entity(id="b", name="B", kind=EntityKind.HOLDING, fiscal_regime=FiscalRegime.IS),
+        ],
+        ownerships=[
+            Ownership(parent_id="a", child_id="b", pct=1.0),
+            Ownership(parent_id="b", child_id="a", pct=1.0),
+        ],
+        accounts=[],
+        positions=[],
+        liabilities=[],
+    )
+    # must terminate rather than loop forever; the target is unreachable so 0.0
+    assert effective_ownership(g, "a", "nonexistent") == 0.0

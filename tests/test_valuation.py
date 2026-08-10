@@ -34,6 +34,12 @@ def test_composite_source_falls_through_then_raises():
         comp.unit_price("UNKNOWN")
 
 
+def test_static_fx_raises_on_unknown_currency():
+    fx = StaticFx({})
+    with pytest.raises(KeyError):
+        fx.to_eur(100.0, "USD")
+
+
 def test_crypto_adapter_uses_injected_quote_fn_no_network():
     calls = []
     def fake_quote(instrument):

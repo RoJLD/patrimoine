@@ -19,9 +19,16 @@ def effective_ownership(group: Group, root_id: str, entity_id: str) -> float:
         return 1.0
     children = {(o.parent_id, o.child_id): o.pct for o in group.ownerships}
     # DFS from root, multiplying pct; assumes a tree (single path).
+    # Group rejects cyclic ownership graphs at construction time, but we still guard
+    # against revisiting a node here (defense in depth) so this terminates even if
+    # ever handed a bad graph.
     stack: list[tuple[str, float]] = [(root_id, 1.0)]
+    visited: set[str] = set()
     while stack:
         node, acc = stack.pop()
+        if node in visited:
+            continue
+        visited.add(node)
         for (p, c), pct in children.items():
             if p == node:
                 if c == entity_id:

@@ -40,3 +40,21 @@ def test_position_may_not_represent_another_entity(synthetic_group):
                            "quantity": 1.0, "asset_class": "equity"})
     with pytest.raises(ValueError):
         Group.model_validate(g)
+
+
+def test_cyclic_ownership_graph_is_rejected():
+    # holding -> sci and sci -> holding: no valid root, effective_ownership DFS would loop
+    with pytest.raises(ValueError):
+        Group(
+            entities=[
+                Entity(id="holding", name="Holding", kind=EntityKind.HOLDING,
+                       fiscal_regime=FiscalRegime.IS),
+                Entity(id="sci", name="SCI", kind=EntityKind.SCI, fiscal_regime=FiscalRegime.IS),
+            ],
+            ownerships=[
+                Ownership(parent_id="holding", child_id="sci", pct=0.60),
+                Ownership(parent_id="sci", child_id="holding", pct=0.10),
+            ],
+            accounts=[],
+            positions=[],
+        )

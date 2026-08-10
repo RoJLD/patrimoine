@@ -4,7 +4,7 @@ from pathlib import Path
 from patrimoine.cli import main
 
 
-def test_consolidate_end_to_end_offline(tmp_path, monkeypatch):
+def test_consolidate_end_to_end_offline(tmp_path):
     # copy the synthetic fixtures into a fake data dir
     fixtures = Path(__file__).parent / "fixtures"
     data = tmp_path / "data"

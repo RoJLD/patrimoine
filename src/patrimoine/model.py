@@ -114,6 +114,9 @@ class Group(BaseModel):
             if p.account_id not in account_ids:
                 raise ValueError(f"position references unknown account {p.account_id}")
             if p.instrument in ids:
+                # NAME HEURISTIC: colliding an instrument code with an entity id is only a
+                # guardrail. The real guarantee against double-counting is the convention
+                # that participations are modelled as Ownership edges, never as Positions.
                 raise ValueError(
                     f"position instrument {p.instrument!r} is an entity — "
                     "participations must be Ownership edges, not Positions"
@@ -124,7 +127,36 @@ class Group(BaseModel):
         for x in self.liabilities:
             if x.entity_id not in ids:
                 raise ValueError(f"liability {x.id} references unknown entity {x.entity_id}")
+        self._reject_cyclic_ownership()
         return self
+
+    def _reject_cyclic_ownership(self) -> None:
+        """Reject a cyclic ownership graph (edges parent_id -> child_id).
+
+        effective_ownership() walks this graph assuming a DAG (a tree, in practice);
+        a cycle would make that walk loop forever, so we fail loud here instead
+        (spec §3.4: fail-loud on invalid input). Detected via Kahn's algorithm:
+        if topological elimination cannot consume every entity, a cycle remains.
+        """
+        ids = self.entity_ids()
+        children_of: dict[str, list[str]] = {i: [] for i in ids}
+        in_degree: dict[str, int] = dict.fromkeys(ids, 0)
+        for o in self.ownerships:
+            children_of[o.parent_id].append(o.child_id)
+            in_degree[o.child_id] += 1
+
+        queue = [i for i in ids if in_degree[i] == 0]
+        resolved = 0
+        while queue:
+            node = queue.pop()
+            resolved += 1
+            for child in children_of[node]:
+                in_degree[child] -= 1
+                if in_degree[child] == 0:
+                    queue.append(child)
+
+        if resolved != len(ids):
+            raise ValueError("ownership graph has a cycle")
 
 
 def synthetic_group() -> Group:
