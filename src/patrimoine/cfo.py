@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .allocation import DriftReport
 from .consolidate import ConsolidatedReport
 
 
@@ -30,3 +31,19 @@ def observe_concentration(report: ConsolidatedReport) -> CfoObservation:
 
 def observe(report: ConsolidatedReport) -> CfoObservation:
     return observe_concentration(report)
+
+
+def observe_drift(drift: DriftReport) -> CfoObservation:
+    if not drift.drifts:
+        return CfoObservation(kind="drift", message="Aucune allocation à comparer.", metric=0.0)
+    top = drift.drifts[0]  # already sorted by |drift_pp| desc
+    direction = "surpondéré" if top.drift_pp > 0 else "sous-pondéré"
+    verb = "à alléger" if top.delta_eur < 0 else "à renforcer"
+    return CfoObservation(
+        kind="drift",
+        message=(
+            f"Dérive max : {top.asset_class.value} {direction} {top.drift_pp:+.1f}pp → "
+            f"{top.delta_eur:+,.0f} € {verb} (observation, aucune action)."
+        ),
+        metric=abs(top.drift_pp),
+    )

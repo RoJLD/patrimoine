@@ -1,5 +1,7 @@
 import dataclasses
 
+import pytest
+
 from patrimoine.cfo import CfoObservation, observe, observe_concentration
 from patrimoine.consolidate import consolidate
 from patrimoine.valuation import DictPriceSource, Money, StaticFx
@@ -36,3 +38,36 @@ def _dummy_report():
         by_entity={"robin": 100.0}, by_asset_class={AssetClass.CASH: 100.0},
         by_liquidity={LiquidityTier.LIQUID: 100.0},
     )
+
+
+def _drift_report():
+    from patrimoine.allocation import ClassDrift, DriftReport
+    from patrimoine.model import AssetClass
+    return DriftReport(base_eur=241000.0, drifts=[
+        ClassDrift(AssetClass.REAL_ESTATE, 0.7469, 0.20, 54.69, -131800.0),
+        ClassDrift(AssetClass.EQUITY, 0.0456, 0.40, -35.44, 85400.0),
+    ])
+
+
+def test_observe_drift_reports_largest_drift():
+    from patrimoine.cfo import observe_drift
+    obs = observe_drift(_drift_report())
+    assert obs.kind == "drift"
+    assert "real_estate" in obs.message
+    assert obs.metric == pytest.approx(54.69)
+
+
+def test_observe_drift_is_advisory_only():
+    from patrimoine.cfo import observe_drift
+    obs = observe_drift(_drift_report())
+    assert obs.advisory is True
+    field_names = {f.name for f in dataclasses.fields(CfoObservation)}
+    assert field_names.isdisjoint({"action", "order", "execute", "side", "quantity"})
+    assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))
+
+
+def test_observe_drift_empty_report():
+    from patrimoine.allocation import DriftReport
+    from patrimoine.cfo import observe_drift
+    obs = observe_drift(DriftReport(base_eur=0.0, drifts=[]))
+    assert obs.kind == "drift" and obs.metric == 0.0
