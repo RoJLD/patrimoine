@@ -71,3 +71,36 @@ def test_observe_drift_empty_report():
     from patrimoine.cfo import observe_drift
     obs = observe_drift(DriftReport(base_eur=0.0, drifts=[]))
     assert obs.kind == "drift" and obs.metric == 0.0
+
+
+def _tax_report(unknown=None):
+    from patrimoine.tax import TaxReport
+    return TaxReport(
+        gross_value_eur=241000.0, latent_gain_eur=43500.0, latent_tax_eur=11400.0,
+        after_tax_net_worth_eur=139600.0, by_entity={"robin": 3150.0},
+        by_asset_class={}, unknown_cost_basis=unknown or [],
+    )
+
+
+def test_observe_tax_reports_latent_tax_and_after_tax():
+    from patrimoine.cfo import observe_tax
+    obs = observe_tax(_tax_report())
+    assert obs.kind == "tax"
+    assert obs.metric == pytest.approx(11400.0)
+    assert "139" in obs.message  # after-tax net worth appears
+    assert "conseil fiscal" in obs.message  # indicative disclaimer
+
+
+def test_observe_tax_notes_unknown_positions():
+    from patrimoine.cfo import observe_tax
+    obs = observe_tax(_tax_report(unknown=["APPT_LYON"]))
+    assert "1" in obs.message
+
+
+def test_observe_tax_is_advisory_only():
+    from patrimoine.cfo import observe_tax
+    obs = observe_tax(_tax_report())
+    assert obs.advisory is True
+    names = {f.name for f in dataclasses.fields(CfoObservation)}
+    assert names.isdisjoint({"action", "order", "execute", "side", "quantity"})
+    assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))

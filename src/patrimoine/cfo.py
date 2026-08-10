@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .allocation import DriftReport
 from .consolidate import ConsolidatedReport
+from .tax import TaxReport
 
 
 @dataclass(frozen=True)
@@ -47,3 +48,14 @@ def observe_drift(drift: DriftReport) -> CfoObservation:
         ),
         metric=abs(top.drift_pp),
     )
+
+
+def observe_tax(tax: TaxReport) -> CfoObservation:
+    message = (
+        f"Impôt latent indicatif ~{tax.latent_tax_eur:,.0f} € → "
+        f"net après impôt ~{tax.after_tax_net_worth_eur:,.0f} € "
+        f"(indicatif, pas un conseil fiscal)."
+    )
+    if tax.unknown_cost_basis:
+        message += f" {len(tax.unknown_cost_basis)} position(s) sans prix d'acquisition, exclue(s)."
+    return CfoObservation(kind="tax", message=message, metric=tax.latent_tax_eur)
