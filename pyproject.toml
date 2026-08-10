@@ -1,0 +1,34 @@
+[project]
+name = "patrimoine"
+version = "0.1.0"
+description = "Multi-entity personal-wealth consolidation (reference implementation of the spine)."
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.6",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+# Live crypto valuation (rung 2+): the quant-marketdata adapter is INJECTABLE, so
+# tranche 1 neither imports nor needs it — kept an optional extra so the skeleton
+# installs offline. The git-URL pin is still declared (honours the L0-pin constraint).
+live = ["quant-marketdata @ git+https://github.com/RoJLD/quant-marketdata.git@v0.2.0"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+patrimoine = "patrimoine.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
