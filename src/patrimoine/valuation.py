@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
 
 from .model import Position
@@ -42,6 +42,28 @@ class CompositePriceSource:
                 return s.unit_price(instrument)
             except KeyError:
                 continue
+        raise KeyError(f"no source priced instrument {instrument!r}")
+
+
+class PriceUnavailable(Exception):
+    """A mapped instrument was routed to a live source but that source could not price it.
+    Distinct from KeyError (unmapped -> the composite falls through to manual): this PROPAGATES
+    (fail-loud), so a mapped-but-stale value is never served as if it were fresh."""
+
+
+@dataclass
+class ProvenanceSource:
+    children: list[tuple[str, PriceSource]]
+    provenance: dict[str, str] = field(default_factory=dict)
+
+    def unit_price(self, instrument: str) -> Money:
+        for name, src in self.children:
+            try:
+                m = src.unit_price(instrument)
+            except KeyError:
+                continue          # unmapped by this child -> try the next
+            self.provenance[instrument] = name
+            return m
         raise KeyError(f"no source priced instrument {instrument!r}")
 
 
