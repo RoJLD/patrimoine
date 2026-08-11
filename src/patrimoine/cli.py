@@ -6,7 +6,14 @@ import json
 from pathlib import Path
 
 from .allocation import compute_drift
-from .cfo import observe, observe_drift, observe_optimizer, observe_risk, observe_tax
+from .cfo import (
+    observe,
+    observe_drift,
+    observe_optimizer,
+    observe_proposal,
+    observe_risk,
+    observe_tax,
+)
 from .consolidate import consolidate
 from .loader import (
     load_fx,
@@ -18,6 +25,7 @@ from .loader import (
     load_tax_rules,
 )
 from .optimizer import optimize_risk_budget
+from .proposal import compute_proposal
 from .risk import compute_risk
 from .tax import compute_latent_tax
 
@@ -138,6 +146,27 @@ def _print_optimizer(d: dict) -> None:
     print("  observation :", d["observation"]["message"])
 
 
+def _proposal_dict(proposal, observation) -> dict:
+    return {
+        "base_eur": proposal.base_eur,
+        "legs": [
+            {"asset_class": leg.asset_class.value, "direction": leg.direction, "delta_eur": leg.delta_eur,
+             "drift_pp": leg.drift_pp, "latent_tax_eur": leg.latent_tax_eur, "liquid": leg.liquid}
+            for leg in proposal.legs
+        ],
+        "observation": dataclasses.asdict(observation),
+    }
+
+
+def _print_proposal(d: dict) -> None:
+    print(f"Proposition de rééquilibrage (indicatif, base {d['base_eur']:,.0f} EUR) :")
+    for leg in d["legs"]:
+        liq = "" if leg["liquid"] else "  [illiquide]"
+        print(f"  {leg['asset_class']:<12} {leg['direction']:<10} {leg['delta_eur']:+,.0f} €  "
+              f"(dérive {leg['drift_pp']:+.1f}pp; impôt latent {leg['latent_tax_eur']:,.0f} €){liq}")
+    print("  observation :", d["observation"]["message"])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="patrimoine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -165,6 +194,11 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("optimize", help="Proposition de budget de risque (forme close, déclaratif)")
     p.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
     p.add_argument("--band", type=float, default=0.25, help="Largeur de bande de sensibilité [0,1)")
+
+    pr = sub.add_parser("propose", help="Proposition de rééquilibrage (dérive + impôt, indicatif)")
+    pr.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    pr.add_argument("--root", default="robin", help="Entité racine")
+    pr.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     args = parser.parse_args(argv)
 
@@ -238,6 +272,24 @@ def main(argv: list[str] | None = None) -> int:
         d = _optimizer_dict(proposal, observation)
         (data / "proposal.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_optimizer(d)
+        return 0
+
+    if args.command == "propose":
+        data = Path(args.data)
+        group = load_group(data / "group.yaml")
+        prices = load_prices(data / "prices.yaml")
+        fx = load_fx(data / "fx.yaml")
+        target = load_target(data / "target.yaml")
+        rules = load_tax_rules(data / "tax_rules.yaml")
+        source = prices  # --offline
+        report = consolidate(group, args.root, source, fx)
+        drift = compute_drift(report, target)
+        tax = compute_latent_tax(group, args.root, source, fx, rules, report.net_worth_eur)
+        proposal = compute_proposal(drift, tax)
+        observation = observe_proposal(proposal)
+        d = _proposal_dict(proposal, observation)
+        (data / "cfo_proposal.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+        _print_proposal(d)
         return 0
 
     return 0

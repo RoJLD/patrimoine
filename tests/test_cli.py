@@ -99,3 +99,19 @@ def test_optimize_rejects_bad_band(tmp_path):
     (data / "risk_model.yaml").write_text((fixtures / "risk_model.yaml").read_text(encoding="utf-8"), encoding="utf-8")
     with pytest.raises(SystemExit):
         main(["optimize", "--data", str(data), "--band", "1.5"])
+
+
+def test_propose_end_to_end_offline(tmp_path):
+    fixtures = Path(__file__).parent / "fixtures"
+    data = tmp_path / "data"
+    data.mkdir()
+    for name in ("group.yaml", "prices.yaml", "fx.yaml", "target.yaml"):
+        (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
+    rc = main(["propose", "--data", str(data), "--offline", "--root", "robin"])
+    assert rc == 0
+    d = json.loads((data / "cfo_proposal.json").read_text(encoding="utf-8"))
+    assert d["legs"][0]["asset_class"] == "real_estate"
+    assert d["legs"][0]["direction"] == "alléger"
+    assert d["legs"][0]["latent_tax_eur"] == pytest.approx(7500.0)
+    assert d["observation"]["kind"] == "proposal"
+    assert d["observation"]["advisory"] is True
