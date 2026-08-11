@@ -57,3 +57,20 @@ def test_tax_end_to_end_offline(tmp_path):
     assert d["after_tax_net_worth_eur"] == 139600.0
     assert d["observation"]["kind"] == "tax"
     assert d["observation"]["advisory"] is True
+
+
+def test_risk_end_to_end_offline(tmp_path):
+    fixtures = Path(__file__).parent / "fixtures"
+    data = tmp_path / "data"
+    data.mkdir()
+    for name in ("group.yaml", "prices.yaml", "fx.yaml", "limits.yaml"):
+        (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
+    rc = main(["risk", "--data", str(data), "--offline", "--root", "robin"])
+    assert rc == 0
+    d = json.loads((data / "risk.json").read_text(encoding="utf-8"))
+    assert d["base_eur"] == 241000.0
+    breaches = [c for c in d["checks"] if c["breached"]]
+    assert breaches and breaches[0]["label"] == "real_estate"
+    assert breaches[0]["headroom_eur"] == pytest.approx(-59500.0)
+    assert d["observation"]["kind"] == "risk"
+    assert d["observation"]["advisory"] is True

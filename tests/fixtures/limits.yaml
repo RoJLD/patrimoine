@@ -1,0 +1,4 @@
+class_max:
+  crypto: 0.30
+  real_estate: 0.50
+min_liquidity: 0.15

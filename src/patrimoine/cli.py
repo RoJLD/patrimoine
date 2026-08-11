@@ -6,9 +6,10 @@ import json
 from pathlib import Path
 
 from .allocation import compute_drift
-from .cfo import observe, observe_drift, observe_tax
+from .cfo import observe, observe_drift, observe_risk, observe_tax
 from .consolidate import consolidate
-from .loader import load_fx, load_group, load_prices, load_target, load_tax_rules
+from .loader import load_fx, load_group, load_limits, load_prices, load_target, load_tax_rules
+from .risk import compute_risk
 from .tax import compute_latent_tax
 
 
@@ -81,6 +82,29 @@ def _print_tax(d: dict) -> None:
     print("  observation :", d["observation"]["message"])
 
 
+def _risk_dict(report, observation) -> dict:
+    return {
+        "base_eur": report.base_eur,
+        "checks": [
+            {"kind": c.kind.value, "label": c.label, "limit": c.limit, "actual": c.actual,
+             "headroom_eur": c.headroom_eur, "overage_pp": c.overage_pp, "breached": c.breached}
+            for c in report.checks
+        ],
+        "observation": dataclasses.asdict(observation),
+    }
+
+
+def _print_risk(d: dict) -> None:
+    breaches = [c for c in d["checks"] if c["breached"]]
+    print(f"Garde-fous de risque (base actifs bruts {d['base_eur']:,.0f} EUR) : "
+          f"{len(breaches)} dépassement(s)")
+    for c in d["checks"]:
+        mark = "⚠" if c["breached"] else " "
+        print(f"  {mark} {c['label']:<12} réel {c['actual']:6.1%}  limite {c['limit']:6.1%}  "
+              f"écart {c['headroom_eur']:+,.0f} €")
+    print("  observation :", d["observation"]["message"])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="patrimoine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -99,6 +123,11 @@ def main(argv: list[str] | None = None) -> int:
     x.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
     x.add_argument("--root", default="robin", help="Entité racine")
     x.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
+
+    k = sub.add_parser("risk", help="Garde-fous de risque vs des limites déclarées")
+    k.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    k.add_argument("--root", default="robin", help="Entité racine")
+    k.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     args = parser.parse_args(argv)
 
@@ -145,6 +174,21 @@ def main(argv: list[str] | None = None) -> int:
         d = _tax_dict(tax, observation)
         (data / "tax.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_tax(d)
+        return 0
+
+    if args.command == "risk":
+        data = Path(args.data)
+        group = load_group(data / "group.yaml")
+        prices = load_prices(data / "prices.yaml")
+        fx = load_fx(data / "fx.yaml")
+        limits = load_limits(data / "limits.yaml")
+        source = prices  # --offline: manual prices only
+        report = consolidate(group, args.root, source, fx)
+        risk_report = compute_risk(report, limits)
+        observation = observe_risk(risk_report)
+        d = _risk_dict(risk_report, observation)
+        (data / "risk.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+        _print_risk(d)
         return 0
 
     return 0
