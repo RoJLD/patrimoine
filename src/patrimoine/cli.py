@@ -6,9 +6,18 @@ import json
 from pathlib import Path
 
 from .allocation import compute_drift
-from .cfo import observe, observe_drift, observe_risk, observe_tax
+from .cfo import observe, observe_drift, observe_optimizer, observe_risk, observe_tax
 from .consolidate import consolidate
-from .loader import load_fx, load_group, load_limits, load_prices, load_target, load_tax_rules
+from .loader import (
+    load_fx,
+    load_group,
+    load_limits,
+    load_prices,
+    load_risk_model,
+    load_target,
+    load_tax_rules,
+)
+from .optimizer import optimize_risk_budget
 from .risk import compute_risk
 from .tax import compute_latent_tax
 
@@ -105,6 +114,30 @@ def _print_risk(d: dict) -> None:
     print("  observation :", d["observation"]["message"])
 
 
+def _optimizer_dict(proposal, observation) -> dict:
+    return {
+        "method": proposal.method,
+        "band_pct": proposal.band_pct,
+        "proposals": [
+            {"asset_class": p.asset_class.value, "weight": p.weight, "weight_low": p.weight_low,
+             "weight_high": p.weight_high, "risk_contribution_share": p.risk_contribution_share}
+            for p in proposal.proposals
+        ],
+        "target": {k.value: v for k, v in proposal.target.weights.items()},
+        "assumptions": proposal.assumptions,
+        "observation": dataclasses.asdict(observation),
+    }
+
+
+def _print_optimizer(d: dict) -> None:
+    print(f"Proposition de budget de risque ({d['method']}, bande ±{d['band_pct']:.0%}) :")
+    for p in d["proposals"]:
+        print(f"  {p['asset_class']:<12} {p['weight']:6.1%}  [{p['weight_low']:.1%}–{p['weight_high']:.1%}]")
+    for a in d["assumptions"]:
+        print("  ⚠", a)
+    print("  observation :", d["observation"]["message"])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="patrimoine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -128,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
     k.add_argument("--root", default="robin", help="Entité racine")
     k.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
+
+    p = sub.add_parser("optimize", help="Proposition de budget de risque (forme close, déclaratif)")
+    p.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    p.add_argument("--band", type=float, default=0.25, help="Largeur de bande de sensibilité [0,1)")
 
     args = parser.parse_args(argv)
 
@@ -189,6 +226,18 @@ def main(argv: list[str] | None = None) -> int:
         d = _risk_dict(risk_report, observation)
         (data / "risk.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_risk(d)
+        return 0
+
+    if args.command == "optimize":
+        if not 0.0 <= args.band < 1.0:
+            parser.error("--band doit être dans [0, 1)")
+        data = Path(args.data)
+        model = load_risk_model(data / "risk_model.yaml")
+        proposal = optimize_risk_budget(model, args.band)
+        observation = observe_optimizer(proposal)
+        d = _optimizer_dict(proposal, observation)
+        (data / "proposal.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+        _print_optimizer(d)
         return 0
 
     return 0

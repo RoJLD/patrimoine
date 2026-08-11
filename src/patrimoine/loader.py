@@ -6,6 +6,7 @@ import yaml
 
 from .allocation import TargetAllocation
 from .model import AssetClass, FiscalRegime, Group
+from .optimizer import RiskModel
 from .risk import LimitSet
 from .tax import TaxRuleSet
 from .valuation import DictPriceSource, Money, StaticFx
@@ -47,3 +48,8 @@ def load_tax_rules(path: str | Path) -> TaxRuleSet:
 def load_limits(path: str | Path) -> LimitSet:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     return LimitSet.model_validate(raw)
+
+
+def load_risk_model(path: str | Path) -> RiskModel:
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    return RiskModel.model_validate(raw)

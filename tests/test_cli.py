@@ -74,3 +74,28 @@ def test_risk_end_to_end_offline(tmp_path):
     assert breaches[0]["headroom_eur"] == pytest.approx(-59500.0)
     assert d["observation"]["kind"] == "risk"
     assert d["observation"]["advisory"] is True
+
+
+def test_optimize_end_to_end(tmp_path):
+    fixtures = Path(__file__).parent / "fixtures"
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "risk_model.yaml").write_text((fixtures / "risk_model.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    rc = main(["optimize", "--data", str(data), "--band", "0.25"])
+    assert rc == 0
+    d = json.loads((data / "proposal.json").read_text(encoding="utf-8"))
+    assert d["method"] == "diagonal_risk_budget"
+    assert sum(v for v in d["target"].values()) == pytest.approx(1.0)
+    assert d["proposals"][0]["asset_class"] == "cash"
+    assert d["observation"]["kind"] == "optimizer"
+    assert d["observation"]["advisory"] is True
+    assert d["assumptions"]
+
+
+def test_optimize_rejects_bad_band(tmp_path):
+    fixtures = Path(__file__).parent / "fixtures"
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "risk_model.yaml").write_text((fixtures / "risk_model.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        main(["optimize", "--data", str(data), "--band", "1.5"])
