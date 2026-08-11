@@ -39,9 +39,15 @@ def _build_source(data: Path, offline: bool, *, securities_fetch=None, crypto_qu
     if offline or not (data / "sources.yaml").exists():
         return prices
     routes = load_sources(data / "sources.yaml")
-    crypto = QuantMarketDataSpotSource(routes.crypto, crypto_quote or build_qmd_spot_quote())
-    securities = StooqSecuritiesSource(routes.securities, securities_fetch or stooq_fetch)
-    return ProvenanceSource([("crypto", crypto), ("securities", securities), ("manuel", prices)])
+    children = []
+    if routes.crypto:
+        crypto = QuantMarketDataSpotSource(routes.crypto, crypto_quote or build_qmd_spot_quote())
+        children.append(("crypto", crypto))
+    if routes.securities:
+        securities = StooqSecuritiesSource(routes.securities, securities_fetch or stooq_fetch)
+        children.append(("securities", securities))
+    children.append(("manuel", prices))
+    return ProvenanceSource(children)
 
 
 def _report_dict(report, observation) -> dict:
@@ -267,16 +273,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "risk":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        prices = load_prices(data / "prices.yaml")
         fx = load_fx(data / "fx.yaml")
         limits = load_limits(data / "limits.yaml")
-        source = prices  # --offline: manual prices only
+        source = _build_source(data, args.offline)
         report = consolidate(group, args.root, source, fx)
         risk_report = compute_risk(report, limits)
         observation = observe_risk(risk_report)
         d = _risk_dict(risk_report, observation)
         (data / "risk.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_risk(d)
+        if isinstance(source, ProvenanceSource) and source.provenance:
+            print("  provenance :", source.provenance)
         return 0
 
     if args.command == "optimize":
