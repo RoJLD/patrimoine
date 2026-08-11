@@ -104,3 +104,39 @@ def test_observe_tax_is_advisory_only():
     names = {f.name for f in dataclasses.fields(CfoObservation)}
     assert names.isdisjoint({"action", "order", "execute", "side", "quantity"})
     assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))
+
+
+from patrimoine.cfo import observe_risk
+from patrimoine.risk import LimitCheck, LimitKind, RiskReport
+
+
+def _risk(breached=True):
+    return RiskReport(base_eur=241000.0, checks=[
+        LimitCheck(LimitKind.CLASS_MAX, "real_estate", 0.50, 0.7469, -59500.0, 24.6888, breached),
+        LimitCheck(LimitKind.CLASS_MAX, "crypto", 0.30, 0.1245, 42300.0, -17.55, False),
+    ])
+
+
+def test_observe_risk_reports_worst_breach():
+    obs = observe_risk(_risk())
+    assert obs.kind == "risk"
+    assert "real_estate" in obs.message
+    assert obs.metric == pytest.approx(24.6888, abs=1e-3)
+
+
+def test_observe_risk_all_clear():
+    obs = observe_risk(_risk(breached=False))
+    assert obs.metric == 0.0 and "respect" in obs.message.lower()
+
+
+def test_observe_risk_empty():
+    obs = observe_risk(RiskReport(base_eur=0.0, checks=[]))
+    assert obs.metric == 0.0 and "aucun actif" in obs.message.lower()
+
+
+def test_observe_risk_is_advisory_only():
+    obs = observe_risk(_risk())
+    assert obs.advisory is True
+    names = {f.name for f in dataclasses.fields(CfoObservation)}
+    assert names.isdisjoint({"action", "order", "execute", "side", "quantity"})
+    assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .allocation import DriftReport
 from .consolidate import ConsolidatedReport
+from .risk import LimitKind, RiskReport
 from .tax import TaxReport
 
 
@@ -59,3 +60,25 @@ def observe_tax(tax: TaxReport) -> CfoObservation:
     if tax.unknown_cost_basis:
         message += f" {len(tax.unknown_cost_basis)} position(s) sans prix d'acquisition, exclue(s)."
     return CfoObservation(kind="tax", message=message, metric=tax.latent_tax_eur)
+
+
+def observe_risk(report: RiskReport) -> CfoObservation:
+    if not report.checks or report.base_eur == 0.0:
+        return CfoObservation(kind="risk", message="Aucun actif à évaluer.", metric=0.0)
+    breaches = report.breaches
+    if not breaches:
+        return CfoObservation(kind="risk", message="Toutes les limites respectées.", metric=0.0)
+    worst = breaches[0]  # checks sorted by overage_pp desc -> breaches[0] is the worst breach
+    if worst.kind == LimitKind.CLASS_MAX:
+        verb = f"à ramener sous le plafond {worst.limit:.0%}"
+    else:
+        verb = f"à remonter au-dessus du plancher {worst.limit:.0%}"
+    return CfoObservation(
+        kind="risk",
+        message=(
+            f"Limite dépassée : {worst.label} à {worst.actual:.0%} — {verb} "
+            f"({worst.headroom_eur:+,.0f} € d'écart à base constante, pas un retrait ; "
+            f"observation, aucune action)."
+        ),
+        metric=worst.overage_pp,
+    )
