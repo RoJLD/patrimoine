@@ -21,13 +21,27 @@ from .loader import (
     load_limits,
     load_prices,
     load_risk_model,
+    load_sources,
     load_target,
     load_tax_rules,
 )
 from .optimizer import optimize_risk_budget
 from .proposal import compute_proposal
 from .risk import compute_risk
+from .sources.crypto import QuantMarketDataSpotSource, build_qmd_spot_quote
+from .sources.securities import StooqSecuritiesSource, stooq_fetch
 from .tax import compute_latent_tax
+from .valuation import ProvenanceSource
+
+
+def _build_source(data: Path, offline: bool, *, securities_fetch=None, crypto_quote=None):
+    prices = load_prices(data / "prices.yaml")
+    if offline or not (data / "sources.yaml").exists():
+        return prices
+    routes = load_sources(data / "sources.yaml")
+    crypto = QuantMarketDataSpotSource(routes.crypto, crypto_quote or build_qmd_spot_quote())
+    securities = StooqSecuritiesSource(routes.securities, securities_fetch or stooq_fetch)
+    return ProvenanceSource([("crypto", crypto), ("securities", securities), ("manuel", prices)])
 
 
 def _report_dict(report, observation) -> dict:
@@ -205,46 +219,49 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "consolidate":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        prices = load_prices(data / "prices.yaml")
         fx = load_fx(data / "fx.yaml")
 
-        source = prices  # --offline: manual prices only. Live crypto wiring is added in a later rung.
+        source = _build_source(data, args.offline)
 
         report = consolidate(group, args.root, source, fx)
         observation = observe(report)
         d = _report_dict(report, observation)
         (data / "report.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_text(d)
+        if isinstance(source, ProvenanceSource) and source.provenance:
+            print("  provenance :", source.provenance)
         return 0
 
     if args.command == "allocate":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        prices = load_prices(data / "prices.yaml")
         fx = load_fx(data / "fx.yaml")
         target = load_target(data / "target.yaml")
-        source = prices  # --offline: manual prices only (live wiring is a later rung)
+        source = _build_source(data, args.offline)
         report = consolidate(group, args.root, source, fx)
         drift = compute_drift(report, target)
         observation = observe_drift(drift)
         d = _drift_dict(drift, observation)
         (data / "drift.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_drift(d)
+        if isinstance(source, ProvenanceSource) and source.provenance:
+            print("  provenance :", source.provenance)
         return 0
 
     if args.command == "tax":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        prices = load_prices(data / "prices.yaml")
         fx = load_fx(data / "fx.yaml")
         rules = load_tax_rules(data / "tax_rules.yaml")
-        source = prices  # --offline: manual prices only
+        source = _build_source(data, args.offline)
         report = consolidate(group, args.root, source, fx)
         tax = compute_latent_tax(group, args.root, source, fx, rules, report.net_worth_eur)
         observation = observe_tax(tax)
         d = _tax_dict(tax, observation)
         (data / "tax.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_tax(d)
+        if isinstance(source, ProvenanceSource) and source.provenance:
+            print("  provenance :", source.provenance)
         return 0
 
     if args.command == "risk":
@@ -277,11 +294,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "propose":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        prices = load_prices(data / "prices.yaml")
         fx = load_fx(data / "fx.yaml")
         target = load_target(data / "target.yaml")
         rules = load_tax_rules(data / "tax_rules.yaml")
-        source = prices  # --offline
+        source = _build_source(data, args.offline)
         report = consolidate(group, args.root, source, fx)
         drift = compute_drift(report, target)
         tax = compute_latent_tax(group, args.root, source, fx, rules, report.net_worth_eur)
@@ -290,6 +306,8 @@ def main(argv: list[str] | None = None) -> int:
         d = _proposal_dict(proposal, observation)
         (data / "cfo_proposal.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_proposal(d)
+        if isinstance(source, ProvenanceSource) and source.provenance:
+            print("  provenance :", source.provenance)
         return 0
 
     return 0

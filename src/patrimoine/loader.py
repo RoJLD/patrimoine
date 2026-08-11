@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -8,6 +9,8 @@ from .allocation import TargetAllocation
 from .model import AssetClass, FiscalRegime, Group
 from .optimizer import RiskModel
 from .risk import LimitSet
+from .sources.crypto import SpotRoute
+from .sources.securities import StooqRoute
 from .tax import TaxRuleSet
 from .valuation import DictPriceSource, Money, StaticFx
 
@@ -53,3 +56,16 @@ def load_limits(path: str | Path) -> LimitSet:
 def load_risk_model(path: str | Path) -> RiskModel:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     return RiskModel.model_validate(raw)
+
+
+@dataclass
+class SourceRoutes:
+    securities: dict[str, StooqRoute]
+    crypto: dict[str, SpotRoute]
+
+
+def load_sources(path: str | Path) -> SourceRoutes:
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    securities = {k: StooqRoute(**v) for k, v in (raw.get("securities") or {}).items()}
+    crypto = {k: SpotRoute(**v) for k, v in (raw.get("crypto") or {}).items()}
+    return SourceRoutes(securities=securities, crypto=crypto)

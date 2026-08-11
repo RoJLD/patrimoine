@@ -1,0 +1,4 @@
+securities:
+  AAPL: {symbol: AAPL.US, currency: USD}
+crypto:
+  BTC: {venue: binance, symbol: BTC/USDT}
