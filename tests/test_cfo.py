@@ -173,3 +173,36 @@ def test_observe_optimizer_is_advisory_only():
     names = {f.name for f in dataclasses.fields(CfoObservation)}
     assert names.isdisjoint({"action", "order", "execute", "side", "quantity"})
     assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))
+
+
+from patrimoine.cfo import observe_proposal
+from patrimoine.proposal import CfoProposal, ProposalLeg
+
+
+def _cfo_proposal():
+    return CfoProposal(base_eur=241000.0, legs=[
+        ProposalLeg(AssetClass.REAL_ESTATE, "alléger", -131800.0, 54.6888, 7500.0, False),
+        ProposalLeg(AssetClass.EQUITY, "renforcer", 85400.0, -35.44, 900.0, True),
+    ])
+
+
+def test_observe_proposal_headlines_biggest_drift_with_tax_and_illiquid():
+    obs = observe_proposal(_cfo_proposal())
+    assert obs.kind == "proposal"
+    assert "real_estate" in obs.message
+    assert "7" in obs.message                    # latent tax annotation ~7500
+    assert "illiquide" in obs.message.lower()    # inline illiquidity caveat
+    assert obs.metric == pytest.approx(54.6888, abs=1e-3)
+
+
+def test_observe_proposal_empty():
+    obs = observe_proposal(CfoProposal(base_eur=0.0, legs=[]))
+    assert obs.metric == 0.0
+
+
+def test_observe_proposal_is_advisory_only():
+    obs = observe_proposal(_cfo_proposal())
+    assert obs.advisory is True
+    names = {f.name for f in dataclasses.fields(CfoObservation)}
+    assert names.isdisjoint({"action", "order", "execute", "side", "quantity"})
+    assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))

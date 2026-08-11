@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from .allocation import DriftReport
 from .consolidate import ConsolidatedReport
 from .optimizer import OptimizerProposal
+from .proposal import CfoProposal
 from .risk import LimitKind, RiskReport
 from .tax import TaxReport
 
@@ -96,4 +97,23 @@ def observe_optimizer(proposal: OptimizerProposal) -> CfoObservation:
             f"(observation, aucune action, pas un optimum)."
         ),
         metric=top.weight,
+    )
+
+
+def observe_proposal(proposal: CfoProposal) -> CfoObservation:
+    if not proposal.legs:
+        return CfoObservation(kind="proposal", message="Aucune dérive à rééquilibrer.", metric=0.0)
+    top = proposal.legs[0]  # biggest drift (ranked by |drift_pp| desc)
+    tax_note = ""
+    if top.direction == "alléger" and top.latent_tax_eur > 0.0:
+        tax_note = f" — alléger réaliserait ~{top.latent_tax_eur:,.0f} € d'impôt latent (annotation indicative)"
+    liq_note = "" if top.liquid else " ; classe ILLIQUIDE (rééquilibrage difficile)"
+    return CfoObservation(
+        kind="proposal",
+        message=(
+            f"Plus grosse dérive : {top.asset_class.value} à {top.direction} de "
+            f"{abs(top.delta_eur):,.0f} € (dérive {top.drift_pp:+.1f}pp){tax_note}{liq_note} "
+            f"(indicatif, aucune action ; l'humain décide)."
+        ),
+        metric=abs(top.drift_pp),
     )
