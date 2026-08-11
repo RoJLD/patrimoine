@@ -140,3 +140,36 @@ def test_observe_risk_is_advisory_only():
     names = {f.name for f in dataclasses.fields(CfoObservation)}
     assert names.isdisjoint({"action", "order", "execute", "side", "quantity"})
     assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))
+
+
+from patrimoine.allocation import TargetAllocation
+from patrimoine.cfo import observe_optimizer
+from patrimoine.model import AssetClass
+from patrimoine.optimizer import ClassProposal, OptimizerProposal
+
+
+def _proposal():
+    return OptimizerProposal(
+        method="diagonal_risk_budget", band_pct=0.25,
+        proposals=[ClassProposal(AssetClass.CASH, 0.4444, 0.40, 0.49, 0.25),
+                   ClassProposal(AssetClass.CRYPTO, 0.1111, 0.0909, 0.1429, 0.25)],
+        target=TargetAllocation(weights={AssetClass.CASH: 0.5556, AssetClass.CRYPTO: 0.4444}),
+        assumptions=["Corrélations supposées nulles ..."],
+    )
+
+
+def test_observe_optimizer_reports_top_weight_and_caveat():
+    obs = observe_optimizer(_proposal())
+    assert obs.kind == "optimizer"
+    assert "cash" in obs.message
+    assert "corrélation" in obs.message.lower() or "corrélations" in obs.message.lower()
+    assert "optimum" in obs.message.lower()          # explicitly says NOT an optimum
+    assert obs.metric == pytest.approx(0.4444)
+
+
+def test_observe_optimizer_is_advisory_only():
+    obs = observe_optimizer(_proposal())
+    assert obs.advisory is True
+    names = {f.name for f in dataclasses.fields(CfoObservation)}
+    assert names.isdisjoint({"action", "order", "execute", "side", "quantity"})
+    assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))

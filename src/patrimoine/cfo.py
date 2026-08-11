@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from .allocation import DriftReport
 from .consolidate import ConsolidatedReport
+from .optimizer import OptimizerProposal
 from .risk import LimitKind, RiskReport
 from .tax import TaxReport
 
@@ -81,4 +82,18 @@ def observe_risk(report: RiskReport) -> CfoObservation:
             f"observation, aucune action)."
         ),
         metric=worst.overage_pp,
+    )
+
+
+def observe_optimizer(proposal: OptimizerProposal) -> CfoObservation:
+    top = proposal.proposals[0]  # sorted by weight desc
+    return CfoObservation(
+        kind="optimizer",
+        message=(
+            f"Budget de risque (forme close, bande ±{proposal.band_pct:.0%}) : "
+            f"{top.asset_class.value} pondéré {top.weight:.0%} [{top.weight_low:.0%}–{top.weight_high:.0%}]. "
+            f"⚠ corrélations nulles supposées → risque conjoint sous-estimé "
+            f"(observation, aucune action, pas un optimum)."
+        ),
+        metric=top.weight,
     )
