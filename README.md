@@ -12,6 +12,9 @@ personal financial data. Run a consolidation with:
 patrimoine consolidate --data <dir> --offline
 ```
 
+`--data` is optional: without it, the data home is `$PATRIMOINE_DATA`, else `<BRAIN_HOME>/app-data/patrimoine`
+(`BRAIN_HOME` else `~/.brain`), a folder outside the repo (`src/patrimoine/datahome.py`, `wi-patrimoine-data-home`).
+
 `--root` names the entity to consolidate from; without it, the group's one root (the entity no other entity owns)
 is used, and a group with several roots fails loud. The other commands (`allocate`, `tax`, `risk`, `optimize`,
 `propose`) read the same `--data` folder; `patrimoine <command> --help` lists their options. Every figure they print
@@ -23,6 +26,24 @@ investment advice.
 Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,
 real estate with its loans, income and goals, on a hub kit web app that calls this engine. The design is
 `docs/specs/2026-12-09-patrimoine-app-v1-design.md`; the board is `notes/kanban_graph.md`.
+
+## The JSON API (for the app's server)
+
+`patrimoine api <verb>` (or `python -m patrimoine api <verb>`) prints one JSON document; the app's server calls it
+and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, `spec-patrimoine-app-v1`):
+
+| Verb | What |
+|---|---|
+| `summary` | the latest snapshot at its frozen prices (else today's `group.yaml` priced now): net worth, assets, liabilities, by entity, asset class, liquidity and currency, each price's source and date |
+| `history` | one point per snapshot: date, net worth, assets, liabilities (`wi-patrimoine-history`) |
+| `allocation` | the weights by asset class, currency and liquidity, and the gaps to `target.yaml` |
+| `loans` | each loan's payment, principal left and end (`--schedule`: every payment) (`wi-patrimoine-loans`) |
+| `income` | income received by month, kind and entity (`wi-patrimoine-income-goals`) |
+| `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast |
+| `snapshot-add` | reads `{date?, lines?, liabilities?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price |
+
+Options: `--data`, `--root`, `--offline`, `--at YYYY-MM-DD` (the day of the computation). The files it reads and
+writes are versioned formats (`docs/formats.md`).
 
 ## Install and test
 

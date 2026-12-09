@@ -78,3 +78,27 @@
 # 2026-12-09: wi-patrimoine-etl-prices (brain item add)
 - {from: wi-patrimoine-etl-prices, to: spec-patrimoine-app-v1, type: specified_by}
 - {from: wi-patrimoine-etl-prices, to: wi-patrimoine-kit-adopt, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-consolidation (brain item link)
+- {from: wi-patrimoine-consolidation, to: spec-patrimoine-consolidation, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-allocation-drift (brain item link)
+- {from: wi-patrimoine-allocation-drift, to: spec-patrimoine-allocation-drift, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-latent-tax (brain item link)
+- {from: wi-patrimoine-latent-tax, to: spec-patrimoine-latent-tax, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-risk-guardrails (brain item link)
+- {from: wi-patrimoine-risk-guardrails, to: spec-patrimoine-risk-guardrails, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-optimizer (brain item link)
+- {from: wi-patrimoine-optimizer, to: spec-patrimoine-optimizer, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-cfo-proposal (brain item link)
+- {from: wi-patrimoine-cfo-proposal, to: spec-patrimoine-cfo-proposal, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-live-prices (brain item link)
+- {from: wi-patrimoine-live-prices, to: spec-patrimoine-live-prices, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-ci-reports (brain adr new)
+- {from: wi-patrimoine-ci-reports, to: adr-2026-12-09-pytest-cov-as-a-dev-dependency-for-the-coverage, type: decided_by}

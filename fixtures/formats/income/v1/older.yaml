@@ -1,0 +1,4 @@
+v: 1
+income:
+- {date: '2026-02-10', entity_id: alex, kind: dividend, amount: 42.5, currency: EUR, label: Dividende (exemple)}
+- {date: '2026-02-05', entity_id: sci, kind: rent, amount: 850.0, label: Loyer (exemple)}

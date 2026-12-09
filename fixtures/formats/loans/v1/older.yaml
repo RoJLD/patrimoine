@@ -1,0 +1,10 @@
+v: 1
+loans:
+- id: sci_loan
+  entity_id: sci
+  label: Prêt immobilier (exemple)
+  principal: 150000.0
+  annual_rate: 0.025
+  months: 240
+  start: '2024-09-05'
+  currency: EUR

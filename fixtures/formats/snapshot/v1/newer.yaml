@@ -1,0 +1,11 @@
+# The same version with a field a newer release may add (kept, not understood).
+v: 1
+date: '2026-04-30'
+note: a field this release does not know
+lines:
+- account_id: alex_bank
+  instrument: EUR
+  quantity: 12500.0
+  asset_class: cash
+  price: 1.0
+  tag: kept

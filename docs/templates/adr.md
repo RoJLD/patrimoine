@@ -21,3 +21,5 @@ review; what stays open. Never a design of the later phases.>
 **Revisit if.** <the precise trigger that reopens it: a measure that crosses a value, a stage reached, a dependency
 released; never « if needed »>
 ```
+
+<!-- In Patrimoine, ADRs are written with `brain adr new` into notes/decisions.md; an example: adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-ow. -->

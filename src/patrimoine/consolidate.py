@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .model import AssetClass, Group, LiquidityTier
-from .valuation import FxConverter, PriceSource, value_position
+from .valuation import FxConverter, Money, PriceSource, value_position
 
 LIQUIDITY: dict[AssetClass, LiquidityTier] = {
     AssetClass.CRYPTO: LiquidityTier.LIQUID,
@@ -43,6 +43,19 @@ def standalone_net_worth(group: Group, entity_id: str, source: PriceSource, fx: 
     return assets - liabilities
 
 
+class _OncePerInstrument:
+    """A price source asked once per instrument within one consolidation: a live source is not fetched twice, and
+    every figure of the report uses the same price."""
+
+    def __init__(self, source: PriceSource):
+        self.source, self.seen = source, {}
+
+    def unit_price(self, instrument: str) -> Money:
+        if instrument not in self.seen:
+            self.seen[instrument] = self.source.unit_price(instrument)
+        return self.seen[instrument]
+
+
 @dataclass
 class ConsolidatedReport:
     root_id: str
@@ -52,13 +65,16 @@ class ConsolidatedReport:
     by_entity: dict[str, float]
     by_asset_class: dict[AssetClass, float]
     by_liquidity: dict[LiquidityTier, float]
+    by_currency: dict[str, float] = field(default_factory=dict)   # by the currency of each line's price
 
 
 def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter) -> ConsolidatedReport:
     by_entity: dict[str, float] = {}
     by_asset_class: dict[AssetClass, float] = {}
     by_liquidity: dict[LiquidityTier, float] = {}
+    by_currency: dict[str, float] = {}
     gross_assets = 0.0
+    source = _OncePerInstrument(source)
     liabilities_total = 0.0
 
     for e in group.entities:
@@ -72,6 +88,8 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
             by_asset_class[p.asset_class] = by_asset_class.get(p.asset_class, 0.0) + v
             tier = LIQUIDITY[p.asset_class]
             by_liquidity[tier] = by_liquidity.get(tier, 0.0) + v
+            ccy = source.unit_price(p.instrument).currency
+            by_currency[ccy] = by_currency.get(ccy, 0.0) + v
         for x in group.liabilities_of(e.id):
             liabilities_total += w * fx.to_eur(x.amount, x.currency)
 
@@ -84,4 +102,5 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
         by_entity=by_entity,
         by_asset_class=by_asset_class,
         by_liquidity=by_liquidity,
+        by_currency=by_currency,
     )

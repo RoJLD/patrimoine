@@ -1,0 +1,3 @@
+v: 1
+goals:
+- {id: g1, label: Objectif (exemple), target_net_worth_eur: 250000.0, by: '2030-12-31'}

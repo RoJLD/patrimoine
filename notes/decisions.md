@@ -46,3 +46,15 @@ tested engine, the kit's accounts, bus and PWA as they are, nothing private publ
 
 **Revisit if.** the kit becomes public, the grand ETL prices every instrument held, or the engine's subprocess per
 request proves too slow for the pages
+
+## 2026-12-09 — pytest-cov as a dev dependency for the coverage report
+
+**Context.** The brain's audit reads each project's coverage from the report its CI writes (projects.yaml
+repos[].tools.coverage: pytest-cov, reports/coverage.xml).
+
+**Decision.** pytest-cov joins the dev extra; CI runs pytest --cov=patrimoine with a floor of 80 % and writes
+reports/coverage.xml. It is a dev dependency only: the package installs without it.
+
+**Why.** The standard coverage plugin of pytest, maintained by the pytest-dev organisation; no runtime cost.
+
+**Revisit if.** coverage moves to another runner

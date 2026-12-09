@@ -14,7 +14,14 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 - `Group.root_ids()` and `Group.default_root()`: the entities nobody owns, and the one root of the ownership graph.
 - CI writes `reports/ruff.sarif`, `reports/junit.xml` and `reports/coverage.xml` (coverage floor 80 %).
 
+- The v1 engine (`spec-patrimoine-app-v1` §6): the data home outside the repo (`--data` optional:
+  `PATRIMOINE_DATA`, else `<BRAIN_HOME>/app-data/patrimoine`); dated snapshots with frozen prices
+  (`snapshots/<date>.yaml`) and the net worth's history; the consolidated split by currency (`by_currency`); loans
+  with a constant-payment schedule and the principal left becoming a liability; income by month and goals' gaps;
+  `patrimoine api <verb>` and `python -m patrimoine`. Four versioned formats (`docs/formats.md`) with their fixtures.
+
 ### Changed
+- A consolidation asks its price source once per instrument (a live source is no longer fetched twice).
 - `propose` and `optimize` are worded as gaps to the declared target, never as advice: a leg's `direction` is
   `au-dessus de la cible` or `sous la cible` (was `alléger` or `renforcer`), the headline names the gap and says
   « pas un conseil, aucun ordre ».

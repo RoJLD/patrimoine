@@ -21,3 +21,8 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   ETL's prices).
 - PA-5: LICENSE without « confidential »; PA-7: propose and optimize worded as gaps to the declared target, a test
   refuses advice words.
+- The v1 engine built (RoJLD/patrimoine#3): data home outside the repo, dated snapshots with frozen prices and the
+  history, the split by currency, loans with their schedule, income and goals, the JSON API the app's server will
+  call; four versioned formats; 111 tests, coverage 98 %.
+- brain audit --diff: api.run and capture split under the complexity bar, the seven older specs anchored as Spec
+  nodes; the template's docs and the rendered hooks' tests deferred to wi-debt-patrimoine.
