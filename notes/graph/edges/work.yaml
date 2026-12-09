@@ -18,3 +18,6 @@
 
 # 2026-12-09: wi-patrimoine-brain (brain adr new)
 - {from: wi-patrimoine-brain, to: adr-2026-12-09-patrimoine-s-brain-lives-in-its-public-repo-noth, type: decided_by}
+
+# 2026-12-09: wi-patrimoine-public-guard (brain item add)
+- {from: wi-patrimoine-public-guard, to: wi-patrimoine-brain, type: depends_on}

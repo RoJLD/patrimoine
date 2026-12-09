@@ -39,7 +39,7 @@
    props: {priority: P1, theme: prices, created: "2026-12-09", done: "2026-08-11",
            evidence: "commits f1f5995..681d8cf; tests test_provenance, test_securities, test_crypto_spot, test_build_source"}}
 - {id: wi-patrimoine-brain, type: WorkItem, status: doing,
-   title: "Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in robin-brain, CI writing the audit's reports",
+   title: "Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in the owner's private brain, CI writing the audit's reports",
    props: {priority: P1, theme: project, created: "2026-12-09",
            size_reason: "a template applied, a scrub, a registry PR and the backlog", size: M}}
 - {id: wi-patrimoine-crypto-live-path, type: WorkItem, status: todo,
@@ -80,3 +80,8 @@
 - {id: wi-patrimoine-debt, type: WorkItem, status: todo,
    title: "The scout's deferred debt: what brain audit --diff lists that a PR could not fix",
    props: {priority: P3, theme: project, created: "2026-12-09", size: S, size_reason: "a holder for deferred lines"}}
+- {id: wi-patrimoine-public-guard, type: WorkItem, status: todo,
+   title: "The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green",
+   props: {priority: P2, theme: project, created: "2026-12-09",
+           size_reason: "the owner's first name out of docs and rendered rules, the public market-data repo named in the owner's public names, then the registry's public.repos",
+           size: M}}

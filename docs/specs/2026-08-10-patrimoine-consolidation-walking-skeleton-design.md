@@ -9,7 +9,7 @@ Related:
 
 > **Emplacement.** Design record écrit côté `<private research repo>/docs/specs` faute de repo
 > `patrimoine` existant ; il **voyage** vers le nouveau repo `patrimoine` à sa
-> création (Task 1 du plan) — précédent = le spec d'extraction hedge-fund. Perso
+> création (Task 1 du plan) — précédent = le spec d'extraction d'un projet privé. Perso
 > `<owner e-mail>`, commit local, aucun push sans consentement.
 
 ---
@@ -96,7 +96,7 @@ Types typés (pydantic) — la **graine du graphe financier** (Dim. 6) :
 - Valorisations via les **sources injectables** (crypto live ; titres via source ;
   immo/cash saisis).
 - **Zéro réseau en test** : fixtures synthétiques + fetchers injectables (discipline
-  exp08x / hedge-fund).
+  exp08x / un projet privé).
 
 ### 3.5 La coiffe CFO (lecture seule)
 
@@ -118,7 +118,7 @@ Types typés (pydantic) — la **graine du graphe financier** (Dim. 6) :
 - **TDD**, unitaires : conversion de valorisation · bilan par entité · **maths
   d'élimination inter-co** · ventilations (entité/classe/liquidité) · l'observation
   CFO. Fixtures = un **groupe synthétique 3-entités**. Sources injectables → **pas de
-  réseau**. CI pytest simple + ruff (miroir hedge-fund / <private research repo>).
+  réseau**. CI pytest simple + ruff (miroir de projets privés).
 
 ### 3.8 Alternatives considérées
 
