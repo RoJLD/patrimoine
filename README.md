@@ -12,6 +12,27 @@ personal financial data. Run a consolidation with:
 patrimoine consolidate --data <dir> --offline
 ```
 
+`--root` names the entity to consolidate from; without it, the group's one root (the entity no other entity owns)
+is used, and a group with several roots fails loud. The other commands (`allocate`, `tax`, `risk`, `optimize`,
+`propose`) read the same `--data` folder; `patrimoine <command> --help` lists their options. Every figure they print
+is a computation from the data and the targets you declare: Patrimoine never trades, never moves money and gives no
+investment advice.
+
+## Install and test
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"     # .venv/bin/python on Linux and macOS
+.venv/Scripts/python -m pytest
+.venv/Scripts/ruff check src tests
+```
+
+## Public repo, private data
+
+This repository is public. Its code, tests and fixtures use an invented owner and invented holdings; real
+positions, account names and amounts live only in the git-ignored `data/` folder (or a store outside the repo).
+`boundary.yaml` gives every tracked file a side, and `brain check` refuses a private term in the code side.
+
 ## Live price routing
 
 Beyond manual prices, an instrument can be routed to a live source via a
@@ -30,3 +51,9 @@ Running any command without `--offline` prints per-instrument
 but whose live source cannot produce a price **fails loud** — it never
 falls back to a stale or substitute value. Only *unmapped* instruments
 fall through to the manual `prices.yaml`.
+
+## Backlog and decisions
+
+The project's backlog, decisions and journal live in its own brain (`notes/`): `notes/kanban_graph.md` is the
+generated board, `notes/decisions.md` the decision log (ADR), `notes/journal.md` the journal. They are edited
+through the `brain` command (`CLAUDE.md`), never by hand, and hold no personal data.

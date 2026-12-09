@@ -6,7 +6,7 @@ Related:
 - `2026-08-10-patrimoine-consolidation-walking-skeleton-design.md` (marche ① — le
   socle consolidé que ② étend : `ConsolidatedReport.by_asset_class` / `gross_assets_eur`,
   le port `CfoObservation` lecture-seule).
-- `2026-08-10-platform-coverage-strategy-design.md` (Quant-lab — la carte au-dessus ;
+- `2026-08-10-platform-coverage-strategy-design.md` (<private research repo> — la carte au-dessus ;
   ② = 2ᵉ barreau de la *maturity ladder* du bloc Patrimoine).
 
 ---

@@ -5,8 +5,8 @@
 **Goal:** Route chosen instruments to live sources (crypto spot / EOD securities) composed UNDER manual prices, with honest per-instrument provenance and fail-loud on a mapped-but-unavailable price.
 
 ## Global Constraints
-- Identity `Robin DENIS <roblastar@live.fr>`, ZERO AI attribution; no backticks in commit msgs (use `-F -` heredoc).
-- Work in `c:/Users/rdenis/VScode/patrimoine` (master). pytest/ruff via `.venv/Scripts/python -m ...`.
+- Identity `the owner's git identity`, ZERO AI attribution; no backticks in commit msgs (use `-F -` heredoc).
+- Work in `<workspace>/patrimoine` (master). pytest/ruff via `.venv/Scripts/python -m ...`.
 - Do NOT modify cfo/consolidate/model/allocation/tax/risk/optimizer/proposal. Extend valuation.py + sources/*; add loader + a CLI `_build_source` sweep.
 - `from __future__ import annotations`, UNQUOTED annotations, ruff clean. `ruff check --fix` for import order only.
 - **NO NETWORK in tests** — all fetchers are injected fakes. Read-only. Real data (sources.yaml) in git-ignored data/; only synthetic fixtures committed.

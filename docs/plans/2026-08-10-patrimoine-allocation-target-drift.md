@@ -10,14 +10,14 @@
 
 ## Global Constraints
 
-- **Identity:** every commit as `Robin DENIS <roblastar@live.fr>`, ZERO AI attribution (no `Co-Authored-By`, no "Generated with", no Claude/AI mention).
-- **Work in the existing `patrimoine` repo on `master`** (`c:/Users/rdenis/VScode/patrimoine`); marche ① is done — reuse it, do not modify `consolidate.py` / `model.py` / `valuation.py`.
+- **Identity:** every commit as `the owner's git identity`, ZERO AI attribution (no `Co-Authored-By`, no "Generated with", no Claude/AI mention).
+- **Work in the existing `patrimoine` repo on `master`** (`<workspace>/patrimoine`); marche ① is done — reuse it, do not modify `consolidate.py` / `model.py` / `valuation.py`.
 - **No network in tests:** reuse ①'s injectable sources + fixtures; tests use canned data only.
 - **Real data never committed:** positions AND the target live under git-ignored `data/`; the repo ships only synthetic fixtures in `tests/fixtures/`.
 - **Read-only CFO:** `observe_drift` returns a `CfoObservation` with NO action/order/execute field (invariants 5 & 11).
 - **Typed pydantic.** Base d'allocation = **gross assets** (`report.gross_assets_eur` / `report.by_asset_class`). `delta_eur` across classes **sums to 0**. Classes = **union(target ∪ actual)**. `TargetAllocation` weights validated fail-loud (each ∈ [0, 1] and Σ ≈ 1.0, tol 1e-6).
 - **CI stays green:** run `ruff check src tests` after each task; keep it clean. Use `from __future__ import annotations` and UNQUOTED return annotations (avoid the UP037 nit).
-- **Branch/commit discipline:** verify `git config user.email` = `roblastar@live.fr` before each commit; targeted `git add <paths>` only.
+- **Branch/commit discipline:** verify `git config user.email` = `<owner e-mail>` before each commit; targeted `git add <paths>` only.
 
 ---
 

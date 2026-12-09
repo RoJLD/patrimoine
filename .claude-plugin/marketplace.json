@@ -1,0 +1,16 @@
+{
+  "name": "brain",
+  "owner": {
+    "name": "Robin"
+  },
+  "plugins": [
+    {
+      "name": "brain-core",
+      "source": "./plugins/brain-core"
+    },
+    {
+      "name": "software",
+      "source": "./plugins/software"
+    }
+  ]
+}

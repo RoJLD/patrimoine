@@ -26,10 +26,10 @@ def test_override_rate():
 
 PRICES = DictPriceSource({
     "BTC": Money(60000.0, "EUR"), "CW8": Money(20.0, "EUR"), "EUR": Money(1.0, "EUR"),
-    "AAPL": Money(180.0, "EUR"), "APPT_LYON": Money(300000.0, "EUR"),
+    "AAPL": Money(180.0, "EUR"), "APPT_A": Money(300000.0, "EUR"),
 })
 FX = StaticFx({})
-COSTS = {"BTC": 20000.0, "CW8": 1500.0, "EUR": 20000.0, "AAPL": 6000.0, "APPT_LYON": 250000.0}
+COSTS = {"BTC": 20000.0, "CW8": 1500.0, "EUR": 20000.0, "AAPL": 6000.0, "APPT_A": 250000.0}
 
 
 def _taxed_group():
@@ -41,9 +41,9 @@ def _taxed_group():
 
 def test_latent_tax_known_numbers():
     g = _taxed_group()
-    net = consolidate(g, "robin", PRICES, FX).net_worth_eur   # 151000
+    net = consolidate(g, "alex", PRICES, FX).net_worth_eur   # 151000
     rules = TaxRuleSet.defaults()
-    t = compute_latent_tax(g, "robin", PRICES, FX, rules, net)
+    t = compute_latent_tax(g, "alex", PRICES, FX, rules, net)
     # BTC 10000*.30=3000 ; CW8 500*.30=150 ; cash 0 ; AAPL 3000*.25=750 ; APPT 50000*.25=12500*0.6=7500
     assert t.latent_tax_eur == pytest.approx(11400.0)
     assert t.after_tax_net_worth_eur == pytest.approx(139600.0)
@@ -55,7 +55,7 @@ def test_missing_cost_basis_is_flagged_not_taxed():
     g = _taxed_group()
     g.positions[0].cost_basis = None   # BTC
     rules = TaxRuleSet.defaults()
-    t = compute_latent_tax(g, "robin", PRICES, FX, rules, 151000.0)
+    t = compute_latent_tax(g, "alex", PRICES, FX, rules, 151000.0)
     assert "BTC" in t.unknown_cost_basis
     # BTC's 3000 tax is now excluded -> 11400 - 3000 = 8400
     assert t.latent_tax_eur == pytest.approx(8400.0)
@@ -65,7 +65,7 @@ def test_loss_gives_zero_tax():
     g = _taxed_group()
     g.positions[0].cost_basis = 50000.0   # BTC value 30000 -> loss -20000
     rules = TaxRuleSet.defaults()
-    t = compute_latent_tax(g, "robin", PRICES, FX, rules, 151000.0)
+    t = compute_latent_tax(g, "alex", PRICES, FX, rules, 151000.0)
     # BTC contributes 0 tax (loss); total = 11400 - 3000 = 8400
     assert t.latent_tax_eur == pytest.approx(8400.0)
     assert t.latent_gain_eur == pytest.approx(43500.0 - 30000.0)  # BTC gain now -20000 vs +10000

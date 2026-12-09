@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- **Identity:** every commit as `Robin DENIS <roblastar@live.fr>`, ZERO AI attribution (no `Co-Authored-By`, no "Generated with").
+- **Identity:** every commit as `the owner's git identity`, ZERO AI attribution (no `Co-Authored-By`, no "Generated with").
 - **New dedicated repo `patrimoine`**, proprietary/private LICENSE.
 - **Dependency:** `quant-marketdata` declared as an **optional `live` extra** (git-URL pin); tranche ① neither imports nor needs it (the crypto adapter is injectable) → the skeleton installs offline. `honest-*` NOT added in ①.
 - **First-class data guardrail:** CODE is committed; REAL POSITIONS ARE NEVER committed. Real data lives under `data/` (git-ignored) or `$PATRIMOINE_DATA`. The repo ships only **synthetic fixtures** (`tests/fixtures/`).
@@ -68,10 +68,10 @@ patrimoine/                         # new repo (created in T1)
 - [ ] **Step 1: Create the repo directory and init**
 
 ```bash
-mkdir -p /c/Users/rdenis/VScode/patrimoine && cd /c/Users/rdenis/VScode/patrimoine
+mkdir -p <workspace>/patrimoine && cd <workspace>/patrimoine
 git init
-git config user.email "roblastar@live.fr"
-git config user.name "Robin DENIS"
+git config user.email "<owner e-mail>"
+git config user.name "the owner"
 mkdir -p src/patrimoine src/patrimoine/sources tests/fixtures docs/specs docs/plans .github/workflows
 ```
 
@@ -128,7 +128,7 @@ __pycache__/
 !tests/fixtures/*.json
 ```
 
-`LICENSE` (first line): `Copyright (c) 2026 Robin DENIS. All rights reserved. Proprietary and confidential — not licensed for redistribution.`
+`LICENSE` (first line): `Copyright (c) 2026 the owner. All rights reserved. Proprietary and confidential — not licensed for redistribution.`
 
 `README.md`: one paragraph — what it is (multi-entity wealth consolidation), the data guardrail (real positions never committed), how to run (`patrimoine consolidate --data <dir> --offline`).
 
@@ -151,8 +151,8 @@ def test_package_imports_and_has_version():
 - [ ] **Step 5: Move the spec and this plan into the repo**
 
 ```bash
-cp /c/Users/rdenis/VScode/Quant-lab/docs/specs/2026-08-10-patrimoine-consolidation-walking-skeleton-design.md docs/specs/
-cp /c/Users/rdenis/VScode/Quant-lab/docs/plans/2026-08-10-patrimoine-consolidation-walking-skeleton.md docs/plans/
+cp <workspace>/<private research repo>/docs/specs/2026-08-10-patrimoine-consolidation-walking-skeleton-design.md docs/specs/
+cp <workspace>/<private research repo>/docs/plans/2026-08-10-patrimoine-consolidation-walking-skeleton.md docs/plans/
 ```
 
 - [ ] **Step 6: Install, run the smoke test**
@@ -163,7 +163,7 @@ Expected: PASS (1 test). `.[dev]` installs offline-friendly deps only (pydantic,
 - [ ] **Step 7: Verify identity, then commit**
 
 ```bash
-git config user.email   # must print roblastar@live.fr
+git config user.email   # must print <owner e-mail>
 git add pyproject.toml LICENSE .gitignore README.md src/patrimoine/__init__.py tests/test_smoke.py docs/
 git commit -m "chore: scaffold patrimoine repo (multi-entity wealth consolidation skeleton)"
 ```

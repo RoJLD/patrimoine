@@ -8,8 +8,8 @@
 
 ## Global Constraints
 
-- Identity `Robin DENIS <roblastar@live.fr>`, ZERO AI attribution; no backticks inside `git commit -m` (use `-F -` heredoc).
-- Work in `c:/Users/rdenis/VScode/patrimoine` (master). pytest/ruff via `.venv/Scripts/python -m ...`.
+- Identity `the owner's git identity`, ZERO AI attribution; no backticks inside `git commit -m` (use `-F -` heredoc).
+- Work in `<workspace>/patrimoine` (master). pytest/ruff via `.venv/Scripts/python -m ...`.
 - Do NOT modify model.py/valuation.py/consolidate.py/allocation.py/tax.py. Only ADD risk.py, and APPEND to cfo.py/loader.py/cli.py (+ tests).
 - `from __future__ import annotations`, UNQUOTED return annotations (avoid ruff UP037); ruff clean after each task.
 - Read-only: observe_risk reuses CfoObservation, NO action field. No network in tests. Real limits in git-ignored data/; only synthetic fixtures committed.

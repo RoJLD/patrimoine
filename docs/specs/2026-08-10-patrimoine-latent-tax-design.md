@@ -7,7 +7,7 @@ Related:
   précédent) ; `2026-08-10-patrimoine-consolidation-walking-skeleton-design.md`
   (marche ① — le socle : `consolidate`, `ConsolidatedReport`, `value_position`,
   `effective_ownership`, `CfoObservation`, `Position.cost_basis`, `Entity.fiscal_regime`).
-- `2026-08-10-platform-coverage-strategy-design.md` (Quant-lab — la carte ; ③ = 3ᵉ
+- `2026-08-10-platform-coverage-strategy-design.md` (<private research repo> — la carte ; ③ = 3ᵉ
   barreau de la maturity ladder du bloc Patrimoine).
 
 ---

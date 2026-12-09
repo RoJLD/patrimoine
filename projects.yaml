@@ -1,0 +1,26 @@
+# The projects this brain knows (brain --project NAME, brain refresh --all, brain decision pending --all); brain
+# projects --keys lists what an entry may hold. One entry per project, its paths relative to the project's root:
+#
+#   my-project:              # a project next to this brain, with its own graph store
+#     root: ../my-project    # start its store: research_graph --store ../my-project/notes/graph
+#                            #   --repo-root ../my-project init --owner "<you>"
+#     production: [.]        # a checkout a service runs from: the guards refuse edits there
+
+patrimoine:
+  root: .
+  title: "Patrimoine, a personal-wealth consolidation tool (Python CLI, a Finary-like app next): its rules, decisions, backlog and journal (repo RoJLD/patrimoine, public; real data git-ignored)"
+  repos:                 # brain audit reads this repo; the Claude rendering is the engine's code, tested there
+    - path: .
+      lang: py   # brain project new: its language
+      tools:   # brain project new: each check's tool and the report it writes (brain audit reads them)
+        lint: {report: reports/ruff.sarif, format: sarif, tool: ruff}
+        test: {report: reports/junit.xml, format: junit, tool: pytest}
+        coverage: {report: reports/coverage.xml, format: cobertura, tool: pytest-cov}
+      name: patrimoine
+      waive: {"plugins/**": "rendered by brain render --target claude: the engine's hooks, tested in the engine"}
+  standards:   # the engine's standards for a command-line tool at its stage (brain standards list --applicable)
+    include: [sw-privacy-by-design, sw-retention, sw-erasure, sw-crash-reports]   # brain project new: personal data's rows
+    profiles: [cli]
+    stage: mvp
+  lifecycle: {typologies: [cli, local-client], stage: build}   # brain project new: the kinds and stage (brain typologies)
+  classes: {floor: public}   # brain project new: the data's class floor

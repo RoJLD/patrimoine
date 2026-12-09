@@ -7,7 +7,7 @@ from patrimoine.risk import LimitKind, LimitSet, compute_risk
 
 def _report():
     return ConsolidatedReport(
-        root_id="robin", net_worth_eur=151000.0, gross_assets_eur=241000.0, liabilities_eur=90000.0,
+        root_id="alex", net_worth_eur=151000.0, gross_assets_eur=241000.0, liabilities_eur=90000.0,
         by_entity={}, by_asset_class={AssetClass.CRYPTO: 30000.0, AssetClass.EQUITY: 11000.0,
                                       AssetClass.CASH: 20000.0, AssetClass.REAL_ESTATE: 180000.0},
         by_liquidity={LiquidityTier.LIQUID: 61000.0, LiquidityTier.ILLIQUID: 180000.0},
@@ -41,7 +41,7 @@ def test_min_liquidity_breach():
 
 
 def test_zero_base_is_empty():
-    empty = ConsolidatedReport(root_id="robin", net_worth_eur=0.0, gross_assets_eur=0.0,
+    empty = ConsolidatedReport(root_id="alex", net_worth_eur=0.0, gross_assets_eur=0.0,
                                liabilities_eur=0.0, by_entity={}, by_asset_class={}, by_liquidity={})
     r = compute_risk(empty, LimitSet(class_max={AssetClass.CRYPTO: 0.3}))
     assert r.base_eur == 0.0 and r.checks == []

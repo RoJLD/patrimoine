@@ -2,4 +2,4 @@ BTC: {amount: 60000.0, currency: EUR}
 CW8: {amount: 20.0, currency: EUR}
 EUR: {amount: 1.0, currency: EUR}
 AAPL: {amount: 180.0, currency: EUR}
-APPT_LYON: {amount: 300000.0, currency: EUR}
+APPT_A: {amount: 300000.0, currency: EUR}

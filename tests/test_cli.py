@@ -14,7 +14,7 @@ def test_consolidate_end_to_end_offline(tmp_path):
     for name in ("group.yaml", "prices.yaml", "fx.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
 
-    rc = main(["consolidate", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["consolidate", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
 
     report = json.loads((data / "report.json").read_text(encoding="utf-8"))
@@ -31,7 +31,7 @@ def test_allocate_end_to_end_offline(tmp_path):
     for name in ("group.yaml", "prices.yaml", "fx.yaml", "target.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
 
-    rc = main(["allocate", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["allocate", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
 
     d = json.loads((data / "drift.json").read_text(encoding="utf-8"))
@@ -49,7 +49,7 @@ def test_tax_end_to_end_offline(tmp_path):
     for name in ("group.yaml", "prices.yaml", "fx.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
 
-    rc = main(["tax", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["tax", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
 
     d = json.loads((data / "tax.json").read_text(encoding="utf-8"))
@@ -65,7 +65,7 @@ def test_risk_end_to_end_offline(tmp_path):
     data.mkdir()
     for name in ("group.yaml", "prices.yaml", "fx.yaml", "limits.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
-    rc = main(["risk", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["risk", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
     d = json.loads((data / "risk.json").read_text(encoding="utf-8"))
     assert d["base_eur"] == 241000.0
@@ -107,7 +107,7 @@ def test_propose_end_to_end_offline(tmp_path):
     data.mkdir()
     for name in ("group.yaml", "prices.yaml", "fx.yaml", "target.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
-    rc = main(["propose", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["propose", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
     d = json.loads((data / "cfo_proposal.json").read_text(encoding="utf-8"))
     assert d["legs"][0]["asset_class"] == "real_estate"
@@ -115,3 +115,16 @@ def test_propose_end_to_end_offline(tmp_path):
     assert d["legs"][0]["latent_tax_eur"] == pytest.approx(7500.0)
     assert d["observation"]["kind"] == "proposal"
     assert d["observation"]["advisory"] is True
+
+
+def test_root_defaults_to_the_groups_one_root(tmp_path):
+    fixtures = Path(__file__).parent / "fixtures"
+    data = tmp_path / "data"
+    data.mkdir()
+    for name in ("group.yaml", "prices.yaml", "fx.yaml"):
+        (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
+
+    assert main(["consolidate", "--data", str(data), "--offline"]) == 0
+    report = json.loads((data / "report.json").read_text(encoding="utf-8"))
+    assert report["root_id"] == "alex"
+    assert report["net_worth_eur"] == 151000.0

@@ -13,7 +13,7 @@ from patrimoine.model import (
 
 def test_synthetic_group_is_valid(synthetic_group):
     g = synthetic_group
-    assert g.entity_ids() == {"robin", "holding", "sci"}
+    assert g.entity_ids() == {"alex", "holding", "sci"}
     assert len(g.accounts_of("sci")) >= 1
 
 
@@ -25,7 +25,7 @@ def test_ownership_pct_must_be_a_fraction():
 def test_account_referential_integrity_is_enforced():
     with pytest.raises(ValueError):
         Group(
-            entities=[Entity(id="robin", name="Robin", kind=EntityKind.PERSONNE_PHYSIQUE,
+            entities=[Entity(id="alex", name="Alex", kind=EntityKind.PERSONNE_PHYSIQUE,
                              fiscal_regime=FiscalRegime.IR)],
             ownerships=[],
             accounts=[Account(id="a1", entity_id="ghost", kind=AccountKind.BANK, label="x")],
@@ -58,3 +58,17 @@ def test_cyclic_ownership_graph_is_rejected():
             accounts=[],
             positions=[],
         )
+
+
+def test_the_root_is_the_entity_nobody_owns(synthetic_group):
+    assert synthetic_group.root_ids() == ["alex"]
+    assert synthetic_group.default_root() == "alex"
+
+
+def test_a_group_with_two_roots_has_no_default_root():
+    person = {"kind": EntityKind.PERSONNE_PHYSIQUE, "fiscal_regime": FiscalRegime.IR}
+    g = Group(entities=[Entity(id="a", name="A", **person), Entity(id="b", name="B", **person)],
+              ownerships=[], accounts=[], positions=[])
+    assert g.root_ids() == ["a", "b"]
+    with pytest.raises(ValueError, match="2 roots"):
+        g.default_root()

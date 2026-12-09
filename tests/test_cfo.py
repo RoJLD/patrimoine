@@ -8,13 +8,13 @@ from patrimoine.valuation import DictPriceSource, Money, StaticFx
 
 PRICES = DictPriceSource({
     "BTC": Money(60000.0, "EUR"), "CW8": Money(20.0, "EUR"), "EUR": Money(1.0, "EUR"),
-    "AAPL": Money(180.0, "EUR"), "APPT_LYON": Money(300000.0, "EUR"),
+    "AAPL": Money(180.0, "EUR"), "APPT_A": Money(300000.0, "EUR"),
 })
 FX = StaticFx({})
 
 
 def test_concentration_is_the_largest_asset_class_fraction(synthetic_group):
-    r = consolidate(synthetic_group, "robin", PRICES, FX)
+    r = consolidate(synthetic_group, "alex", PRICES, FX)
     obs = observe_concentration(r)
     # real estate 180000 / gross 241000 ≈ 0.747 is the largest
     assert obs.kind == "concentration"
@@ -34,8 +34,8 @@ def _dummy_report():
     from patrimoine.consolidate import ConsolidatedReport
     from patrimoine.model import AssetClass, LiquidityTier
     return ConsolidatedReport(
-        root_id="robin", net_worth_eur=100.0, gross_assets_eur=100.0, liabilities_eur=0.0,
-        by_entity={"robin": 100.0}, by_asset_class={AssetClass.CASH: 100.0},
+        root_id="alex", net_worth_eur=100.0, gross_assets_eur=100.0, liabilities_eur=0.0,
+        by_entity={"alex": 100.0}, by_asset_class={AssetClass.CASH: 100.0},
         by_liquidity={LiquidityTier.LIQUID: 100.0},
     )
 
@@ -77,7 +77,7 @@ def _tax_report(unknown=None):
     from patrimoine.tax import TaxReport
     return TaxReport(
         gross_value_eur=241000.0, latent_gain_eur=43500.0, latent_tax_eur=11400.0,
-        after_tax_net_worth_eur=139600.0, by_entity={"robin": 3150.0},
+        after_tax_net_worth_eur=139600.0, by_entity={"alex": 3150.0},
         by_asset_class={}, unknown_cost_basis=unknown or [],
     )
 
@@ -93,7 +93,7 @@ def test_observe_tax_reports_latent_tax_and_after_tax():
 
 def test_observe_tax_notes_unknown_positions():
     from patrimoine.cfo import observe_tax
-    obs = observe_tax(_tax_report(unknown=["APPT_LYON"]))
+    obs = observe_tax(_tax_report(unknown=["APPT_A"]))
     assert "1" in obs.message
 
 

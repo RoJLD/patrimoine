@@ -9,7 +9,7 @@ from .model import AssetClass, FiscalRegime, Group
 from .valuation import FxConverter, PriceSource, value_position
 
 # Transparent ORDER-OF-MAGNITUDE defaults, NOT tax law. Indicative only — see
-# docs/specs/2026-08-10-patrimoine-latent-tax-design.md §3.6/§4 for what is
+# the latent-tax design spec (docs/specs, §3.6/§4) for what is
 # deliberately out of scope. Known simplifications baked into these numbers:
 #   - real_estate IR 0.362 (= 19% impot + 17.2% prelevements sociaux) ignores
 #     the duree-based abattements (progressive relief for long holding periods).
