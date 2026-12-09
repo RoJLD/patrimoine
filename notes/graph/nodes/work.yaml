@@ -53,7 +53,7 @@
    props: {priority: P2, theme: prices, created: "2026-12-09", size: S,
            size_reason: "one run on invented tickers, recorded"}}
 - {id: wi-patrimoine-history, type: WorkItem, status: todo,
-   title: "Net worth over time: dated snapshots and their series (today a single point-in-time view)",
+   title: "Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series",
    props: {priority: P1, theme: engine, created: "2026-12-09", size: L,
            size_reason: "a snapshot store, its series and their views"}}
 - {id: wi-patrimoine-ci-reports, type: WorkItem, status: todo,
@@ -65,16 +65,18 @@
    props: {priority: P1, theme: project, created: "2026-12-09",
            open: "Which licence for a public repo: keep all-rights-reserved (source visible, no reuse), MIT, or another?",
            size: S, size_reason: "a file and an ADR once chosen"}}
-- {id: wi-patrimoine-history-scrub, type: WorkItem, status: todo,
+- {id: wi-patrimoine-history-scrub, type: WorkItem, status: dropped,
    title: "The public git history still holds the owner's e-mail, home folder and the note that the example group was real (scrubbed from the tree on 2026-12-09); rewriting it needs a force push",
    props: {priority: P1, theme: project, created: "2026-12-09",
            open: "Leave the history as is, rewrite it (force push, the owner's gesture), or make the repo private?",
-           size: S, size_reason: "the owner's choice; the rewrite itself is mechanical"}}
+           size: S, size_reason: "the owner's choice; the rewrite itself is mechanical",
+           evidence: ddr-2026-12-09-pa-6-history,
+           dropped: "2026-12-09 The owner chose to leave the public history as is (PA-6): the e-mail is on every old commit's author line and GitHub keeps PR refs; new commits use the noreply address"}}
 - {id: wi-patrimoine-advice-boundary, type: WorkItem, status: todo,
    title: "propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app",
    props: {priority: P2, theme: engine, created: "2026-12-09", size: S,
            size_reason: "a framing in the CLI help and README, or a removal"}}
-- {id: wi-patrimoine-design, type: WorkItem, status: todo,
+- {id: wi-patrimoine-design, type: WorkItem, status: doing,
    title: "Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)",
    props: {priority: P1, theme: app, created: "2026-12-09", size: L, size_reason: "four questions, a spec and an ADR"}}
 - {id: wi-patrimoine-debt, type: WorkItem, status: todo,
@@ -85,3 +87,51 @@
    props: {priority: P2, theme: project, created: "2026-12-09",
            size_reason: "the owner's first name out of docs and rendered rules, the public market-data repo named in the owner's public names, then the registry's public.repos",
            size: M}}
+- {id: spec-patrimoine-app-v1, type: Spec, status: active,
+   title: "Patrimoine v1: a Finary-like app on the existing engine (scope, data intake, form, privacy)",
+   anchor: docs/specs/2026-12-09-patrimoine-app-v1-design.md}
+- {id: wi-patrimoine-gap-wording, type: WorkItem, status: todo,
+   title: "optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation",
+   props: {priority: P2, theme: engine, created: "2026-12-09",
+           size_reason: "the CLI's words and README, the tests' messages", size: S}}
+- {id: wi-patrimoine-data-home, type: WorkItem, status: todo,
+   title: "The data home outside the repo: --data, else PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine (PA-4)",
+   props: {priority: P1, theme: engine, created: "2026-12-09", size_reason: "one resolver and its tests", size: S}}
+- {id: wi-patrimoine-currency-allocation, type: WorkItem, status: todo,
+   title: "Allocation by currency: the consolidated split by each line's price currency",
+   props: {priority: P2, theme: engine, created: "2026-12-09", size_reason: "one more breakdown in consolidate",
+           size: S}}
+- {id: wi-patrimoine-loans, type: WorkItem, status: todo,
+   title: "Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)",
+   props: {priority: P1, theme: engine, created: "2026-12-09",
+           size_reason: "a schedule, the principal left, liabilities derived, tests", size: M}}
+- {id: wi-patrimoine-income-goals, type: WorkItem, status: todo,
+   title: "Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)",
+   props: {priority: P2, theme: engine, created: "2026-12-09", size_reason: "two small formats and their arithmetic",
+           size: M}}
+- {id: wi-patrimoine-api, type: WorkItem, status: todo,
+   title: "The engine's JSON API for the app's server: python -m patrimoine api summary|history|allocation|loans|income|goals|snapshot-add",
+   props: {priority: P1, theme: engine, created: "2026-12-09", size_reason: "seven JSON verbs over the engine",
+           size: M}}
+- {id: wi-patrimoine-kit-adopt, type: WorkItem, status: todo,
+   title: "The hub kit's web template adopted into this repo, its files installed from the kit's local checkout and git-ignored (PA-4), the hub's manifest, the server calling the engine",
+   props: {priority: P1, theme: app, created: "2026-12-09",
+           size_reason: "hub.ps1 new on an existing repo, the kit git-ignored, the hub manifest PR, the server shell",
+           size: L}}
+- {id: wi-patrimoine-pages, type: WorkItem, status: todo,
+   title: "The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs",
+   props: {priority: P1, theme: app, created: "2026-12-09", size_reason: "four pages on the kit's UI", size: L}}
+- {id: wi-patrimoine-imports, type: WorkItem, status: todo,
+   title: "File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved",
+   props: {priority: P2, theme: data, created: "2026-12-09",
+           size_reason: "CSV and OFX parsers into a reviewed snapshot", size: L}}
+- {id: wi-patrimoine-vcc-source, type: WorkItem, status: blocked,
+   title: "VCC (the owner's portfolio tool) as a source: its retained portfolio state read over the hub's bus (the topic named in the data folder's config)",
+   props: {priority: P2, theme: data, created: "2026-12-09",
+           external_blocker: "VCC does not publish its retained portfolio state on the bus yet (its kit has no bus): an item of VCC's backlog",
+           size_reason: "a bus subscriber and its mapping to accounts", size: M}}
+- {id: wi-patrimoine-etl-prices, type: WorkItem, status: blocked,
+   title: "The grand ETL's etl/prix/titre as the first price source, the mapped live sources as the fallback (PA-2 follow-up)",
+   props: {priority: P3, theme: prices, created: "2026-12-09",
+           external_blocker: "the grand ETL does not publish etl/prix/titre yet (its unification item is blocked)",
+           size_reason: "a subscriber as the first price source", size: M}}

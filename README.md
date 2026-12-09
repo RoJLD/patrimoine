@@ -18,6 +18,12 @@ is used, and a group with several roots fails loud. The other commands (`allocat
 is a computation from the data and the targets you declare: Patrimoine never trades, never moves money and gives no
 investment advice.
 
+## The app (v1, in progress)
+
+Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,
+real estate with its loans, income and goals, on a hub kit web app that calls this engine. The design is
+`docs/specs/2026-12-09-patrimoine-app-v1-design.md`; the board is `notes/kanban_graph.md`.
+
 ## Install and test
 
 ```bash

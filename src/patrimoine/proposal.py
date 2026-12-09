@@ -31,7 +31,7 @@ def compute_proposal(drift: DriftReport, tax: TaxReport) -> CfoProposal:
         legs.append(
             ProposalLeg(
                 asset_class=cls,
-                direction="alléger" if cd.delta_eur < 0 else "renforcer",
+                direction="au-dessus de la cible" if cd.delta_eur < 0 else "sous la cible",
                 delta_eur=cd.delta_eur,
                 drift_pp=cd.drift_pp,
                 latent_tax_eur=tax.by_asset_class.get(cls, 0.0),  # indicative annotation, not a ranking key

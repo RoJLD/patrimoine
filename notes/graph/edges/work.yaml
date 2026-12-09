@@ -21,3 +21,60 @@
 
 # 2026-12-09: wi-patrimoine-public-guard (brain item add)
 - {from: wi-patrimoine-public-guard, to: wi-patrimoine-brain, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-design (brain adr new)
+- {from: wi-patrimoine-design, to: adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-ow, type: decided_by}
+
+# 2026-12-09: wi-patrimoine-licence (brain adr new)
+- {from: wi-patrimoine-licence, to: adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-ow, type: decided_by}
+
+# 2026-12-09: wi-patrimoine-history-scrub (brain adr new)
+- {from: wi-patrimoine-history-scrub, to: adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-ow, type: decided_by}
+
+# 2026-12-09: wi-patrimoine-advice-boundary (brain adr new)
+- {from: wi-patrimoine-advice-boundary, to: adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-ow, type: decided_by}
+
+# 2026-12-09: spec-patrimoine-app-v1 (brain item add)
+- {from: spec-patrimoine-app-v1, to: adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-ow, type: decided_by}
+
+# 2026-12-09: wi-patrimoine-gap-wording (brain item add)
+- {from: wi-patrimoine-gap-wording, to: spec-patrimoine-app-v1, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-data-home (brain item add)
+- {from: wi-patrimoine-data-home, to: spec-patrimoine-app-v1, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-currency-allocation (brain item add)
+- {from: wi-patrimoine-currency-allocation, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: wi-patrimoine-currency-allocation, to: wi-patrimoine-consolidation, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-loans (brain item add)
+- {from: wi-patrimoine-loans, to: spec-patrimoine-app-v1, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-income-goals (brain item add)
+- {from: wi-patrimoine-income-goals, to: spec-patrimoine-app-v1, type: specified_by}
+
+# 2026-12-09: wi-patrimoine-api (brain item add)
+- {from: wi-patrimoine-api, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: wi-patrimoine-api, to: wi-patrimoine-history, type: depends_on}
+- {from: wi-patrimoine-api, to: wi-patrimoine-loans, type: depends_on}
+- {from: wi-patrimoine-api, to: wi-patrimoine-data-home, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-kit-adopt (brain item add)
+- {from: wi-patrimoine-kit-adopt, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: wi-patrimoine-kit-adopt, to: wi-patrimoine-api, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-pages (brain item add)
+- {from: wi-patrimoine-pages, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: wi-patrimoine-pages, to: wi-patrimoine-kit-adopt, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-imports (brain item add)
+- {from: wi-patrimoine-imports, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: wi-patrimoine-imports, to: wi-patrimoine-history, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-vcc-source (brain item add)
+- {from: wi-patrimoine-vcc-source, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: wi-patrimoine-vcc-source, to: wi-patrimoine-kit-adopt, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-etl-prices (brain item add)
+- {from: wi-patrimoine-etl-prices, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: wi-patrimoine-etl-prices, to: wi-patrimoine-kit-adopt, type: depends_on}

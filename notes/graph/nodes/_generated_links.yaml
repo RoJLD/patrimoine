@@ -18,6 +18,10 @@
    title: "README.md § Public repo, private data",
    anchor: "README.md#public-repo-private-data",
    props: {paths: [boundary.yaml]}}
+- {id: "doc:patrimoine:README.md::the-app-v1-in-progress", type: Doc, status: active,
+   title: "README.md § The app (v1, in progress)",
+   anchor: "README.md#the-app-v1-in-progress",
+   props: {paths: [docs/specs/2026-12-09-patrimoine-app-v1-design.md, notes/kanban_graph.md]}}
 - {id: "doc:patrimoine:docs/formats.md::formats-and-versions", type: Doc, status: active,
    title: "docs/formats.md § Formats and versions",
    anchor: "docs/formats.md#formats-and-versions",
@@ -302,6 +306,34 @@
    title: "docs/specs/2026-08-11-patrimoine-risk-guardrails-design.md § Patrimoine — sous-marche ②-risk : gard…",
    anchor: "docs/specs/2026-08-11-patrimoine-risk-guardrails-design.md#patrimoine--sous-marche-②-risk--garde-fous-de-risque-déclarés",
    props: {paths: [docs/specs/2026-08-10-patrimoine-allocation-target-drift-design.md, docs/specs/2026-08-10-patrimoine-consolidation-walking-skeleton-design.md]}}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::1", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 1. Goal",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#1-goal"}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::2", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 2. Scope of v1 (PA-1)",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#2-scope-of-v1-pa-1"}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::3", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 3. How data comes in (PA-2)",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#3-how-data-comes-in-pa-2",
+   props: {paths: [tests/fixtures/prices.yaml]}}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::4", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 4. Form and stack (PA-3)",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#4-form-and-stack-pa-3"}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::5", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 5. What stays private (PA-4, PA-5, PA-6)",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#5-what-stays-private-pa-4-pa-5-pa-6"}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::6", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 6. Engine additions (Python)",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#6-engine-additions-python"}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::7", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 7. Order of work",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#7-order-of-work"}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::8", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 8. Out of scope for v1",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#8-out-of-scope-for-v1"}
+- {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::patrimoine-v1-a-finary-like-app-on-the", type: Doc, status: active,
+   title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § Patrimoine v1 — a Finary-like app on the existi…",
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#patrimoine-v1--a-finary-like-app-on-the-existing-engine"}
 - {id: "doc:patrimoine:docs/templates/adr.md::the-adr-template", type: Doc, status: active,
    title: "docs/templates/adr.md § The ADR template",
    anchor: "docs/templates/adr.md#the-adr-template",
@@ -315,9 +347,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 19 test module(s), 85 test(s)",
+   title: "tests/: 19 test module(s), 86 test(s)",
    anchor: "tests#tests",
-   props: {modules: 19, cases: 85}}
+   props: {modules: 19, cases: 86}}
 - {id: "test:patrimoine:tests/test_allocation.py", type: Test, status: active,
    title: tests/test_allocation.py,
    anchor: "tests/test_allocation.py#tests",
@@ -329,7 +361,7 @@
 - {id: "test:patrimoine:tests/test_cfo.py", type: Test, status: active,
    title: tests/test_cfo.py,
    anchor: "tests/test_cfo.py#tests",
-   props: {framework: pytest, cases: 17, covers: [src/patrimoine/cfo.py]}}
+   props: {framework: pytest, cases: 18, covers: [src/patrimoine/cfo.py]}}
 - {id: "test:patrimoine:tests/test_cli.py", type: Test, status: active,
    title: tests/test_cli.py,
    anchor: "tests/test_cli.py#tests",

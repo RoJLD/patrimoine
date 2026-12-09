@@ -158,7 +158,7 @@ def _optimizer_dict(proposal, observation) -> dict:
 
 
 def _print_optimizer(d: dict) -> None:
-    print(f"Proposition de budget de risque ({d['method']}, bande ±{d['band_pct']:.0%}) :")
+    print(f"Budget de risque déclaratif ({d['method']}, bande ±{d['band_pct']:.0%}), calcul indicatif :")
     for p in d["proposals"]:
         print(f"  {p['asset_class']:<12} {p['weight']:6.1%}  [{p['weight_low']:.1%}–{p['weight_high']:.1%}]")
     for a in d["assumptions"]:
@@ -179,7 +179,7 @@ def _proposal_dict(proposal, observation) -> dict:
 
 
 def _print_proposal(d: dict) -> None:
-    print(f"Proposition de rééquilibrage (indicatif, base {d['base_eur']:,.0f} EUR) :")
+    print(f"Écarts à la cible déclarée (calcul indicatif, pas un conseil ; base {d['base_eur']:,.0f} EUR) :")
     for leg in d["legs"]:
         liq = "" if leg["liquid"] else "  [illiquide]"
         print(f"  {leg['asset_class']:<12} {leg['direction']:<10} {leg['delta_eur']:+,.0f} €  "
@@ -215,11 +215,11 @@ def main(argv: list[str] | None = None) -> int:
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     k.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
-    p = sub.add_parser("optimize", help="Proposition de budget de risque (forme close, déclaratif)")
+    p = sub.add_parser("optimize", help="Budget de risque déclaratif (forme close), calcul indicatif")
     p.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
     p.add_argument("--band", type=float, default=0.25, help="Largeur de bande de sensibilité [0,1)")
 
-    pr = sub.add_parser("propose", help="Proposition de rééquilibrage (dérive + impôt, indicatif)")
+    pr = sub.add_parser("propose", help="Écarts à la cible déclarée (dérive + impôt latent), calcul indicatif")
     pr.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
     pr.add_argument("--root", default=None,
                    help="Entité racine (défaut : la seule entité que personne ne détient)")

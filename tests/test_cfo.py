@@ -181,8 +181,8 @@ from patrimoine.proposal import CfoProposal, ProposalLeg
 
 def _cfo_proposal():
     return CfoProposal(base_eur=241000.0, legs=[
-        ProposalLeg(AssetClass.REAL_ESTATE, "alléger", -131800.0, 54.6888, 7500.0, False),
-        ProposalLeg(AssetClass.EQUITY, "renforcer", 85400.0, -35.44, 900.0, True),
+        ProposalLeg(AssetClass.REAL_ESTATE, "au-dessus de la cible", -131800.0, 54.6888, 7500.0, False),
+        ProposalLeg(AssetClass.EQUITY, "sous la cible", 85400.0, -35.44, 900.0, True),
     ])
 
 
@@ -206,3 +206,17 @@ def test_observe_proposal_is_advisory_only():
     names = {f.name for f in dataclasses.fields(CfoObservation)}
     assert names.isdisjoint({"action", "order", "execute", "side", "quantity"})
     assert not any(hasattr(obs, m) for m in ("execute", "place", "submit"))
+
+
+ADVICE_WORDS = ("alléger", "renforcer", "acheter", "vendez", "achetez", "conseil d'achat")
+
+
+def test_gaps_are_worded_against_the_declared_target_never_as_advice():
+    # PA-7 (2026-12-09): optimize and propose stay as computations of the owner's own target
+    from patrimoine.cfo import observe_drift
+
+    for obs in (observe_proposal(_cfo_proposal()), observe_drift(_drift_report())):
+        text = obs.message.lower()
+        assert "cible" in text
+        assert not any(w in text for w in ADVICE_WORDS)
+    assert "pas un conseil" in observe_proposal(_cfo_proposal()).message
