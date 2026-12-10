@@ -38,10 +38,11 @@
    anchor: docs/specs/2026-08-11-patrimoine-live-prices-design.md,
    props: {priority: P1, theme: prices, created: "2026-12-09", done: "2026-08-11",
            evidence: "commits f1f5995..681d8cf; tests test_provenance, test_securities, test_crypto_spot, test_build_source"}}
-- {id: wi-patrimoine-brain, type: WorkItem, status: doing,
+- {id: wi-patrimoine-brain, type: WorkItem, status: done,
    title: "Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in the owner's private brain, CI writing the audit's reports",
    props: {priority: P1, theme: project, created: "2026-12-09",
-           size_reason: "a template applied, a scrub, a registry PR and the backlog", size: M}}
+           size_reason: "a template applied, a scrub, a registry PR and the backlog", size: M, pr: "patrimoine #1",
+           done: "2026-12-10 Patrimoine's own brain in its public repo; nothing personal in the tree"}}
 - {id: wi-patrimoine-crypto-live-path, type: WorkItem, status: todo,
    title: "Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud",
    anchor: src/patrimoine/sources/crypto.py,
@@ -52,19 +53,22 @@
    anchor: src/patrimoine/sources/securities.py,
    props: {priority: P2, theme: prices, created: "2026-12-09", size: S,
            size_reason: "one run on invented tickers, recorded"}}
-- {id: wi-patrimoine-history, type: WorkItem, status: doing,
+- {id: wi-patrimoine-history, type: WorkItem, status: done,
    title: "Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series",
    props: {priority: P1, theme: engine, created: "2026-12-09", size: L,
-           size_reason: "a snapshot store, its series and their views"}}
-- {id: wi-patrimoine-ci-reports, type: WorkItem, status: todo,
+           size_reason: "a snapshot store, its series and their views", pr: "patrimoine #3",
+           done: "2026-12-10 snapshots/<date>.yaml with frozen prices and FX; the history values each at its own prices"}}
+- {id: wi-patrimoine-ci-reports, type: WorkItem, status: done,
    title: "CI writes the reports brain audit reads (ruff SARIF, pytest JUnit, coverage XML) and runs the brain's checks",
    props: {priority: P2, theme: project, created: "2026-12-09", size: S,
-           size_reason: "three report flags in one workflow"}}
-- {id: wi-patrimoine-licence, type: WorkItem, status: todo,
+           size_reason: "three report flags in one workflow", pr: "patrimoine #1",
+           done: "2026-12-10 CI writes reports/ruff.sarif, junit.xml, coverage.xml (floor 80 %), merged with the brain's birth"}}
+- {id: wi-patrimoine-licence, type: WorkItem, status: done,
    title: "LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)",
    props: {priority: P1, theme: project, created: "2026-12-09",
            open: "Which licence for a public repo: keep all-rights-reserved (source visible, no reuse), MIT, or another?",
-           size: S, size_reason: "a file and an ADR once chosen"}}
+           size: S, size_reason: "a file and an ADR once chosen", pr: "patrimoine #2",
+           done: "2026-12-10 LICENSE: all rights reserved, « confidential » dropped (PA-5)"}}
 - {id: wi-patrimoine-history-scrub, type: WorkItem, status: dropped,
    title: "The public git history still holds the owner's e-mail, home folder and the note that the example group was real (scrubbed from the tree on 2026-12-09); rewriting it needs a force push",
    props: {priority: P1, theme: project, created: "2026-12-09",
@@ -72,13 +76,16 @@
            size: S, size_reason: "the owner's choice; the rewrite itself is mechanical",
            evidence: ddr-2026-12-09-pa-6-history,
            dropped: "2026-12-09 The owner chose to leave the public history as is (PA-6): the e-mail is on every old commit's author line and GitHub keeps PR refs; new commits use the noreply address"}}
-- {id: wi-patrimoine-advice-boundary, type: WorkItem, status: todo,
+- {id: wi-patrimoine-advice-boundary, type: WorkItem, status: done,
    title: "propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app",
    props: {priority: P2, theme: engine, created: "2026-12-09", size: S,
-           size_reason: "a framing in the CLI help and README, or a removal"}}
-- {id: wi-patrimoine-design, type: WorkItem, status: doing,
+           size_reason: "a framing in the CLI help and README, or a removal", pr: "patrimoine #2",
+           done: "2026-12-10 propose and optimize kept as computations, worded as gaps to the declared target (PA-7)"}}
+- {id: wi-patrimoine-design, type: WorkItem, status: done,
    title: "Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)",
-   props: {priority: P1, theme: app, created: "2026-12-09", size: L, size_reason: "four questions, a spec and an ADR"}}
+   props: {priority: P1, theme: app, created: "2026-12-09", size: L,
+           size_reason: "four questions, a spec and an ADR", pr: "patrimoine #2",
+           done: "2026-12-10 Patrimoine v1 design (the owner's answers PA-1..PA-7); gaps, not advice; LICENSE wording"}}
 - {id: wi-patrimoine-debt, type: WorkItem, status: dropped,
    title: "The scout's deferred debt: what brain audit --diff lists that a PR could not fix",
    props: {priority: P3, theme: project, created: "2026-12-09", size: S, size_reason: "a holder for deferred lines",
@@ -92,29 +99,36 @@
 - {id: spec-patrimoine-app-v1, type: Spec, status: active,
    title: "Patrimoine v1: a Finary-like app on the existing engine (scope, data intake, form, privacy)",
    anchor: docs/specs/2026-12-09-patrimoine-app-v1-design.md}
-- {id: wi-patrimoine-gap-wording, type: WorkItem, status: todo,
+- {id: wi-patrimoine-gap-wording, type: WorkItem, status: done,
    title: "optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation",
    props: {priority: P2, theme: engine, created: "2026-12-09",
-           size_reason: "the CLI's words and README, the tests' messages", size: S}}
-- {id: wi-patrimoine-data-home, type: WorkItem, status: doing,
+           size_reason: "the CLI's words and README, the tests' messages", size: S, pr: "patrimoine #2",
+           done: "2026-12-10 direction au-dessus de la cible / sous la cible, « pas un conseil, aucun ordre », a test refuses advice words"}}
+- {id: wi-patrimoine-data-home, type: WorkItem, status: done,
    title: "The data home outside the repo: --data, else PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine (PA-4)",
-   props: {priority: P1, theme: engine, created: "2026-12-09", size_reason: "one resolver and its tests", size: S}}
-- {id: wi-patrimoine-currency-allocation, type: WorkItem, status: doing,
+   props: {priority: P1, theme: engine, created: "2026-12-09", size_reason: "one resolver and its tests", size: S,
+           pr: "patrimoine #3",
+           done: "2026-12-10 --data optional: PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine; atomic writes"}}
+- {id: wi-patrimoine-currency-allocation, type: WorkItem, status: done,
    title: "Allocation by currency: the consolidated split by each line's price currency",
    props: {priority: P2, theme: engine, created: "2026-12-09", size_reason: "one more breakdown in consolidate",
-           size: S}}
-- {id: wi-patrimoine-loans, type: WorkItem, status: doing,
+           size: S, pr: "patrimoine #3",
+           done: "2026-12-10 by_currency in the consolidated report; one price per instrument per consolidation"}}
+- {id: wi-patrimoine-loans, type: WorkItem, status: done,
    title: "Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)",
    props: {priority: P1, theme: engine, created: "2026-12-09",
-           size_reason: "a schedule, the principal left, liabilities derived, tests", size: M}}
-- {id: wi-patrimoine-income-goals, type: WorkItem, status: doing,
+           size_reason: "a schedule, the principal left, liabilities derived, tests", size: M, pr: "patrimoine #3",
+           done: "2026-12-10 constant-payment schedule, principal left at a date, added as the snapshot's liability"}}
+- {id: wi-patrimoine-income-goals, type: WorkItem, status: done,
    title: "Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)",
    props: {priority: P2, theme: engine, created: "2026-12-09", size_reason: "two small formats and their arithmetic",
-           size: M}}
-- {id: wi-patrimoine-api, type: WorkItem, status: doing,
+           size: M, pr: "patrimoine #3",
+           done: "2026-12-10 income by month weighted by ownership; a goal's gap and the constant monthly amount or rate"}}
+- {id: wi-patrimoine-api, type: WorkItem, status: done,
    title: "The engine's JSON API for the app's server: python -m patrimoine api summary|history|allocation|loans|income|goals|snapshot-add",
    props: {priority: P1, theme: engine, created: "2026-12-09", size_reason: "seven JSON verbs over the engine",
-           size: M}}
+           size: M, pr: "patrimoine #3",
+           done: "2026-12-10 patrimoine api summary|history|allocation|loans|income|goals|snapshot-add; python -m patrimoine"}}
 - {id: wi-patrimoine-kit-adopt, type: WorkItem, status: todo,
    title: "The hub kit's web template adopted into this repo, its files installed from the kit's local checkout and git-ignored (PA-4), the hub's manifest, the server calling the engine",
    props: {priority: P1, theme: app, created: "2026-12-09",

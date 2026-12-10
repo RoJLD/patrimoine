@@ -2,45 +2,45 @@
 
 # Work board (generated from the graph)
 
-30 work items: doing 8, todo 11, blocked 2, done 7, dropped 2. Startable now: 6. Cannot proceed: 8.
+30 work items: todo 7, blocked 2, done 19, dropped 2. Startable now: 6. Cannot proceed: 3.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
-- [ ] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud
-- [ ] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation
-- [ ] wi-patrimoine-licence — LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)
+- [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
+- [ ] wi-patrimoine-kit-adopt — The hub kit's web template adopted into this repo, its files installed from the kit's local checkout and git-ignored (PA-4), the hub's manifest, the server calling the engine
+- [ ] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
-- [ ] wi-patrimoine-api — The engine's JSON API for the app's server: python -m patrimoine api summary|history|allocation|loans|income|goals|snapshot-add  ← doing; blocked by wi-patrimoine-data-home [doing], wi-patrimoine-history [doing], wi-patrimoine-loans [doing]
-- [ ] wi-patrimoine-brain — Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in the owner's private brain, CI writing the audit's reports  ← doing
-- [ ] wi-patrimoine-currency-allocation — Allocation by currency: the consolidated split by each line's price currency  ← doing
-- [ ] wi-patrimoine-data-home — The data home outside the repo: --data, else PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine (PA-4)  ← doing
-- [ ] wi-patrimoine-design — Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)  ← doing
-- [ ] wi-patrimoine-history — Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series  ← doing
-- [ ] wi-patrimoine-income-goals — Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)  ← doing
-- [ ] wi-patrimoine-loans — Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
-- [ ] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app  ← startable
-- [ ] wi-patrimoine-ci-reports — CI writes the reports brain audit reads (ruff SARIF, pytest JUnit, coverage XML) and runs the brain's checks  ← blocked by wi-patrimoine-brain [doing]
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
-- [ ] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation  ← startable
-- [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← blocked by wi-patrimoine-history [doing]
-- [ ] wi-patrimoine-kit-adopt — The hub kit's web template adopted into this repo, its files installed from the kit's local checkout and git-ignored (PA-4), the hub's manifest, the server calling the engine  ← blocked by wi-patrimoine-api [doing]
-- [ ] wi-patrimoine-licence — LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)  ← startable
+- [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
+- [ ] wi-patrimoine-kit-adopt — The hub kit's web template adopted into this repo, its files installed from the kit's local checkout and git-ignored (PA-4), the hub's manifest, the server calling the engine  ← startable
 - [ ] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs  ← blocked by wi-patrimoine-kit-adopt [todo]
-- [ ] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green  ← blocked by wi-patrimoine-brain [doing]
+- [ ] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [ ] wi-patrimoine-etl-prices — The grand ETL's etl/prix/titre as the first price source, the mapped live sources as the fallback (PA-2 follow-up)  ← blocked by wi-patrimoine-kit-adopt [todo]; external: the grand ETL does not publish etl/prix/titre yet (its unification item is blocked)
 - [ ] wi-patrimoine-vcc-source — VCC (the owner's portfolio tool) as a source: its retained portfolio state read over the hub's bus (the topic named in the data folder's config)  ← blocked by wi-patrimoine-kit-adopt [todo]; external: VCC does not publish its retained portfolio state on the bus yet (its kit has no bus): an item of VCC's backlog
+- [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
+- [x] wi-patrimoine-api — The engine's JSON API for the app's server: python -m patrimoine api summary|history|allocation|loans|income|goals|snapshot-add
+- [x] wi-patrimoine-brain — Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in the owner's private brain, CI writing the audit's reports
 - [x] wi-patrimoine-cfo-proposal — Rebalancing proposal from the declared target: drift-ranked legs, latent tax as annotation, illiquidity caveat, CLI propose
+- [x] wi-patrimoine-ci-reports — CI writes the reports brain audit reads (ruff SARIF, pytest JUnit, coverage XML) and runs the brain's checks
 - [x] wi-patrimoine-consolidation — Consolidation walking skeleton: typed multi-entity model, injectable valuation, consolidated balance with inter-co elimination, CLI consolidate
+- [x] wi-patrimoine-currency-allocation — Allocation by currency: the consolidated split by each line's price currency
+- [x] wi-patrimoine-data-home — The data home outside the repo: --data, else PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine (PA-4)
+- [x] wi-patrimoine-design — Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)
+- [x] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation
+- [x] wi-patrimoine-history — Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series
+- [x] wi-patrimoine-income-goals — Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)
 - [x] wi-patrimoine-latent-tax — Indicative latent tax: per-position gain x order-of-magnitude rate, after-tax net worth, CLI tax
+- [x] wi-patrimoine-licence — LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)
 - [x] wi-patrimoine-live-prices — Live price routing with provenance: Stooq EOD close for securities, pinned spot venue for crypto, fail loud when a mapped source has no price
+- [x] wi-patrimoine-loans — Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)
 - [x] wi-patrimoine-optimizer — Declarative risk-budget optimizer (inverse-vol diagonal, sensitivity band), CLI optimize
 - [x] wi-patrimoine-risk-guardrails — Declared risk guardrails: allocation limits vs consolidated allocation, worst breach, CLI risk
 - [ ] ~~wi-patrimoine-debt — The scout's deferred debt: what brain audit --diff lists that a PR could not fix~~

@@ -23,6 +23,9 @@ investment advice.
 
 ## The app (v1, in progress)
 
+The engine side of v1 is merged (snapshots and history, the split by currency, loans, income and goals, the
+JSON API below); the hub kit's app that calls it comes next (`wi-patrimoine-kit-adopt`).
+
 Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,
 real estate with its loans, income and goals, on a hub kit web app that calls this engine. The design is
 `docs/specs/2026-12-09-patrimoine-app-v1-design.md`; the board is `notes/kanban_graph.md`.
@@ -30,7 +33,7 @@ real estate with its loans, income and goals, on a hub kit web app that calls th
 ## The JSON API (for the app's server)
 
 `patrimoine api <verb>` (or `python -m patrimoine api <verb>`) prints one JSON document; the app's server calls it
-and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, `spec-patrimoine-app-v1`):
+and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merged in #3, `spec-patrimoine-app-v1`):
 
 | Verb | What |
 |---|---|

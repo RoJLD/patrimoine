@@ -26,3 +26,28 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   call; four versioned formats; 111 tests, coverage 98 %.
 - brain audit --diff: api.run and capture split under the complexity bar, the seven older specs anchored as Spec
   nodes; the template's docs and the rendered hooks' tests deferred to wi-debt-patrimoine.
+
+## 2026-12-10 — wi-patrimoine-brain closed
+
+- wi-patrimoine-brain done (patrimoine #1): Patrimoine's own brain in its public repo; nothing personal in the tree
+- wi-patrimoine-ci-reports done (patrimoine #1): CI writes reports/ruff.sarif, junit.xml, coverage.xml (floor 80 %),
+  merged with the brain's birth
+- wi-patrimoine-design done (patrimoine #2): Patrimoine v1 design (the owner's answers PA-1..PA-7); gaps, not advice;
+  LICENSE wording
+- wi-patrimoine-licence done (patrimoine #2): LICENSE: all rights reserved, « confidential » dropped (PA-5)
+- wi-patrimoine-advice-boundary done (patrimoine #2): propose and optimize kept as computations, worded as gaps to the
+  declared target (PA-7)
+- wi-patrimoine-gap-wording done (patrimoine #2): direction au-dessus de la cible / sous la cible, « pas un conseil,
+  aucun ordre », a test refuses advice words
+- wi-patrimoine-data-home done (patrimoine #3): data optional: PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine;
+  atomic writes
+- wi-patrimoine-history done (patrimoine #3): snapshots/<date>.yaml with frozen prices and FX; the history values each
+  at its own prices
+- wi-patrimoine-currency-allocation done (patrimoine #3): by_currency in the consolidated report; one price per
+  instrument per consolidation
+- wi-patrimoine-loans done (patrimoine #3): constant-payment schedule, principal left at a date, added as the
+  snapshot's liability
+- wi-patrimoine-income-goals done (patrimoine #3): income by month weighted by ownership; a goal's gap and the
+  constant monthly amount or rate
+- wi-patrimoine-api done (patrimoine #3): patrimoine api summary|history|allocation|loans|income|goals|snapshot-add;
+  python -m patrimoine
