@@ -13,4 +13,13 @@ format, listed below with its version. The rule is tolerant readers, strict writ
 
 | Format | Where | Version | Unknown field or key (read mode) | Higher `v` |
 |---|---|---|---|---|
-| <!-- name --> | <!-- its path --> | <!-- `v` (its schema) --> | <!-- a note; the file kept --> | <!-- refused --> |
+| snapshot | `<data>/snapshots/<date>.yaml` | `v: 1` (`patrimoine.snapshots.Snapshot`) | kept on read (`extra=allow`) | refused (`FormatTooNew`), never overwritten |
+| loans | `<data>/loans.yaml` | `v: 1` (`patrimoine.loans.Loan`) | kept on read | refused |
+| income | `<data>/income.yaml` | `v: 1` (`patrimoine.income.IncomeRecord`) | kept on read | refused |
+| goals | `<data>/goals.yaml` | `v: 1` (`patrimoine.income.Goal`) | kept on read | refused |
+
+The snapshots, their history and the loans are `wi-patrimoine-history` and `wi-patrimoine-loans`; income and goals
+`wi-patrimoine-income-goals` (`spec-patrimoine-app-v1` §6). `<data>` is the data home (`patrimoine.datahome`): `--data`, else `PATRIMOINE_DATA`, else
+`<BRAIN_HOME>/app-data/patrimoine`, outside the repo. The older inputs (`group.yaml`, `prices.yaml`, `fx.yaml`,
+`sources.yaml`, `target.yaml`, `limits.yaml`, `risk_model.yaml`, `tax_rules.yaml`) carry no version yet: they are
+read as they are, and the CLI writes `report.json` and the other `*.json` outputs into the data folder.

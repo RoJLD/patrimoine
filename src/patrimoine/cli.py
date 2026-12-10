@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import datetime as dt
 import json
 from pathlib import Path
 
 from .allocation import compute_drift
+from .api import VERBS
+from .api import run as run_api
 from .cfo import (
     observe,
     observe_drift,
@@ -15,6 +18,7 @@ from .cfo import (
     observe_tax,
 )
 from .consolidate import consolidate
+from .datahome import data_home
 from .loader import (
     load_fx,
     load_group,
@@ -187,45 +191,66 @@ def _print_proposal(d: dict) -> None:
     print("  observation :", d["observation"]["message"])
 
 
+DATA_HELP = ("Dossier des données, hors du dépôt (défaut : $PATRIMOINE_DATA, sinon <BRAIN_HOME>/app-data/patrimoine)")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="patrimoine")
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("consolidate", help="Bilan consolidé du groupe")
-    c.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    c.add_argument("--data", default=None, help=DATA_HELP)
     c.add_argument("--root", default=None,
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     c.add_argument("--offline", action="store_true",
                    help="N'utilise que les prix manuels (aucun réseau)")
 
     a = sub.add_parser("allocate", help="Dérive d'allocation vs une cible déclarée")
-    a.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    a.add_argument("--data", default=None, help=DATA_HELP)
     a.add_argument("--root", default=None,
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     a.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     x = sub.add_parser("tax", help="Impôt latent indicatif sur le consolidé")
-    x.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    x.add_argument("--data", default=None, help=DATA_HELP)
     x.add_argument("--root", default=None,
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     x.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     k = sub.add_parser("risk", help="Garde-fous de risque vs des limites déclarées")
-    k.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    k.add_argument("--data", default=None, help=DATA_HELP)
     k.add_argument("--root", default=None,
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     k.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     p = sub.add_parser("optimize", help="Budget de risque déclaratif (forme close), calcul indicatif")
-    p.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    p.add_argument("--data", default=None, help=DATA_HELP)
     p.add_argument("--band", type=float, default=0.25, help="Largeur de bande de sensibilité [0,1)")
 
     pr = sub.add_parser("propose", help="Écarts à la cible déclarée (dérive + impôt latent), calcul indicatif")
-    pr.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
+    pr.add_argument("--data", default=None, help=DATA_HELP)
     pr.add_argument("--root", default=None,
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     pr.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
+    ap = sub.add_parser("api", help="JSON pour le serveur de l'app (summary, history, allocation, loans, income, goals, snapshot-add)")
+    ap.add_argument("verb", choices=VERBS)
+    ap.add_argument("--data", default=None, help=DATA_HELP)
+    ap.add_argument("--root", default=None,
+                    help="Entité racine (défaut : la seule entité que personne ne détient)")
+    ap.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
+    ap.add_argument("--at", default=None, help="Date du calcul, AAAA-MM-JJ (défaut : aujourd'hui)")
+    ap.add_argument("--schedule", action="store_true", help="loans : avec l'échéancier complet")
+
     args = parser.parse_args(argv)
+    args.data = str(data_home(args.data))
+    if args.command == "api":
+        import sys
+
+        at = dt.date.fromisoformat(args.at) if args.at else None
+        doc = run_api(args.verb, Path(args.data), root=args.root, offline=args.offline, today=at,
+                      stdin=sys.stdin, schedule=args.schedule)
+        print(json.dumps(doc, ensure_ascii=False, indent=2))
+        return 0
     if getattr(args, "root", "") is None:
         args.root = load_group(Path(args.data) / "group.yaml").default_root()
 

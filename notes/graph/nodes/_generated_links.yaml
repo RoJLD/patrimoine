@@ -13,7 +13,8 @@
    props: {paths: [tests/fixtures/prices.yaml, tests/fixtures/sources.yaml]}}
 - {id: "doc:patrimoine:README.md::patrimoine", type: Doc, status: active,
    title: "README.md § patrimoine",
-   anchor: "README.md#patrimoine"}
+   anchor: "README.md#patrimoine",
+   props: {paths: [src/patrimoine/datahome.py]}}
 - {id: "doc:patrimoine:README.md::public-repo-private-data", type: Doc, status: active,
    title: "README.md § Public repo, private data",
    anchor: "README.md#public-repo-private-data",
@@ -22,10 +23,14 @@
    title: "README.md § The app (v1, in progress)",
    anchor: "README.md#the-app-v1-in-progress",
    props: {paths: [docs/specs/2026-12-09-patrimoine-app-v1-design.md, notes/kanban_graph.md]}}
+- {id: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: Doc, status: active,
+   title: "README.md § The JSON API (for the app's server)",
+   anchor: "README.md#the-json-api-for-the-apps-server",
+   props: {paths: [docs/formats.md, src/patrimoine/api.py, tests/fixtures/group.yaml, tests/fixtures/target.yaml]}}
 - {id: "doc:patrimoine:docs/formats.md::formats-and-versions", type: Doc, status: active,
    title: "docs/formats.md § Formats and versions",
    anchor: "docs/formats.md#formats-and-versions",
-   props: {paths: [tests/conftest.py]}}
+   props: {paths: [tests/conftest.py, tests/fixtures/fx.yaml, tests/fixtures/group.yaml, tests/fixtures/limits.yaml, tests/fixtures/prices.yaml, tests/fixtures/risk_model.yaml, tests/fixtures/sources.yaml, tests/fixtures/target.yaml, tests/fixtures/tax_rules.yaml]}}
 - {id: "doc:patrimoine:docs/specs/2026-08-10-patrimoine-allocation-target-drift-design.md::1", type: Doc, status: active,
    title: "docs/specs/2026-08-10-patrimoine-allocation-target-drift-design.md § 1. Contexte / problème",
    anchor: "docs/specs/2026-08-10-patrimoine-allocation-target-drift-design.md#1-contexte--problème"}
@@ -345,11 +350,11 @@
 - {id: "doc:patrimoine:fixtures/formats/README.md::the-old-formats-fixtures", type: Doc, status: active,
    title: "fixtures/formats/README.md § The old formats' fixtures",
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
-   props: {paths: [docs/formats.md, tests/conftest.py]}}
+   props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 19 test module(s), 86 test(s)",
+   title: "tests/: 20 test module(s), 108 test(s)",
    anchor: "tests#tests",
-   props: {modules: 19, cases: 86}}
+   props: {modules: 20, cases: 108}}
 - {id: "test:patrimoine:tests/test_allocation.py", type: Test, status: active,
    title: tests/test_allocation.py,
    anchor: "tests/test_allocation.py#tests",
@@ -374,6 +379,11 @@
    title: tests/test_crypto_spot.py,
    anchor: "tests/test_crypto_spot.py#tests",
    props: {framework: pytest, cases: 3, covers: [src/patrimoine/sources/crypto.py]}}
+- {id: "test:patrimoine:tests/test_engine_v1.py", type: Test, status: active,
+   title: "tests/test_engine_v1.py: The v1 engine (spec-patrimoine-app-v1 §6): data home, snapshots and histor…",
+   anchor: "tests/test_engine_v1.py#tests",
+   props: {framework: pytest, cases: 22,
+           covers: [src/patrimoine/api.py, src/patrimoine/datahome.py, src/patrimoine/formats.py, src/patrimoine/income.py, src/patrimoine/loans.py, src/patrimoine/snapshots.py]}}
 - {id: "test:patrimoine:tests/test_harness.py", type: Test, status: active,
    title: "tests/test_harness.py: The harness's own tests (tests/conftest.py): they show how to use it, and ke…",
    anchor: "tests/test_harness.py#tests",

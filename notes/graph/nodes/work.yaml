@@ -52,7 +52,7 @@
    anchor: src/patrimoine/sources/securities.py,
    props: {priority: P2, theme: prices, created: "2026-12-09", size: S,
            size_reason: "one run on invented tickers, recorded"}}
-- {id: wi-patrimoine-history, type: WorkItem, status: todo,
+- {id: wi-patrimoine-history, type: WorkItem, status: doing,
    title: "Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series",
    props: {priority: P1, theme: engine, created: "2026-12-09", size: L,
            size_reason: "a snapshot store, its series and their views"}}
@@ -79,9 +79,11 @@
 - {id: wi-patrimoine-design, type: WorkItem, status: doing,
    title: "Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)",
    props: {priority: P1, theme: app, created: "2026-12-09", size: L, size_reason: "four questions, a spec and an ADR"}}
-- {id: wi-patrimoine-debt, type: WorkItem, status: todo,
+- {id: wi-patrimoine-debt, type: WorkItem, status: dropped,
    title: "The scout's deferred debt: what brain audit --diff lists that a PR could not fix",
-   props: {priority: P3, theme: project, created: "2026-12-09", size: S, size_reason: "a holder for deferred lines"}}
+   props: {priority: P3, theme: project, created: "2026-12-09", size: S, size_reason: "a holder for deferred lines",
+           evidence: wi-debt-patrimoine,
+           dropped: "2026-12-09 superseded by wi-debt-patrimoine, the id brain audit --diff defers to"}}
 - {id: wi-patrimoine-public-guard, type: WorkItem, status: todo,
    title: "The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green",
    props: {priority: P2, theme: project, created: "2026-12-09",
@@ -94,22 +96,22 @@
    title: "optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation",
    props: {priority: P2, theme: engine, created: "2026-12-09",
            size_reason: "the CLI's words and README, the tests' messages", size: S}}
-- {id: wi-patrimoine-data-home, type: WorkItem, status: todo,
+- {id: wi-patrimoine-data-home, type: WorkItem, status: doing,
    title: "The data home outside the repo: --data, else PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine (PA-4)",
    props: {priority: P1, theme: engine, created: "2026-12-09", size_reason: "one resolver and its tests", size: S}}
-- {id: wi-patrimoine-currency-allocation, type: WorkItem, status: todo,
+- {id: wi-patrimoine-currency-allocation, type: WorkItem, status: doing,
    title: "Allocation by currency: the consolidated split by each line's price currency",
    props: {priority: P2, theme: engine, created: "2026-12-09", size_reason: "one more breakdown in consolidate",
            size: S}}
-- {id: wi-patrimoine-loans, type: WorkItem, status: todo,
+- {id: wi-patrimoine-loans, type: WorkItem, status: doing,
    title: "Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)",
    props: {priority: P1, theme: engine, created: "2026-12-09",
            size_reason: "a schedule, the principal left, liabilities derived, tests", size: M}}
-- {id: wi-patrimoine-income-goals, type: WorkItem, status: todo,
+- {id: wi-patrimoine-income-goals, type: WorkItem, status: doing,
    title: "Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)",
    props: {priority: P2, theme: engine, created: "2026-12-09", size_reason: "two small formats and their arithmetic",
            size: M}}
-- {id: wi-patrimoine-api, type: WorkItem, status: todo,
+- {id: wi-patrimoine-api, type: WorkItem, status: doing,
    title: "The engine's JSON API for the app's server: python -m patrimoine api summary|history|allocation|loans|income|goals|snapshot-add",
    props: {priority: P1, theme: engine, created: "2026-12-09", size_reason: "seven JSON verbs over the engine",
            size: M}}
@@ -135,3 +137,29 @@
    props: {priority: P3, theme: prices, created: "2026-12-09",
            external_blocker: "the grand ETL does not publish etl/prix/titre yet (its unification item is blocked)",
            size_reason: "a subscriber as the first price source", size: M}}
+- {id: spec-patrimoine-consolidation, type: Spec, status: active,
+   title: "Consolidation walking skeleton: multi-entity model, valuation, consolidated balance",
+   anchor: docs/specs/2026-08-10-patrimoine-consolidation-walking-skeleton-design.md}
+- {id: spec-patrimoine-allocation-drift, type: Spec, status: active,
+   title: "Allocation target and drift",
+   anchor: docs/specs/2026-08-10-patrimoine-allocation-target-drift-design.md}
+- {id: spec-patrimoine-latent-tax, type: Spec, status: active,
+   title: "Indicative latent tax",
+   anchor: docs/specs/2026-08-10-patrimoine-latent-tax-design.md}
+- {id: spec-patrimoine-risk-guardrails, type: Spec, status: active,
+   title: "Declared risk guardrails",
+   anchor: docs/specs/2026-08-11-patrimoine-risk-guardrails-design.md}
+- {id: spec-patrimoine-optimizer, type: Spec, status: active,
+   title: "Declarative risk-budget optimizer",
+   anchor: docs/specs/2026-08-11-patrimoine-optimizer-design.md}
+- {id: spec-patrimoine-cfo-proposal, type: Spec, status: active,
+   title: "Gaps to the declared target (was the CFO proposal)",
+   anchor: docs/specs/2026-08-11-patrimoine-cfo-proposal-design.md}
+- {id: spec-patrimoine-live-prices, type: Spec, status: active,
+   title: "Live prices with provenance",
+   anchor: docs/specs/2026-08-11-patrimoine-live-prices-design.md}
+- {id: wi-debt-patrimoine, type: WorkItem, status: todo,
+   title: "patrimoine up to the standard (brain audit debt): by batches, production first",
+   props: {priority: P3, theme: project, created: "2026-12-09",
+           size_reason: "by batches: the template's docs naming their nodes, cli.main's complexity, the rendered hooks' tests (the engine's)",
+           size: M}}

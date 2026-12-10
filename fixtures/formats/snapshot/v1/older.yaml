@@ -1,0 +1,24 @@
+# A snapshot as format snapshot v1 writes it (invented figures).
+v: 1
+date: '2026-03-31'
+fx:
+  USD: 0.92
+lines:
+- account_id: alex_bank
+  instrument: EUR
+  quantity: 12000.0
+  asset_class: cash
+  price: 1.0
+  currency: EUR
+  price_source: manuel
+  price_date: '2026-03-31'
+- account_id: holding_cto
+  instrument: MSFT
+  quantity: 3.0
+  asset_class: equity
+  cost_basis: 900.0
+  price: 410.0
+  currency: USD
+  price_source: securities
+  price_date: '2026-03-30'
+liabilities: []

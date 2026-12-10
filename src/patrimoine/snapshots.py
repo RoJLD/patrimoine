@@ -1,0 +1,150 @@
+"""Dated snapshots with frozen prices, and the net worth's history (spec-patrimoine-app-v1 §2, §3, §6).
+
+A snapshot (format ``snapshot`` v1, ``snapshots/<date>.yaml``) holds every line as the owner held it on that date,
+with the price, currency, source and price date used then, and the FX rates of that day. The history values each
+snapshot with its own frozen prices: it never moves when today's prices do. The group's structure (entities,
+ownerships, accounts) is today's ``group.yaml``; a loan's principal left at the snapshot's date is added as a
+liability unless the snapshot lists one of the same id.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .consolidate import ConsolidatedReport, consolidate
+from .datahome import write_atomic
+from .formats import KNOWN, check_version
+from .loans import Loan
+from .model import AssetClass, Group, Liability, Position
+from .valuation import DictPriceSource, Money, PriceSource, ProvenanceSource, StaticFx
+
+FOLDER = "snapshots"
+
+
+class SnapshotLine(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    account_id: str
+    instrument: str
+    quantity: float
+    asset_class: AssetClass
+    cost_basis: float | None = None
+    price: float
+    currency: str = "EUR"
+    price_source: str = "manuel"
+    price_date: dt.date | None = None
+
+
+class Snapshot(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    v: int = KNOWN["snapshot"]
+    date: dt.date
+    fx: dict[str, float] = Field(default_factory=dict)
+    lines: list[SnapshotLine] = Field(default_factory=list)
+    liabilities: list[Liability] = Field(default_factory=list)
+
+    @field_validator("v")
+    @classmethod
+    def _known(cls, v: int) -> int:
+        check_version({"v": v}, "snapshot")
+        return v
+
+    def prices(self) -> DictPriceSource:
+        out: dict[str, Money] = {}
+        for ln in self.lines:
+            m = Money(ln.price, ln.currency)
+            if out.setdefault(ln.instrument, m) != m:
+                raise ValueError(f"snapshot {self.date}: {ln.instrument} has two prices")
+        return DictPriceSource(out)
+
+
+def path_of(data: Path, day: dt.date) -> Path:
+    return data / FOLDER / f"{day.isoformat()}.yaml"
+
+
+def load_snapshot(path: str | Path) -> Snapshot:
+    p = Path(path)
+    raw = check_version(yaml.safe_load(p.read_text(encoding="utf-8")) or {}, "snapshot", str(p))
+    return Snapshot.model_validate(raw)
+
+
+def load_snapshots(data: str | Path) -> list[Snapshot]:
+    """Every snapshot of ``data/snapshots``, oldest first."""
+    folder = Path(data) / FOLDER
+    if not folder.is_dir():
+        return []
+    return sorted((load_snapshot(f) for f in folder.glob("*.yaml")), key=lambda s: s.date)
+
+
+def save_snapshot(data: str | Path, snap: Snapshot) -> Path:
+    """Write ``snap`` as ``snapshots/<date>.yaml`` (atomic). A file there of a newer format is refused, never
+    overwritten; one of this format is replaced (a snapshot is retaken for its date)."""
+    p = path_of(Path(data), snap.date)
+    if p.exists():
+        check_version(yaml.safe_load(p.read_text(encoding="utf-8")) or {}, "snapshot", str(p))
+    body = snap.model_dump(mode="json", exclude_none=True)
+    body["v"] = KNOWN["snapshot"]
+    write_atomic(p, yaml.safe_dump(body, sort_keys=False, allow_unicode=True))
+    return p
+
+
+def _line(ln: dict, day: dt.date, source: PriceSource | None, accounts: set[str]) -> SnapshotLine:
+    """One snapshot line: the owner's price when given (``manuel`` unless named), else the source's now."""
+    pos = Position.model_validate({k: ln[k] for k in ln if k in Position.model_fields})
+    if pos.account_id not in accounts:
+        raise ValueError(f"line {pos.instrument}: unknown account {pos.account_id!r}")
+    if ln.get("price") is not None:
+        pday = dt.date.fromisoformat(str(ln["price_date"])) if ln.get("price_date") else day
+        return SnapshotLine(**pos.model_dump(), price=float(ln["price"]), currency=ln.get("currency", "EUR"),
+                            price_source=ln.get("price_source", "manuel"), price_date=pday)
+    m = source.unit_price(pos.instrument)
+    src = source.provenance.get(pos.instrument, "manuel") if isinstance(source, ProvenanceSource) else "manuel"
+    return SnapshotLine(**pos.model_dump(), price=m.amount, currency=m.currency, price_source=src, price_date=day)
+
+
+def capture(group: Group, day: dt.date, source: PriceSource, rates: dict[str, float],
+            lines: list[dict] | None = None, liabilities: list[Liability] | None = None) -> Snapshot:
+    """A snapshot for ``day``: ``lines`` (dicts: a position, and a ``price`` with its ``currency`` when the owner gives
+    it) or else the group's current positions; a line without a price is priced by ``source`` now, its source named
+    from the provenance when ``source`` keeps one. A price the source cannot give fails loud (no stale value).
+    ``liabilities`` is what the snapshot freezes (``[]`` for none); without it, the group's current ones."""
+    raw = lines if lines is not None else [p.model_dump(mode="json") for p in group.positions]
+    accounts = {a.id for a in group.accounts}
+    out = [_line(ln, day, source, accounts) for ln in raw]
+    used = {ln.currency for ln in out if ln.currency != "EUR"}
+    missing = sorted(used - set(rates))
+    if missing:
+        raise KeyError(f"no FX rate for {', '.join(missing)} on {day}")
+    fx = {c: float(rates[c]) for c in sorted(used)}
+    frozen = list(group.liabilities) if liabilities is None else list(liabilities)
+    return Snapshot(date=day, fx=fx, lines=out, liabilities=frozen)
+
+
+def group_at(group: Group, snap: Snapshot, loans: list[Loan] = ()) -> Group:
+    """The group as it stood at the snapshot: its lines as positions, its liabilities plus each loan's principal
+    left at that date (a liability the snapshot lists by the same id wins)."""
+    listed = {x.id for x in snap.liabilities}
+    liabilities = list(snap.liabilities) + [ln.as_liability(snap.date) for ln in loans if ln.id not in listed]
+    positions = [Position.model_validate(ln.model_dump(include=set(Position.model_fields))) for ln in snap.lines]
+    return Group(entities=group.entities, ownerships=group.ownerships, accounts=group.accounts,
+                 positions=positions, liabilities=[x for x in liabilities if x.amount > 0.0])
+
+
+def value(group: Group, snap: Snapshot, root: str, loans: list[Loan] = ()) -> ConsolidatedReport:
+    """The consolidated report of ``snap`` at its own frozen prices and FX."""
+    return consolidate(group_at(group, snap, loans), root, snap.prices(), StaticFx(snap.fx))
+
+
+def history(group: Group, snaps: list[Snapshot], root: str, loans: list[Loan] = ()) -> list[dict]:
+    """One point per snapshot, oldest first: its date, net worth, gross assets and liabilities in EUR."""
+    out = []
+    for s in sorted(snaps, key=lambda s: s.date):
+        r = value(group, s, root, loans)
+        out.append({"date": s.date.isoformat(), "net_worth_eur": round(r.net_worth_eur, 2),
+                    "gross_assets_eur": round(r.gross_assets_eur, 2), "liabilities_eur": round(r.liabilities_eur, 2)})
+    return out
