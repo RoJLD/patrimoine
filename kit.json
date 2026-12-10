@@ -1,0 +1,8 @@
+{
+  "kit_version": "0.28.3",
+  "app": "patrimoine",
+  "files": "installed",
+  "template": "web",
+  "bucket": "data/bucket",
+  "pieces": ["install", "claude", "bucket", "devkit", "runtime", "ui", "bus", "web", "launch", "pwa", "push"]
+}

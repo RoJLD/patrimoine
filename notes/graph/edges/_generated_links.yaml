@@ -95,6 +95,10 @@
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:docs/formats.md::formats-and-versions", type: documented_in}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:fixtures/README.md::fixtures", type: documented_in}
+- {from: "test:patrimoine:tests/app.test.ts", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/server", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/server/api.spec.ts", to: "test:patrimoine:tests/server", type: part_of}
+- {from: "test:patrimoine:tests/server/engine.spec.ts", to: "test:patrimoine:tests/server", type: part_of}
 - {from: "test:patrimoine:tests/test_allocation.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_build_source.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_cfo.py", to: "test:patrimoine:tests", type: part_of}
@@ -127,8 +131,10 @@
 - {from: wi-patrimoine-income-goals, to: "doc:patrimoine:fixtures/README.md::fixtures", type: documented_in}
 - {from: wi-patrimoine-income-goals, to: "doc:patrimoine:fixtures/formats/README.md::the-old-formats-fixtures", type: documented_in}
 - {from: wi-patrimoine-kit-adopt, to: "doc:patrimoine:README.md::the-app-v1-in-progress", type: documented_in}
+- {from: wi-patrimoine-kit-adopt, to: "doc:patrimoine:docs/formats.md::formats-and-versions", type: documented_in}
 - {from: wi-patrimoine-loans, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-loans, to: "doc:patrimoine:docs/formats.md::formats-and-versions", type: documented_in}
 - {from: wi-patrimoine-loans, to: "doc:patrimoine:fixtures/README.md::fixtures", type: documented_in}
 - {from: wi-patrimoine-loans, to: "doc:patrimoine:fixtures/formats/README.md::the-old-formats-fixtures", type: documented_in}
+- {from: wi-patrimoine-pages, to: "doc:patrimoine:README.md::the-app-v1-in-progress", type: documented_in}
 - {from: "workflow:patrimoine:.github/workflows/ci.yml::test", to: "test:patrimoine:tests", type: runs}

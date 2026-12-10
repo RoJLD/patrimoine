@@ -58,3 +58,35 @@ reports/coverage.xml. It is a dev dependency only: the package installs without 
 **Why.** The standard coverage plugin of pytest, maintained by the pytest-dev organisation; no runtime cost.
 
 **Revisit if.** coverage moves to another runner
+
+## 2026-12-10 — Patrimoine takes the hub kit by hub.ps1 new -Installed from a worktree, not by adopt; the kit's files installed and git-ignored
+
+**Context.** PA-3 and PA-4 (2026-12-09): the hub kit's web template adopted into this public repo, its server calling
+the Python engine, the kit's files installed from the kit's local checkout and git-ignored. hub.ps1 had two ways in:
+adopt (an app the hub lists already, its kit.json in the folder) and new (an app not listed: the kit's files, the
+hub's manifest, the machine entry). Neither kept the kit's files out of git, and new -Root on a worktree recorded the
+worktree as the machine's root.
+
+**Decision.** Patrimoine is born in the hub by hub.ps1 new patrimoine -Root <worktree> -Template web -Installed
+-NoBrain -Category finance (hub-apps ADR-099, the hub-apps PR of the option): kit.json says files installed and is the
+one kit file committed; the .gitignore block between '# >>> hub kit' and '# <<< hub kit', written by new and adopt,
+names every other kit file; the machine entry names the main checkout. The app owns src/app.ts (its routes on the
+kit's Hono server), src/server/ (the routes and the engine runner, no framework) and their tests. GitHub's CI runs the
+engine's tests and tests/server on Node's own runner; the kit's lint, typecheck and Vitest run where the kit is laid
+(hub.ps1 ci patrimoine, job kit-test). A clone gets the kit with hub.ps1 adopt patrimoine -Apply, then install.ps1
+-Apply.
+
+**Scope.** the app's server and how the kit is taken
+
+**Why.** adopt needs the hub's manifest first and lays nothing out of git; new writes the manifest and, with
+-Installed, the block, in one step from a worktree whose PR carries kit.json and .gitignore only. -NoBrain: the brain
+exists (brain project new, 2026-12-09). A route module without Hono is what GitHub's CI can test with no kit file and
+no dependency.
+
+**Target compatibility.**
+- `wi-patrimoine-pages`: extension-point (the pages take web/index.html and web/app.js as their own with git add -f;
+  the next adopt names web/'s other kit files one by one)
+- `wi-patrimoine-imports`: compatible (an import is a new verb or route of the same shape)
+
+**Revisit if.** the kit becomes public; GitHub's runners can fetch the private kit; the pages need a file of the kit
+as their own (then git add -f and adopt narrows the block)

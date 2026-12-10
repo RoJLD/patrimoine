@@ -22,4 +22,6 @@ The snapshots, their history and the loans are `wi-patrimoine-history` and `wi-p
 `wi-patrimoine-income-goals` (`spec-patrimoine-app-v1` §6), all four merged in #3. `<data>` is the data home (`patrimoine.datahome`): `--data`, else `PATRIMOINE_DATA`, else
 `<BRAIN_HOME>/app-data/patrimoine`, outside the repo. The older inputs (`group.yaml`, `prices.yaml`, `fx.yaml`,
 `sources.yaml`, `target.yaml`, `limits.yaml`, `risk_model.yaml`, `tax_rules.yaml`) carry no version yet: they are
-read as they are, and the CLI writes `report.json` and the other `*.json` outputs into the data folder.
+read as they are, and the CLI writes `report.json` and the other `*.json` outputs into the data folder. The app's
+server writes none of these files itself: its `POST /api/snapshot-add` passes the body to the engine's `snapshot-add`,
+which writes the snapshot (`wi-patrimoine-kit-adopt`).

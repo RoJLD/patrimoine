@@ -25,6 +25,11 @@ jobs:
         run: >-
           pytest --cov=patrimoine --cov-report=term --cov-report=xml:reports/coverage.xml
           --junitxml=reports/junit.xml --cov-fail-under=80
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: The app's server, on Node's test runner (no dependency; the kit's checks run in the hub's local CI)
+        run: node --test "tests/server/*.spec.ts"
       - name: Reports
         if: always()
         uses: actions/upload-artifact@v4
