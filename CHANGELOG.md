@@ -6,7 +6,7 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 - The app's server (`wi-patrimoine-kit-adopt`): the hub kit's web template adopted with `hub.ps1 new -Installed`, its
-  files installed and git-ignored (`kit.json` and `.gitignore`'s kit block, hub-apps ADR-098); `GET /api/health` and
+  files installed and git-ignored (`kit.json` and `.gitignore`'s kit block, hub-apps ADR-099); `GET /api/health` and
   one route per engine verb (`/api/summary`, `history`, `allocation`, `loans`, `income`, `goals`, `POST
   /api/snapshot-add`), each running `python -m patrimoine api <verb>` and giving its JSON back (`src/app.ts`,
   `src/server/`); query flags checked before the engine runs, its failures answered 502, 503 or 504. Tests on Node's

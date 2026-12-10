@@ -51,7 +51,7 @@ writes are versioned formats (`docs/formats.md`).
 
 ## The app's server
 
-The hub kit's web template is adopted into this repo, its files **installed, never committed** (hub-apps ADR-098):
+The hub kit's web template is adopted into this repo, its files **installed, never committed** (hub-apps ADR-099):
 the kit belongs to a private repo and this one is public. `kit.json` (`"files": "installed"`) is the one kit file
 tracked; the block between `# >>> hub kit` and `# <<< hub kit` in `.gitignore`, written by `hub.ps1 new` and
 `adopt`, keeps every other kit file out of git. The app's own code is `src/app.ts` (its routes on the kit's Hono

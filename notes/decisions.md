@@ -68,7 +68,7 @@ hub's manifest, the machine entry). Neither kept the kit's files out of git, and
 worktree as the machine's root.
 
 **Decision.** Patrimoine is born in the hub by hub.ps1 new patrimoine -Root <worktree> -Template web -Installed
--NoBrain -Category finance (hub-apps ADR-098, the hub-apps PR of the option): kit.json says files installed and is the
+-NoBrain -Category finance (hub-apps ADR-099, the hub-apps PR of the option): kit.json says files installed and is the
 one kit file committed; the .gitignore block between '# >>> hub kit' and '# <<< hub kit', written by new and adopt,
 names every other kit file; the machine entry names the main checkout. The app owns src/app.ts (its routes on the
 kit's Hono server), src/server/ (the routes and the engine runner, no framework) and their tests. GitHub's CI runs the
