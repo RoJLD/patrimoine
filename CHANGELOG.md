@@ -5,6 +5,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 ## Unreleased
 
 ### Added
+- The v1 design (`docs/specs/2026-12-09-patrimoine-app-v1-design.md`) and its ADR, from the owner's answers of
+  2026-12-09: net worth and its evolution, allocation, real estate with its loans, income and goals; a hub kit web
+  app calling this engine; the kit git-ignored and real data outside the repo.
 - The project's own brain (`brain project new`, 2026-12-09): `CLAUDE.md`, `boundary.yaml`, `config.json`, the
   backlog graph (`notes/graph`), the decision log (`notes/decisions.md`), the journal (`notes/journal.md`), the
   Claude Code rendering (`.claude-plugin/`, `plugins/`, `AGENTS.md`) and the test harness (`tests/conftest.py`).
@@ -12,6 +15,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 - CI writes `reports/ruff.sarif`, `reports/junit.xml` and `reports/coverage.xml` (coverage floor 80 %).
 
 ### Changed
+- `propose` and `optimize` are worded as gaps to the declared target, never as advice: a leg's `direction` is
+  `au-dessus de la cible` or `sous la cible` (was `alléger` or `renforcer`), the headline names the gap and says
+  « pas un conseil, aucun ordre ».
+- LICENSE: all rights reserved, without « confidential » (the repo is public; no licence is granted).
 - `--root` is optional on `consolidate`, `allocate`, `tax`, `risk` and `propose`: it defaults to the group's one
   root (the entity no other entity owns) and fails loud when the group has several.
 - The built-in example group and the test fixtures use an invented owner (`alex`) and an invented property

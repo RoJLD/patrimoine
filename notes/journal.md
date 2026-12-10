@@ -16,3 +16,8 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   behind (crypto live path stubbed, Stooq never run for real, no history over time, the licence, the advice boundary,
   the app's design).
 - CI writes the audit's reports (ruff SARIF, JUnit, coverage XML, floor 80 %); 85 tests green locally.
+- The owner answered PA-1 to PA-7 (asked in the owner's private brain, as this repo is public): the v1 spec
+  spec-patrimoine-app-v1 and its ADR; twelve items for v1, two blocked on their other side (VCC's bus state, the grand
+  ETL's prices).
+- PA-5: LICENSE without « confidential »; PA-7: propose and optimize worded as gaps to the declared target, a test
+  refuses advice words.

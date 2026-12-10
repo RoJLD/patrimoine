@@ -26,7 +26,7 @@ def _tax():
 def test_proposal_ranked_by_drift_not_tax():
     p = compute_proposal(_drift(), _tax())
     assert p.legs[0].asset_class == AssetClass.REAL_ESTATE       # biggest drift, NOT lowest tax
-    assert p.legs[0].direction == "alléger"                      # over-weighted
+    assert p.legs[0].direction == "au-dessus de la cible"                      # over-weighted
     assert p.legs[0].delta_eur == pytest.approx(-131800.0)
     assert p.legs[0].latent_tax_eur == pytest.approx(7500.0)     # tax = annotation
     assert p.legs[0].liquid is False                             # real_estate illiquid
@@ -39,4 +39,4 @@ def test_target_class_absent_from_tax_no_keyerror():
                     after_tax_net_worth_eur=100.0, by_entity={}, by_asset_class={}, unknown_cost_basis=[])
     p = compute_proposal(drift, tax)                             # .get guard -> no KeyError
     assert p.legs[0].latent_tax_eur == 0.0
-    assert p.legs[0].direction == "renforcer"
+    assert p.legs[0].direction == "sous la cible"

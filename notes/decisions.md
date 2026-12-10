@@ -26,3 +26,23 @@ while brain check (boundary and the engine side's public scan) refuses a private
 
 **Revisit if.** the owner makes the repo private, or wants the backlog itself private (then the brain moves to a
 private store and this repo keeps only code)
+
+## 2026-12-09 — Patrimoine v1: scope, data, form and privacy (the owner's answers of 2026-12-09)
+
+**Context.** The owner answered PA-1 to PA-7 on 2026-12-09 (asked in the owner's private brain, as this repo is
+public). The hub's definition card of 2026-12-07 planned to port the engine to TypeScript.
+
+**Decision.** v1 shows net worth and its evolution, allocation (asset class, entity, currency, drift), real estate
+with its loans, income and goals. Data come from manual snapshots with frozen prices, the grand ETL's prices first
+then the mapped live sources, VCC over the hub's bus, and CSV or OFX imports; never a bank aggregator.
+The app is the hub kit's web template adopted into this repo; its server calls the Python engine (JSON in and out):
+the TypeScript port is not done. The kit's files are installed from the local checkout of the kit's repo and git-ignored; real
+data live outside the repo (PATRIMOINE_DATA, else BRAIN_HOME app-data). The licence stays all rights reserved without
+« confidential »; the history before 2026-12-09 is left as is. optimize and propose stay, worded as gaps to the
+owner's declared target. The spec: docs/specs/2026-12-09-patrimoine-app-v1-design.md.
+
+**Why.** The owner's answers, all on the recommendations, with income and goals, imports and the grand ETL added: one
+tested engine, the kit's accounts, bus and PWA as they are, nothing private published.
+
+**Revisit if.** the kit becomes public, the grand ETL prices every instrument held, or the engine's subprocess per
+request proves too slow for the pages

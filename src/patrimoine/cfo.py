@@ -42,12 +42,12 @@ def observe_drift(drift: DriftReport) -> CfoObservation:
         return CfoObservation(kind="drift", message="Aucune allocation à comparer.", metric=0.0)
     top = drift.drifts[0]  # already sorted by |drift_pp| desc
     direction = "surpondéré" if top.drift_pp > 0 else "sous-pondéré"
-    verb = "à alléger" if top.delta_eur < 0 else "à renforcer"
+    verb = "au-dessus de la cible" if top.delta_eur < 0 else "sous la cible"
     return CfoObservation(
         kind="drift",
         message=(
             f"Dérive max : {top.asset_class.value} {direction} {top.drift_pp:+.1f}pp → "
-            f"{top.delta_eur:+,.0f} € {verb} (observation, aucune action)."
+            f"écart {top.delta_eur:+,.0f} € ({verb} ; observation, aucune action)."
         ),
         metric=abs(top.drift_pp),
     )
@@ -102,18 +102,19 @@ def observe_optimizer(proposal: OptimizerProposal) -> CfoObservation:
 
 def observe_proposal(proposal: CfoProposal) -> CfoObservation:
     if not proposal.legs:
-        return CfoObservation(kind="proposal", message="Aucune dérive à rééquilibrer.", metric=0.0)
+        return CfoObservation(kind="proposal", message="Aucun écart à la cible déclarée.", metric=0.0)
     top = proposal.legs[0]  # biggest drift (ranked by |drift_pp| desc)
     tax_note = ""
-    if top.direction == "alléger" and top.latent_tax_eur > 0.0:
-        tax_note = f" — alléger réaliserait ~{top.latent_tax_eur:,.0f} € d'impôt latent (annotation indicative)"
-    liq_note = "" if top.liquid else " ; classe ILLIQUIDE (rééquilibrage difficile)"
+    if top.direction == "au-dessus de la cible" and top.latent_tax_eur > 0.0:
+        tax_note = (f" — combler cet écart par une vente réaliserait ~{top.latent_tax_eur:,.0f} € "
+                    "d'impôt latent (annotation indicative)")
+    liq_note = "" if top.liquid else " ; classe ILLIQUIDE"
     return CfoObservation(
         kind="proposal",
         message=(
-            f"Plus grosse dérive : {top.asset_class.value} à {top.direction} de "
+            f"Plus grand écart à la cible déclarée : {top.asset_class.value} {top.direction} de "
             f"{abs(top.delta_eur):,.0f} € (dérive {top.drift_pp:+.1f}pp){tax_note}{liq_note} "
-            f"(indicatif, aucune action ; l'humain décide)."
+            f"(calcul indicatif, pas un conseil, aucun ordre)."
         ),
         metric=abs(top.drift_pp),
     )
