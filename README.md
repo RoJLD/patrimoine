@@ -24,7 +24,7 @@ investment advice.
 ## The app (v1, in progress)
 
 The engine side of v1 is merged (snapshots and history, the split by currency, loans, income and goals, the
-JSON API below). The hub kit's web app is adopted (`wi-patrimoine-kit-adopt`): its Node server answers one route per
+JSON API below). The hub kit's web app is adopted (`wi-patrimoine-kit-adopt`, merged in #5): its Node server answers one route per
 verb and calls the engine (« The app's server » below); the pages come next (`wi-patrimoine-pages`).
 
 Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,

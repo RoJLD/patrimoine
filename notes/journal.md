@@ -51,3 +51,16 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   constant monthly amount or rate
 - wi-patrimoine-api done (patrimoine #3): patrimoine api summary|history|allocation|loans|income|goals|snapshot-add;
   python -m patrimoine
+
+## 2026-12-10 — The app's server and the hub kit, installed
+
+- wi-patrimoine-kit-adopt done (patrimoine #5): the hub kit's web template adopted with hub.ps1 new -Installed, an
+  option added to the hub by hub-apps #154 (ADR-099: kit.json files installed, a .gitignore block naming every kit
+  file, new from a worktree records the main checkout, the local CI lays the kit and runs kit-test; kit 0.28.3 fixes
+  the web template's lint and coverage); the hub's manifest by hub-apps #155 (port 8840).
+- The server: GET /api/health and one route per engine verb (POST /api/snapshot-add), each running python -m
+  patrimoine api once; nothing computed in Node. Tests on Node's own runner in GitHub CI (29, the real engine
+  included) and on the kit's Vitest where the kit is laid (25); built and served end to end on invented data.
+- brain check was red on master (17 anchors without a fragment, brain 0.10.0): fixed in #5.
+- Waits on the owner (props.external_blocker on wi-patrimoine-pages): .\hub.ps1 adopt patrimoine -Apply in the hub's
+  checkout, then .\install.ps1 -Apply here, then .\hub.ps1 launch patrimoine.

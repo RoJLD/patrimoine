@@ -129,11 +129,12 @@
    props: {priority: P1, theme: engine, created: "2026-12-09", size_reason: "seven JSON verbs over the engine",
            size: M, pr: "patrimoine #3",
            done: "2026-12-10 patrimoine api summary|history|allocation|loans|income|goals|snapshot-add; python -m patrimoine"}}
-- {id: wi-patrimoine-kit-adopt, type: WorkItem, status: todo,
+- {id: wi-patrimoine-kit-adopt, type: WorkItem, status: done,
    title: "The hub kit's web template adopted into this repo, its files installed from the kit's local checkout and git-ignored (PA-4), the hub's manifest, the server calling the engine",
    props: {priority: P1, theme: app, created: "2026-12-09",
            size_reason: "hub.ps1 new on an existing repo, the kit git-ignored, the hub manifest PR, the server shell",
-           size: L}}
+           size: L, pr: "patrimoine #5",
+           done: "2026-12-10 the hub kit's web template adopted with hub.ps1 new -Installed (hub-apps #154, ADR-099; manifest hub-apps #155): kit.json and the .gitignore kit block committed, every kit file ignored; GET /api/health and one route per engine verb, tested on Node's runner in GitHub CI (29) and on the kit's Vitest (25) where the kit is laid; served end to end on invented data"}}
 - {id: wi-patrimoine-pages, type: WorkItem, status: todo,
    title: "The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs",
    props: {priority: P1, theme: app, created: "2026-12-09", size_reason: "four pages on the kit's UI", size: L,
