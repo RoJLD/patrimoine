@@ -13,7 +13,7 @@ dependencies = [
 # tranche 1 neither imports nor needs it — kept an optional extra so the skeleton
 # installs offline. The git-URL pin is still declared (honours the L0-pin constraint).
 live = ["quant-marketdata @ git+https://github.com/RoJLD/quant-marketdata.git@v0.2.0"]
-dev = ["pytest>=8.0", "ruff>=0.5"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.5"]
 
 [project.scripts]
 patrimoine = "patrimoine.cli:main"

@@ -1,5 +1,11 @@
+# The CI: lint and tests, writing the reports brain audit reads (projects.yaml repos[].tools).
 name: ci
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -8,6 +14,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev]"
-      - run: ruff check src tests
-      - run: pytest -v
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          mkdir -p reports
+          ruff check src tests --output-format sarif -o reports/ruff.sarif || true
+          ruff check src tests
+      - name: Tests and coverage
+        run: >-
+          pytest --cov=patrimoine --cov-report=term --cov-report=xml:reports/coverage.xml
+          --junitxml=reports/junit.xml --cov-fail-under=80
+      - name: Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports/
+          retention-days: 14

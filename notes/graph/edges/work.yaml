@@ -1,0 +1,23 @@
+# Work edges: part_of (an item or sub-milestone moves a milestone), depends_on (an item waits on another),
+# specified_by (an item follows a spec), decided_by (a node follows an ADR), supersedes (an ADR replaces another).
+
+# 2026-12-09: wi-patrimoine-crypto-live-path (brain item add)
+- {from: wi-patrimoine-crypto-live-path, to: wi-patrimoine-live-prices, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-stooq-real-run (brain item add)
+- {from: wi-patrimoine-stooq-real-run, to: wi-patrimoine-live-prices, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-history (brain item add)
+- {from: wi-patrimoine-history, to: wi-patrimoine-consolidation, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-ci-reports (brain item add)
+- {from: wi-patrimoine-ci-reports, to: wi-patrimoine-brain, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-advice-boundary (brain item add)
+- {from: wi-patrimoine-advice-boundary, to: wi-patrimoine-cfo-proposal, type: depends_on}
+
+# 2026-12-09: wi-patrimoine-brain (brain adr new)
+- {from: wi-patrimoine-brain, to: adr-2026-12-09-patrimoine-s-brain-lives-in-its-public-repo-noth, type: decided_by}
+
+# 2026-12-09: wi-patrimoine-public-guard (brain item add)
+- {from: wi-patrimoine-public-guard, to: wi-patrimoine-brain, type: depends_on}

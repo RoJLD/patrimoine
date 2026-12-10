@@ -192,23 +192,27 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("consolidate", help="Bilan consolidé du groupe")
     c.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    c.add_argument("--root", default="robin", help="Entité racine")
+    c.add_argument("--root", default=None,
+                   help="Entité racine (défaut : la seule entité que personne ne détient)")
     c.add_argument("--offline", action="store_true",
                    help="N'utilise que les prix manuels (aucun réseau)")
 
     a = sub.add_parser("allocate", help="Dérive d'allocation vs une cible déclarée")
     a.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    a.add_argument("--root", default="robin", help="Entité racine")
+    a.add_argument("--root", default=None,
+                   help="Entité racine (défaut : la seule entité que personne ne détient)")
     a.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     x = sub.add_parser("tax", help="Impôt latent indicatif sur le consolidé")
     x.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    x.add_argument("--root", default="robin", help="Entité racine")
+    x.add_argument("--root", default=None,
+                   help="Entité racine (défaut : la seule entité que personne ne détient)")
     x.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     k = sub.add_parser("risk", help="Garde-fous de risque vs des limites déclarées")
     k.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    k.add_argument("--root", default="robin", help="Entité racine")
+    k.add_argument("--root", default=None,
+                   help="Entité racine (défaut : la seule entité que personne ne détient)")
     k.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     p = sub.add_parser("optimize", help="Proposition de budget de risque (forme close, déclaratif)")
@@ -217,10 +221,13 @@ def main(argv: list[str] | None = None) -> int:
 
     pr = sub.add_parser("propose", help="Proposition de rééquilibrage (dérive + impôt, indicatif)")
     pr.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    pr.add_argument("--root", default="robin", help="Entité racine")
+    pr.add_argument("--root", default=None,
+                   help="Entité racine (défaut : la seule entité que personne ne détient)")
     pr.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     args = parser.parse_args(argv)
+    if getattr(args, "root", "") is None:
+        args.root = load_group(Path(args.data) / "group.yaml").default_root()
 
     if args.command == "consolidate":
         data = Path(args.data)

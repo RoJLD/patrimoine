@@ -21,15 +21,15 @@ PRICES = DictPriceSource({
     "CW8": Money(20.0, "EUR"),
     "EUR": Money(1.0, "EUR"),
     "AAPL": Money(180.0, "EUR"),
-    "APPT_LYON": Money(300000.0, "EUR"),
+    "APPT_A": Money(300000.0, "EUR"),
 })
 FX = StaticFx({})
 
 
 def test_effective_ownership_multiplies_along_the_path(synthetic_group):
-    assert effective_ownership(synthetic_group, "robin", "robin") == 1.0
-    assert effective_ownership(synthetic_group, "robin", "holding") == 1.0
-    assert effective_ownership(synthetic_group, "robin", "sci") == pytest.approx(0.60)
+    assert effective_ownership(synthetic_group, "alex", "alex") == 1.0
+    assert effective_ownership(synthetic_group, "alex", "holding") == 1.0
+    assert effective_ownership(synthetic_group, "alex", "sci") == pytest.approx(0.60)
 
 
 def test_standalone_net_worth_sums_assets_minus_liabilities(synthetic_group):
@@ -38,11 +38,11 @@ def test_standalone_net_worth_sums_assets_minus_liabilities(synthetic_group):
 
 
 def test_consolidation_eliminates_inter_co_by_proportional_weighting(synthetic_group):
-    # robin standalone = 0.5*60000 + 100*20 + 20000 = 52000
+    # alex standalone = 0.5*60000 + 100*20 + 20000 = 52000
     # holding standalone = 50*180 = 9000
     # sci standalone = 150000, held at 0.60 -> 90000
     # consolidated = 52000 + 1.0*9000 + 0.60*150000 = 151000
-    r = consolidate(synthetic_group, "robin", PRICES, FX)
+    r = consolidate(synthetic_group, "alex", PRICES, FX)
     assert r.net_worth_eur == pytest.approx(151000.0)
     assert r.by_entity["sci"] == pytest.approx(90000.0)
     # naive (wrong) summation at 100% would give 52000+9000+150000 = 211000
@@ -50,7 +50,7 @@ def test_consolidation_eliminates_inter_co_by_proportional_weighting(synthetic_g
 
 
 def test_breakdowns_by_asset_class_and_liquidity(synthetic_group):
-    r = consolidate(synthetic_group, "robin", PRICES, FX)
+    r = consolidate(synthetic_group, "alex", PRICES, FX)
     # real estate gross = 0.60 * 300000 = 180000 ; it is illiquid
     assert r.by_asset_class[AssetClass.REAL_ESTATE] == pytest.approx(180000.0)
     assert r.by_liquidity[LiquidityTier.ILLIQUID] == pytest.approx(180000.0)

@@ -5,8 +5,8 @@
 **Goal:** Compose the allocation drift (②) and latent tax (③) into read-only rebalancing legs ranked by drift need, tax as indicative annotation.
 
 ## Global Constraints
-- Identity `Robin DENIS <roblastar@live.fr>`, ZERO AI attribution; no backticks in commit msgs (use `-F -` heredoc).
-- Work in `c:/Users/rdenis/VScode/patrimoine` (master). pytest/ruff via `.venv/Scripts/python -m ...`.
+- Identity `the owner's git identity`, ZERO AI attribution; no backticks in commit msgs (use `-F -` heredoc).
+- Work in `<workspace>/patrimoine` (master). pytest/ruff via `.venv/Scripts/python -m ...`.
 - Do NOT modify model/valuation/consolidate/allocation/tax/risk/optimizer. ADD proposal.py; APPEND cfo.py/cli.py (+ tests). Reuses load_target + load_tax_rules (no loader edit).
 - `from __future__ import annotations`, UNQUOTED annotations, ruff clean.
 - Read-only (no action field), no network, real data in git-ignored data/ (only synthetic fixtures committed).

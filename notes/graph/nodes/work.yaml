@@ -1,0 +1,87 @@
+# Work layer: specs, milestones and work items, one flow-style node per entry:
+#   - {id: wi-x, type: WorkItem, status: todo, title: "...", props: {priority: P1}}
+# Ids are kebab-case and unique in the store (wi- items, ms- milestones, spec- specs). Statuses come from schema.yaml.
+# Useful props: priority (P0-P3), priority_proposed and priority_reason, open (a question waiting on the owner),
+# external_blocker (what holds a blocked item), trigger and reached (a milestone), pr and done (a closed item).
+- {id: wi-patrimoine-consolidation, type: WorkItem, status: done,
+   title: "Consolidation walking skeleton: typed multi-entity model, injectable valuation, consolidated balance with inter-co elimination, CLI consolidate",
+   anchor: docs/specs/2026-08-10-patrimoine-consolidation-walking-skeleton-design.md,
+   props: {priority: P1, theme: engine, created: "2026-12-09", done: "2026-08-10",
+           evidence: "commits 6e1d02f..d159107; tests test_model, test_valuation, test_consolidate, test_cli"}}
+- {id: wi-patrimoine-allocation-drift, type: WorkItem, status: done,
+   title: "Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate",
+   anchor: docs/specs/2026-08-10-patrimoine-allocation-target-drift-design.md,
+   props: {priority: P2, theme: engine, created: "2026-12-09", done: "2026-08-10",
+           evidence: "commits f9d02e0..4232745; tests test_allocation, test_cli"}}
+- {id: wi-patrimoine-latent-tax, type: WorkItem, status: done,
+   title: "Indicative latent tax: per-position gain x order-of-magnitude rate, after-tax net worth, CLI tax",
+   anchor: docs/specs/2026-08-10-patrimoine-latent-tax-design.md,
+   props: {priority: P2, theme: engine, created: "2026-12-09", done: "2026-08-10",
+           evidence: "commits bb3ac54..150a108; tests test_tax, test_loader_tax"}}
+- {id: wi-patrimoine-risk-guardrails, type: WorkItem, status: done,
+   title: "Declared risk guardrails: allocation limits vs consolidated allocation, worst breach, CLI risk",
+   anchor: docs/specs/2026-08-11-patrimoine-risk-guardrails-design.md,
+   props: {priority: P3, theme: engine, created: "2026-12-09", done: "2026-08-11",
+           evidence: "commits 0e27547..f8df8b0; tests test_risk, test_loader_risk"}}
+- {id: wi-patrimoine-optimizer, type: WorkItem, status: done,
+   title: "Declarative risk-budget optimizer (inverse-vol diagonal, sensitivity band), CLI optimize",
+   anchor: docs/specs/2026-08-11-patrimoine-optimizer-design.md,
+   props: {priority: P3, theme: engine, created: "2026-12-09", done: "2026-08-11",
+           evidence: "commits 3c4445f..75c300d; tests test_optimizer, test_loader_opt"}}
+- {id: wi-patrimoine-cfo-proposal, type: WorkItem, status: done,
+   title: "Rebalancing proposal from the declared target: drift-ranked legs, latent tax as annotation, illiquidity caveat, CLI propose",
+   anchor: docs/specs/2026-08-11-patrimoine-cfo-proposal-design.md,
+   props: {priority: P3, theme: engine, created: "2026-12-09", done: "2026-08-11",
+           evidence: "commits 682ebc2..1267985; tests test_proposal, test_cfo"}}
+- {id: wi-patrimoine-live-prices, type: WorkItem, status: done,
+   title: "Live price routing with provenance: Stooq EOD close for securities, pinned spot venue for crypto, fail loud when a mapped source has no price",
+   anchor: docs/specs/2026-08-11-patrimoine-live-prices-design.md,
+   props: {priority: P1, theme: prices, created: "2026-12-09", done: "2026-08-11",
+           evidence: "commits f1f5995..681d8cf; tests test_provenance, test_securities, test_crypto_spot, test_build_source"}}
+- {id: wi-patrimoine-brain, type: WorkItem, status: doing,
+   title: "Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in the owner's private brain, CI writing the audit's reports",
+   props: {priority: P1, theme: project, created: "2026-12-09",
+           size_reason: "a template applied, a scrub, a registry PR and the backlog", size: M}}
+- {id: wi-patrimoine-crypto-live-path, type: WorkItem, status: todo,
+   title: "Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud",
+   anchor: src/patrimoine/sources/crypto.py,
+   props: {priority: P2, theme: prices, created: "2026-12-09", size: M,
+           size_reason: "one adapter call against the public market-data API, tests on an injected client"}}
+- {id: wi-patrimoine-stooq-real-run, type: WorkItem, status: todo,
+   title: "Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded",
+   anchor: src/patrimoine/sources/securities.py,
+   props: {priority: P2, theme: prices, created: "2026-12-09", size: S,
+           size_reason: "one run on invented tickers, recorded"}}
+- {id: wi-patrimoine-history, type: WorkItem, status: todo,
+   title: "Net worth over time: dated snapshots and their series (today a single point-in-time view)",
+   props: {priority: P1, theme: engine, created: "2026-12-09", size: L,
+           size_reason: "a snapshot store, its series and their views"}}
+- {id: wi-patrimoine-ci-reports, type: WorkItem, status: todo,
+   title: "CI writes the reports brain audit reads (ruff SARIF, pytest JUnit, coverage XML) and runs the brain's checks",
+   props: {priority: P2, theme: project, created: "2026-12-09", size: S,
+           size_reason: "three report flags in one workflow"}}
+- {id: wi-patrimoine-licence, type: WorkItem, status: todo,
+   title: "LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)",
+   props: {priority: P1, theme: project, created: "2026-12-09",
+           open: "Which licence for a public repo: keep all-rights-reserved (source visible, no reuse), MIT, or another?",
+           size: S, size_reason: "a file and an ADR once chosen"}}
+- {id: wi-patrimoine-history-scrub, type: WorkItem, status: todo,
+   title: "The public git history still holds the owner's e-mail, home folder and the note that the example group was real (scrubbed from the tree on 2026-12-09); rewriting it needs a force push",
+   props: {priority: P1, theme: project, created: "2026-12-09",
+           open: "Leave the history as is, rewrite it (force push, the owner's gesture), or make the repo private?",
+           size: S, size_reason: "the owner's choice; the rewrite itself is mechanical"}}
+- {id: wi-patrimoine-advice-boundary, type: WorkItem, status: todo,
+   title: "propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app",
+   props: {priority: P2, theme: engine, created: "2026-12-09", size: S,
+           size_reason: "a framing in the CLI help and README, or a removal"}}
+- {id: wi-patrimoine-design, type: WorkItem, status: todo,
+   title: "Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)",
+   props: {priority: P1, theme: app, created: "2026-12-09", size: L, size_reason: "four questions, a spec and an ADR"}}
+- {id: wi-patrimoine-debt, type: WorkItem, status: todo,
+   title: "The scout's deferred debt: what brain audit --diff lists that a PR could not fix",
+   props: {priority: P3, theme: project, created: "2026-12-09", size: S, size_reason: "a holder for deferred lines"}}
+- {id: wi-patrimoine-public-guard, type: WorkItem, status: todo,
+   title: "The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green",
+   props: {priority: P2, theme: project, created: "2026-12-09",
+           size_reason: "the owner's first name out of docs and rendered rules, the public market-data repo named in the owner's public names, then the registry's public.repos",
+           size: M}}

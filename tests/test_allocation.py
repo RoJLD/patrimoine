@@ -26,7 +26,7 @@ def test_weight_out_of_range_rejected():
 def _synthetic_report():
     # mirrors marche ①'s consolidated synthetic group: gross 241000
     return ConsolidatedReport(
-        root_id="robin", net_worth_eur=151000.0, gross_assets_eur=241000.0,
+        root_id="alex", net_worth_eur=151000.0, gross_assets_eur=241000.0,
         liabilities_eur=90000.0, by_entity={},
         by_asset_class={
             AssetClass.CRYPTO: 30000.0, AssetClass.EQUITY: 11000.0,
@@ -68,7 +68,7 @@ def test_drifts_sorted_by_absolute_drift_desc():
 
 def test_zero_base_returns_empty_report():
     empty = ConsolidatedReport(
-        root_id="robin", net_worth_eur=0.0, gross_assets_eur=0.0, liabilities_eur=0.0,
+        root_id="alex", net_worth_eur=0.0, gross_assets_eur=0.0, liabilities_eur=0.0,
         by_entity={}, by_asset_class={}, by_liquidity={},
     )
     d = compute_drift(empty, _target())

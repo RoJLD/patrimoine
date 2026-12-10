@@ -4,5 +4,12 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+reports/
+.coverage
+coverage.xml
+# JSON outputs (snapshots, exports) stay local; the brain's own JSON files are tracked
 *.json
+!config.json
+!.claude-plugin/*.json
+!plugins/**/*.json
 !tests/fixtures/*.json

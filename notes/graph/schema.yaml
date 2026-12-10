@@ -1,0 +1,72 @@
+# The vocabulary of this graph store, composed from the catalogue's layers (research_graph layers): work, decisions,
+# records, lessons, code, docs_tests, features. research_graph check validates every node and edge against it, endpoints
+# included. Add a layer with research_graph layers add NAME (a plan, then --write); your own types go in a layer of your
+# own (local), which no command of the catalogue touches.
+owner: Robin
+templates:   # the catalogue's layers that composed this schema (research_graph layers)
+  - {layer: work, version: 1}
+  - {layer: decisions, version: 2}
+  - {layer: records, version: 1}
+  - {layer: lessons, version: 1}
+  - {layer: code, version: 1}
+  - {layer: docs_tests, version: 1}
+  - {layer: features, version: 1}
+node_types: [WorkItem, Milestone, Spec, ADR, Assumption, DDR, Session, Action, Lesson, Repo, CodeRef, Doc, Test,
+             Workflow, Feature]
+edge_types: [depends_on, part_of, specified_by, decided_by, supersedes, rests_on, revisit_when, affects, raised_by,
+             answered_in, about, produced_by, touches, learned_from, enforced_by, led_to, implemented_by, documented_in,
+             tested_by, runs, delivers]
+statuses: [todo, doing, blocked, done, dropped, pending, reached, proposed, active, superseded, unknown, holds,
+           weakened, broken, answered, integrated, archived, open, closed, recorded, enforced, resolved, regressed,
+           planned, retired, have, partial, 'no']
+layers:
+  work: [WorkItem, Milestone, Spec]
+  decisions: [ADR, Assumption]
+  records: [DDR, Session, Action]
+  lessons: [Lesson]
+  code: [Repo, CodeRef]
+  docs_tests: [Doc, Test, Workflow]
+  features: [Feature]
+status_by_type:
+  WorkItem: [todo, doing, blocked, done, dropped]
+  Milestone: [pending, reached, dropped]
+  Spec: [proposed, active, superseded]
+  ADR: [active, superseded]
+  Assumption: [unknown, holds, weakened, broken]
+  DDR: [pending, answered, integrated, archived]
+  Session: [open, closed]
+  Action: [recorded]
+  Lesson: [open, enforced, resolved, regressed, archived]
+  Repo: [active, planned, retired]
+  CodeRef: [active, planned, retired]
+  Doc: [active]
+  Test: [active]
+  Workflow: [active]
+  Feature: [have, partial, planned, 'no']
+required_props:
+  Assumption: [statement, class]
+  Lesson: [trigger, anti_pattern, check]
+endpoints:
+  part_of:
+    - {from: [WorkItem, Milestone], to: [Milestone]}
+    - {from: [Doc], to: [Spec, Doc]}
+    - {from: [Test], to: [Test]}
+    - {from: [Feature], to: [Feature]}
+  specified_by: [{from: '*', to: [Spec]}]
+  decided_by: [{from: '*', to: [ADR]}]
+  supersedes: [{from: [ADR], to: [ADR]}]
+  rests_on: [{from: '*', to: '*'}]
+  revisit_when: [{from: '*', to: '*'}]
+  affects: [{from: [ADR], to: '*'}]
+  raised_by: [{from: [DDR], to: [Session]}]
+  answered_in: [{from: [DDR], to: [ADR]}]
+  about: [{from: [DDR], to: '*'}]
+  produced_by: [{from: '*', to: [Session]}]
+  learned_from: [{from: [Lesson], to: '*'}]
+  enforced_by: [{from: [Lesson], to: '*'}]
+  led_to: [{from: [Lesson], to: [WorkItem]}]
+  implemented_by: [{from: '*', to: [CodeRef]}]
+  documented_in: [{from: '*', to: [Doc]}]
+  tested_by: [{from: '*', to: [Test]}]
+  runs: [{from: [Workflow], to: [Test]}]
+  delivers: [{from: [WorkItem], to: [Feature]}]

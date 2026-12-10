@@ -7,10 +7,10 @@ Related:
   entité #0 ; les 11 invariants ; les ports canoniques ; la *maturity ladder* du
   bloc Patrimoine).
 
-> **Emplacement.** Design record écrit côté `Quant-lab/docs/specs` faute de repo
+> **Emplacement.** Design record écrit côté `<private research repo>/docs/specs` faute de repo
 > `patrimoine` existant ; il **voyage** vers le nouveau repo `patrimoine` à sa
-> création (Task 1 du plan) — précédent = le spec d'extraction hedge-fund. Perso
-> `roblastar@live.fr`, commit local, aucun push sans consentement.
+> création (Task 1 du plan) — précédent = le spec d'extraction d'un projet privé. Perso
+> `<owner e-mail>`, commit local, aucun push sans consentement.
 
 ---
 
@@ -23,7 +23,7 @@ verticale *mince* à travers toutes les couches, pour valider l'architecture
 bout-en-bout tôt plutôt qu'en big-bang.
 
 Décisions de cadrage (brainstorm 2026-08-10) :
-- **Entité #0 = Robin + holding + SCI** (cas multi-entités réel) → le squelette
+- **Entité #0 = une personne + holding + SCI** (cas multi-entités ; exemple inventé dans le dépôt) → le squelette
   valide le **graphe récursif** tout de suite.
 - **1ᵉʳ job = consolidation / visibilité**, puis allocation → fiscal → proposition
   CFO, *dans cet ordre* (la *maturity ladder* du bloc — fractal de la stratégie).
@@ -50,7 +50,7 @@ parmi 3 (§3.8).
 ### 3.1 Le repo + le garde-fou données
 
 - **Nouveau repo `patrimoine`** (nom provisoire ; renommable `wealth-os` s'il devient
-  le spine complet). Identité perso `roblastar@live.fr`, **licence propriétaire/privée**.
+  le spine complet). Identité perso `<owner e-mail>`, **licence propriétaire/privée**.
 - **Dépendance L0** : `quant-marketdata` (valorisation crypto live) via pin git-URL.
   `honest-*` **pas** ajouté en ① (aucune inférence — *activate-when-real*).
 - **Garde-fou données de 1ʳᵉ classe** (invariant 11 / gouvernance) : **le CODE est
@@ -96,7 +96,7 @@ Types typés (pydantic) — la **graine du graphe financier** (Dim. 6) :
 - Valorisations via les **sources injectables** (crypto live ; titres via source ;
   immo/cash saisis).
 - **Zéro réseau en test** : fixtures synthétiques + fetchers injectables (discipline
-  exp08x / hedge-fund).
+  exp08x / un projet privé).
 
 ### 3.5 La coiffe CFO (lecture seule)
 
@@ -118,14 +118,14 @@ Types typés (pydantic) — la **graine du graphe financier** (Dim. 6) :
 - **TDD**, unitaires : conversion de valorisation · bilan par entité · **maths
   d'élimination inter-co** · ventilations (entité/classe/liquidité) · l'observation
   CFO. Fixtures = un **groupe synthétique 3-entités**. Sources injectables → **pas de
-  réseau**. CI pytest simple + ruff (miroir hedge-fund / Quant-lab).
+  réseau**. CI pytest simple + ruff (miroir de projets privés).
 
 ### 3.8 Alternatives considérées
 
 - **Approche 2 (OSS-compta d'abord, Dolibarr/ERPNext backend)** — rejetée *comme
   départ* : ancre dans la vraie compta mais setup + saisie en amont épaississent le
   squelette (anti-« walking skeleton »). **Conservée pour la marche ③ fiscal**.
-- **Approche 3 (module dans Quant-lab)** — rejetée : mélange **données
+- **Approche 3 (module dans <private research repo>)** — rejetée : mélange **données
   perso/fiscales sensibles** dans le repo *recherche* et contredit les coutures
   fund⟂research⟂wealth qu'on vient d'établir.
 - **Kùzu / graph-DB d'emblée** (convergence GitNexus, Dim. 6) — rejeté *comme
@@ -156,5 +156,5 @@ Types typés (pydantic) — la **graine du graphe financier** (Dim. 6) :
    comptes) = **données réelles**, saisies dans `data/` git-ignoré, hors du repo.
 4. **Cadence de valorisation immo** (dernière estimation manuelle ; rafraîchie quand ?)
    — décision d'usage, pas de code.
-5. **Emplacement du spec** : écrit ici (Quant-lab) ; **voyage** vers le repo
+5. **Emplacement du spec** : écrit ici (<private research repo>) ; **voyage** vers le repo
    `patrimoine` à sa création (Task 1 du plan).

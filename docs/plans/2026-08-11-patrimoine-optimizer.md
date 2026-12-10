@@ -5,8 +5,8 @@
 **Goal:** From declared per-class vols, propose an allocation by a closed-form inverse-vol rule (diagonal risk-budget) with a per-class sensitivity band, read-only and indicative.
 
 ## Global Constraints
-- Identity `Robin DENIS <roblastar@live.fr>`, ZERO AI attribution; no backticks in commit msgs (use `-F -` heredoc).
-- Work in `c:/Users/rdenis/VScode/patrimoine` (master). pytest/ruff via `.venv/Scripts/python -m ...`.
+- Identity `the owner's git identity`, ZERO AI attribution; no backticks in commit msgs (use `-F -` heredoc).
+- Work in `<workspace>/patrimoine` (master). pytest/ruff via `.venv/Scripts/python -m ...`.
 - Do NOT modify model/valuation/consolidate/allocation/tax/risk. ADD optimizer.py; APPEND cfo.py/loader.py/cli.py (+ tests).
 - `from __future__ import annotations`, UNQUOTED annotations, ruff clean.
 - Read-only (no action field), no network (optimize does NOT load group/prices — purely declarative), real risk_model in git-ignored data/, only synthetic fixtures committed.

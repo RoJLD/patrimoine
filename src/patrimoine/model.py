@@ -90,6 +90,18 @@ class Group(BaseModel):
     positions: list[Position]
     liabilities: list[Liability] = []
 
+    def root_ids(self) -> list[str]:
+        """The entities no other entity owns (sorted): the group's possible consolidation roots."""
+        owned = {o.child_id for o in self.ownerships}
+        return sorted(e.id for e in self.entities if e.id not in owned)
+
+    def default_root(self) -> str:
+        """The one root of the ownership graph; ValueError when there are several (name one with --root)."""
+        roots = self.root_ids()
+        if len(roots) != 1:
+            raise ValueError(f"the group has {len(roots)} roots ({', '.join(roots)}): name one with --root")
+        return roots[0]
+
     def entity_ids(self) -> set[str]:
         return {e.id for e in self.entities}
 
@@ -160,30 +172,30 @@ class Group(BaseModel):
 
 
 def synthetic_group() -> Group:
-    """A valid 3-entity group: Robin owns 100% of the holding; the holding owns 60% of the SCI."""
+    """An invented 3-entity group: a person (Alex) owns 100% of a holding; the holding owns 60% of an SCI."""
     return Group(
         entities=[
-            Entity(id="robin", name="Robin", kind=EntityKind.PERSONNE_PHYSIQUE, fiscal_regime=FiscalRegime.IR),
+            Entity(id="alex", name="Alex", kind=EntityKind.PERSONNE_PHYSIQUE, fiscal_regime=FiscalRegime.IR),
             Entity(id="holding", name="Holding", kind=EntityKind.HOLDING, fiscal_regime=FiscalRegime.IS),
             Entity(id="sci", name="SCI", kind=EntityKind.SCI, fiscal_regime=FiscalRegime.IS),
         ],
         ownerships=[
-            Ownership(parent_id="robin", child_id="holding", pct=1.0),
+            Ownership(parent_id="alex", child_id="holding", pct=1.0),
             Ownership(parent_id="holding", child_id="sci", pct=0.60),
         ],
         accounts=[
-            Account(id="robin_crypto", entity_id="robin", kind=AccountKind.CRYPTO_WALLET, label="BTC wallet"),
-            Account(id="robin_pea", entity_id="robin", kind=AccountKind.PEA, label="PEA"),
-            Account(id="robin_bank", entity_id="robin", kind=AccountKind.BANK, label="Cash"),
+            Account(id="alex_crypto", entity_id="alex", kind=AccountKind.CRYPTO_WALLET, label="BTC wallet"),
+            Account(id="alex_pea", entity_id="alex", kind=AccountKind.PEA, label="PEA"),
+            Account(id="alex_bank", entity_id="alex", kind=AccountKind.BANK, label="Cash"),
             Account(id="holding_cto", entity_id="holding", kind=AccountKind.CTO, label="CTO"),
             Account(id="sci_immo", entity_id="sci", kind=AccountKind.REAL_ESTATE, label="Appartement"),
         ],
         positions=[
-            Position(account_id="robin_crypto", instrument="BTC", quantity=0.5, asset_class=AssetClass.CRYPTO),
-            Position(account_id="robin_pea", instrument="CW8", quantity=100.0, asset_class=AssetClass.EQUITY),
-            Position(account_id="robin_bank", instrument="EUR", quantity=20000.0, asset_class=AssetClass.CASH),
+            Position(account_id="alex_crypto", instrument="BTC", quantity=0.5, asset_class=AssetClass.CRYPTO),
+            Position(account_id="alex_pea", instrument="CW8", quantity=100.0, asset_class=AssetClass.EQUITY),
+            Position(account_id="alex_bank", instrument="EUR", quantity=20000.0, asset_class=AssetClass.CASH),
             Position(account_id="holding_cto", instrument="AAPL", quantity=50.0, asset_class=AssetClass.EQUITY),
-            Position(account_id="sci_immo", instrument="APPT_LYON", quantity=1.0, asset_class=AssetClass.REAL_ESTATE),
+            Position(account_id="sci_immo", instrument="APPT_A", quantity=1.0, asset_class=AssetClass.REAL_ESTATE),
         ],
         liabilities=[
             Liability(id="sci_loan", entity_id="sci", label="Prêt immo", amount=150000.0),

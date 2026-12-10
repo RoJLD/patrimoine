@@ -10,13 +10,13 @@
 
 ## Global Constraints
 
-- **Identity:** every commit `Robin DENIS <roblastar@live.fr>`, ZERO AI attribution.
+- **Identity:** every commit `the owner's git identity`, ZERO AI attribution.
 - **Work in the existing `patrimoine` repo on `master`.** Do NOT modify `consolidate.py`/`model.py`/`valuation.py`/`allocation.py`; only ADD `tax.py`, and APPEND to `cfo.py`/`loader.py`/`cli.py`.
 - **No network in tests** (injectable sources; offline e2e). **Real data never committed** — `data/` git-ignored, only synthetic fixtures.
 - **Read-only / indicative:** `observe_tax` returns a `CfoObservation` with NO action/order/execute field; the report is INDICATIVE, not tax advice (say so in the message).
 - **Rate table:** FR defaults per `(AssetClass, FiscalRegime)`, overridable via **optional** `data/tax_rules.yaml`. `Position.cost_basis` = **total EUR acquisition cost** of the line; `None` = unknown → flagged, excluded from the gain. Losses (gain<0) → tax 0 (`max(0, gain)`).
 - **CI stays green:** `ruff check src tests` clean after each task; `from __future__ import annotations` + UNQUOTED return annotations.
-- Verify `git config user.email` = `roblastar@live.fr` before each commit; targeted `git add` only. Do not use backticks inside `git commit -m` strings (use `-F -` heredoc for the body).
+- Verify `git config user.email` = `<owner e-mail>` before each commit; targeted `git add` only. Do not use backticks inside `git commit -m` strings (use `-F -` heredoc for the body).
 
 ---
 
