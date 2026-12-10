@@ -32,6 +32,7 @@ rules:
   - {glob: "tests/**", side: engine, target: "tests/", why: "the code's tests, on fixtures"}
   - {glob: "fixtures/**", side: engine, target: "fixtures/", why: "invented people, hosts and data for the tests"}
   - {glob: "pyproject.toml", side: engine, target: "pyproject.toml", why: "the package's build and its tools"}
+  - {glob: "kit.json", side: engine, target: "kit.json", why: "the hub kit the app takes, installed and never committed: its declaration only"}
   # --- the repo existed before its brain (brain project new, 2026-12-09); public by its owner's choice ---
   - {glob: "LICENSE", side: personal, why: "the licence, its owner's choice"}
   - {glob: "CHANGELOG.md", side: personal, why: "the changes"}

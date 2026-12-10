@@ -1,0 +1,3 @@
+
+# 2026-12-10: adr-2026-12-10-patrimoine-takes-the-hub-kit-by-hub-ps1-new-inst (brain decision premise add)
+- {from: adr-2026-12-10-patrimoine-takes-the-hub-kit-by-hub-ps1-new-inst, to: adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-ow, type: rests_on, props: {holds: "the kit stays private and this repo public (PA-4)"}}

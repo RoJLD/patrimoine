@@ -1,0 +1,67 @@
+// The routes as the kit's server mounts them (src/app.ts on Hono). Bound to the kit: it runs where the kit is laid
+// (`pnpm test` after `hub.ps1 adopt patrimoine -Apply` and `install.ps1 -Apply`, and the hub's local CI, job
+// kit-test); GitHub's CI runs the same routes without Hono in tests/server/api.spec.ts.
+import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { createApp } from "../src/app.ts";
+import { createEngine, findRepo, type Engine, type EngineCall } from "../src/server/engine.ts";
+
+function recorder(): { engine: Engine; calls: EngineCall[] } {
+  const calls: EngineCall[] = [];
+  return { calls, engine: (call) => (calls.push(call), Promise.resolve({ ok: true, doc: { verb: call.verb } })) };
+}
+
+describe("app", () => {
+  it("answers the hub's health check on /api/health", async () => {
+    const res = await createApp(recorder().engine).request("/api/health");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true, app: "patrimoine" });
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("runs a verb with the query's flags", async () => {
+    const { engine, calls } = recorder();
+    const res = await createApp(engine).request("/api/summary?at=2026-06-30&offline=1");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ verb: "summary" });
+    expect(calls).toEqual([{ verb: "summary", args: ["--at", "2026-06-30", "--offline"] }]);
+  });
+
+  it("posts a snapshot's body to the engine's stdin", async () => {
+    const { engine, calls } = recorder();
+    const res = await createApp(engine).request("/api/snapshot-add", { method: "POST", body: '{"date":"2026-05-31"}' });
+    expect(res.status).toBe(200);
+    expect(calls[0]?.stdin).toBe('{"date":"2026-05-31"}');
+  });
+
+  it("refuses the wrong method with its Allow, and a bad query", async () => {
+    const app = createApp(recorder().engine);
+    const wrong = await app.request("/api/snapshot-add");
+    expect(wrong.status).toBe(405);
+    expect(wrong.headers.get("allow")).toBe("POST");
+    expect((await app.request("/api/goals?at=tomorrow")).status).toBe(400);
+  });
+
+  it("leaves other /api/ paths to the kit's routes", async () => {
+    expect((await createApp(recorder().engine).request("/api/hub/dev")).status).toBe(404);
+  });
+
+  it("serves the real engine's figures on the invented fixtures, and its failure loud", async () => {
+    const repo = findRepo(import.meta.dirname);
+    const data = mkdtempSync(join(tmpdir(), "patrimoine-app-"));
+    try {
+      for (const name of ["group.yaml", "prices.yaml", "fx.yaml", "target.yaml"]) copyFileSync(join(repo, "tests", "fixtures", name), join(data, name));
+      const app = createApp(createEngine({ dataDir: data }));
+      const res = await app.request("/api/summary?offline=1&at=2026-06-30");
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ verb: "summary", from: "group.yaml", net_worth_eur: 151000 });
+      const missing = await createApp(createEngine({ dataDir: join(data, "nowhere") })).request("/api/goals?offline=1");
+      expect(missing.status).toBe(502);
+      expect(await missing.json()).toMatchObject({ error: "engine-failed" });
+    } finally {
+      rmSync(data, { recursive: true, force: true });
+    }
+  }, 30_000);
+});

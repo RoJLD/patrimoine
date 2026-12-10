@@ -19,6 +19,10 @@
    title: "README.md § Public repo, private data",
    anchor: "README.md#public-repo-private-data",
    props: {paths: [boundary.yaml]}}
+- {id: "doc:patrimoine:README.md::the-app-s-server", type: Doc, status: active,
+   title: "README.md § The app's server",
+   anchor: "README.md#the-apps-server",
+   props: {paths: [kit.json]}}
 - {id: "doc:patrimoine:README.md::the-app-v1-in-progress", type: Doc, status: active,
    title: "README.md § The app (v1, in progress)",
    anchor: "README.md#the-app-v1-in-progress",
@@ -352,9 +356,25 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 20 test module(s), 108 test(s)",
+   title: "tests/: 23 test module(s), 135 test(s)",
    anchor: "tests#tests",
-   props: {modules: 20, cases: 108}}
+   props: {modules: 23, cases: 135}}
+- {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
+   title: tests/app.test.ts,
+   anchor: "tests/app.test.ts#tests",
+   props: {framework: js, cases: 6}}
+- {id: "test:patrimoine:tests/server", type: Test, status: active,
+   title: "tests/server/: 2 test module(s), 21 test(s)",
+   anchor: "tests/server#tests",
+   props: {modules: 2, cases: 21}}
+- {id: "test:patrimoine:tests/server/api.spec.ts", type: Test, status: active,
+   title: tests/server/api.spec.ts,
+   anchor: "tests/server/api.spec.ts#tests",
+   props: {framework: js, cases: 10}}
+- {id: "test:patrimoine:tests/server/engine.spec.ts", type: Test, status: active,
+   title: tests/server/engine.spec.ts,
+   anchor: "tests/server/engine.spec.ts#tests",
+   props: {framework: js, cases: 11}}
 - {id: "test:patrimoine:tests/test_allocation.py", type: Test, status: active,
    title: tests/test_allocation.py,
    anchor: "tests/test_allocation.py#tests",

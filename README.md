@@ -24,7 +24,8 @@ investment advice.
 ## The app (v1, in progress)
 
 The engine side of v1 is merged (snapshots and history, the split by currency, loans, income and goals, the
-JSON API below); the hub kit's app that calls it comes next (`wi-patrimoine-kit-adopt`).
+JSON API below). The hub kit's web app is adopted (`wi-patrimoine-kit-adopt`): its Node server answers one route per
+verb and calls the engine (« The app's server » below); the pages come next (`wi-patrimoine-pages`).
 
 Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,
 real estate with its loans, income and goals, on a hub kit web app that calls this engine. The design is
@@ -48,6 +49,41 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 Options: `--data`, `--root`, `--offline`, `--at YYYY-MM-DD` (the day of the computation). The files it reads and
 writes are versioned formats (`docs/formats.md`).
 
+## The app's server
+
+The hub kit's web template is adopted into this repo, its files **installed, never committed** (hub-apps ADR-098):
+the kit belongs to a private repo and this one is public. `kit.json` (`"files": "installed"`) is the one kit file
+tracked; the block between `# >>> hub kit` and `# <<< hub kit` in `.gitignore`, written by `hub.ps1 new` and
+`adopt`, keeps every other kit file out of git. The app's own code is `src/app.ts` (its routes on the kit's Hono
+server), `src/server/api.ts` (the routes, no framework) and `src/server/engine.ts` (the engine's runner).
+
+Each route runs `python -m patrimoine api <verb>` once and gives its JSON back as it is; the server computes nothing:
+
+| Route | Engine |
+|---|---|
+| `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
+| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals` | the verb of the same name |
+| `POST /api/snapshot-add` | `snapshot-add`, the body (a JSON object `{date?, lines?, liabilities?}`, 1 MiB at most) on its stdin |
+
+Query parameters, each passed as the verb's flag: `at` (`YYYY-MM-DD`), `root` (an entity id), `offline` and
+`schedule` (`1`/`true` or `0`/`false`); any other is refused (400) before the engine runs, and so is a wrong method
+(405, with `Allow`). The engine's failure is loud: 503 when it cannot start, 502 when it fails (its last error line)
+or answers no JSON, 504 past 60 s. The engine runs from this repo (`src/` first on `PYTHONPATH`, UTF-8 both ways)
+with `PATRIMOINE_PYTHON` (else `python`, `python3` off Windows) and reads the data home itself (`PATRIMOINE_DATA`,
+else `<BRAIN_HOME>/app-data/patrimoine`): never the repo.
+
+On this PC (the owner's steps; the hub's commands run in the hub's checkout):
+
+```powershell
+.\hub.ps1 adopt patrimoine -Apply      # lays the kit's files and the web kit's copy here, git-ignored
+.\install.ps1 -Apply                    # in this repo: Node, pnpm, the dependencies, the server's bundle, the icons
+.\hub.ps1 launch patrimoine             # the server on 127.0.0.1, its port in the hub's manifest
+```
+
+Tests: `node --test "tests/server/*.spec.ts"` needs nothing but Node 24 and the engine's Python (GitHub's CI runs
+it); with the kit laid, `pnpm lint`, `pnpm typecheck` and `pnpm coverage` run the kit's checks and
+`tests/app.test.ts`, which the hub's local CI replays as its job `kit-test` (`.\hub.ps1 ci patrimoine`).
+
 ## Install and test
 
 ```bash
@@ -55,6 +91,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"     # .venv/bin/python on Linux and macOS
 .venv/Scripts/python -m pytest
 .venv/Scripts/ruff check src tests
+node --test "tests/server/*.spec.ts"                 # the app's server: Node 24, no dependency
 ```
 
 ## Public repo, private data
