@@ -5,4 +5,4 @@ previous release wrote it, and `newer.*`, the same version with a newer release'
 them (`tests/conftest.py`, `old_formats`): the reader of today reads both, and keeps what it does not know. Invented
 data only: no real name, host, path or key.
 
-Here: `snapshot`, `loans`, `income` and `goals` v1 (`wi-patrimoine-history`, `wi-patrimoine-loans`, `wi-patrimoine-income-goals`), read by `tests/test_engine_v1.py`.
+Here: `snapshot`, `loans`, `income` and `goals` v1 (`wi-patrimoine-history`, `wi-patrimoine-loans`, `wi-patrimoine-income-goals`), read by `tests/test_engine_v1.py` (since #3).
