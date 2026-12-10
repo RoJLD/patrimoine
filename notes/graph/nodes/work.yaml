@@ -138,7 +138,7 @@
 - {id: wi-patrimoine-pages, type: WorkItem, status: todo,
    title: "The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs",
    props: {priority: P1, theme: app, created: "2026-12-09", size_reason: "four pages on the kit's UI", size: L,
-           external_blocker: "the owner: in the hub's checkout, .\\hub.ps1 adopt patrimoine -Apply (lays the kit's files, git-ignored, in this repo's main checkout), then .\\install.ps1 -Apply here (Node, pnpm, the dependencies, the bundle, the icons, the push keys); then .\\hub.ps1 launch patrimoine. Not needed to write the pages in a worktree, needed to run them on this PC (wi-patrimoine-kit-adopt)"}}
+           progress_2026_12_10: "the owner adopted the kit (hub.ps1 adopt patrimoine -Apply), ran install.ps1 -Apply and launched it from the hub; GET http://127.0.0.1:8840/api/health answers ok, the main checkout stays clean (the kit's files ignored)"}}
 - {id: wi-patrimoine-imports, type: WorkItem, status: todo,
    title: "File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved",
    props: {priority: P2, theme: data, created: "2026-12-09",

@@ -64,3 +64,5 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - brain check was red on master (17 anchors without a fragment, brain 0.10.0): fixed in #5.
 - Waits on the owner (props.external_blocker on wi-patrimoine-pages): .\hub.ps1 adopt patrimoine -Apply in the hub's
   checkout, then .\install.ps1 -Apply here, then .\hub.ps1 launch patrimoine.
+- wi-patrimoine-pages: the owner's install gestures done (kit adopted, install applied, launched by the hub; health ok
+  on 8840); the pages can be built
