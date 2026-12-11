@@ -91,13 +91,14 @@
    props: {priority: P3, theme: project, created: "2026-12-09", size: S, size_reason: "a holder for deferred lines",
            evidence: wi-debt-patrimoine,
            dropped: "2026-12-09 superseded by wi-debt-patrimoine, the id brain audit --diff defers to"}}
-- {id: wi-patrimoine-public-guard, type: WorkItem, status: doing,
+- {id: wi-patrimoine-public-guard, type: WorkItem, status: done,
    title: "The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green",
    props: {priority: P2, theme: project, created: "2026-12-09",
            size_reason: "the owner's first name out of docs and rendered rules, the public market-data repo named in the owner's public names, then the registry's public.repos",
            size: M,
-           external_blocker: "the engine fix (filed by the coordinator): the public check refuses findings no edit of this repo clears: this repo's own ADR and DDR ids and titles in notes/** (the engine refuses them whatever their project), the engine's renderings (plugins/brain-core hooks citing brain item ids, rules/global.md, notes/scopes_graph.md), the private repo term matched inside the public dependency's name, and the kit repo's name in the append-only journal, decision log and a closed item's evidence",
-           progress_2026_12_10: "the owner's first name out of docs/plans, docs/specs, CLAUDE.md, boundary.yaml, source/packs.yaml; the kit repo's name out of README, CHANGELOG, .gitignore; ADR ids out of the v1 spec and the ADR template; with the registry's public_names and config.json allowed (the registry brain's #1320): 196 findings down to 95; the changed lines inventoried outside the repo for the private brain"}}
+           progress_2026_12_10: "the owner's first name out of docs/plans, docs/specs, CLAUDE.md, boundary.yaml, source/packs.yaml; the kit repo's name out of README, CHANGELOG, .gitignore; ADR ids out of the v1 spec and the ADR template; with the registry's public_names and config.json allowed (the registry brain's #1320): 196 findings down to 95; the changed lines inventoried outside the repo for the private brain",
+           pr: "patrimoine #8",
+           done: "2026-12-11 brain check --public --history green (0 findings) with engine.pin v0.11.0: the owner's name, the kit repo's name and ADR ids out of the tree's own text, rules/global.md in this repo's own words; merged 2026-12-11"}}
 - {id: spec-patrimoine-app-v1, type: Spec, status: active,
    title: "Patrimoine v1: a Finary-like app on the existing engine (scope, data intake, form, privacy)",
    anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#patrimoine-v1-a-finary-like-app-on-the-existing-engine"}
@@ -137,12 +138,14 @@
            size_reason: "hub.ps1 new on an existing repo, the kit git-ignored, the hub manifest PR, the server shell",
            size: L, pr: "patrimoine #5",
            done: "2026-12-10 the hub kit's web template adopted with hub.ps1 new -Installed (the hub's #154, ADR-099; its manifest, the hub's #155): kit.json and the .gitignore kit block committed, every kit file ignored; GET /api/health and one route per engine verb, tested on Node's runner in GitHub CI (29) and on the kit's Vitest (25) where the kit is laid; served end to end on invented data"}}
-- {id: wi-patrimoine-pages, type: WorkItem, status: doing,
+- {id: wi-patrimoine-pages, type: WorkItem, status: done,
    title: "The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs",
    props: {priority: P1, theme: app, created: "2026-12-09", size_reason: "four pages on the kit's UI", size: L,
            progress_2026_12_10: "the owner adopted the kit (hub.ps1 adopt patrimoine -Apply), ran install.ps1 -Apply and launched it from the hub; GET http://127.0.0.1:8840/api/health answers ok, the main checkout stays clean (the kit's files ignored)",
            progress_2026_12_10_pages: "the four pages built, tested and committed on claude/patrimoine-pages-1fe264 (pytest 125, node --test 46, vitest 27, tsc, eslint, coverage, brain audit --diff clean); push refused by the public guard",
-           progress_2026_12_11: "the public check green with brain 0.11.0 and the cleanup (PR #8); the pages pushed after it"}}
+           progress_2026_12_11: "the public check green with brain 0.11.0 and the cleanup (PR #8); the pages pushed after it",
+           pr: "patrimoine #9",
+           done: "2026-12-11 Bilan, Comptes, Immobilier, Revenus et objectifs on the kit's hubui.page over the API; engine verbs accounts, income-add, goal-set, loan-set and their removals, snapshot-add merge; static files no-cache; pytest 127, node 52, vitest 29, hub CI and GitHub CI green; merged 2026-12-11"}}
 - {id: wi-patrimoine-imports, type: WorkItem, status: todo,
    title: "File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved",
    props: {priority: P2, theme: data, created: "2026-12-09",

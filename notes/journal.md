@@ -66,3 +66,19 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   checkout, then .\install.ps1 -Apply here, then .\hub.ps1 launch patrimoine.
 - wi-patrimoine-pages: the owner's install gestures done (kit adopted, install applied, launched by the hub; health ok
   on 8840); the pages can be built
+
+## 2026-12-11 — The four pages and the public check, merged
+
+- wi-patrimoine-public-guard done (patrimoine #8): brain check --public --history green (0 findings) with engine.pin
+  v0.11.0 (the engine's own-ids fix); the owner's name, the kit repo's name and ADR ids out of the tree's own text;
+  rules/global.md in this repo's own words; four append-only lines rewritten once with the owner's go; the changed
+  lines inventoried outside the repo for the private brain
+- wi-patrimoine-pages done (patrimoine #9): Bilan, Comptes, Immobilier, Revenus et objectifs on the hub kit's
+  hubui.page over the API; engine verbs accounts, income-add, goal-set, loan-set, income-remove, goal-remove,
+  loan-remove and snapshot-add's merge; static files served no-cache; two ADRs, two Feature nodes
+- Verified: pytest 127, node --test 52, vitest 29, tsc, eslint, coverage 83 %, brain audit --diff clean, GitHub CI and
+  hub-ci/local green on both heads; the app run on invented data in the browser
+- Follow-ups: hub.ps1 ci -Pr assumes a main branch (lib/ci.ps1:315), run by -Ref here; the kit's data bound to the
+  owner's declared storage (an idea sent to the coordinator)
+- Applies on the owner's machine: pnpm build in the main checkout, then the app relaunched by the hub, for the new
+  routes and the no-cache middleware
