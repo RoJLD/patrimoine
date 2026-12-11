@@ -1,0 +1,9 @@
+# Features: one node per capability (spec 2026-10-30 section 3.11), written by brain features add|set|link;
+# status have, partial, planned or "no" (quoted: a bare no is YAML false), set by brain sync from the merged
+# PRs that name it (feat-brain-x: have). FEATURES.md is generated from them (brain features render --write).
+- {id: feat-patrimoine-app-api, type: Feature, status: have,
+   title: "The JSON API the app's server calls (reads and writes)",
+   props: {domain: "The app", repo: patrimoine, value: high}}
+- {id: feat-patrimoine-app-pages, type: Feature, status: have,
+   title: "The app's four pages: Bilan, Comptes, Immobilier, Revenus et objectifs",
+   props: {domain: "The app", repo: patrimoine, value: high}}

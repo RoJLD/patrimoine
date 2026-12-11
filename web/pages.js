@@ -1,0 +1,599 @@
+// Patrimoine's four pages (wi-patrimoine-pages; spec-patrimoine-app-v1 §2, §4): one hubui.page/v1 document (the hub
+// kit's declarative page, ui/page.js) with four tabs, Bilan, Comptes, Immobilier, Revenus et objectifs, and the
+// runtime its panels call (rt.call(verb, args)). Each of the runtime's verbs reads or writes the app's API
+// (/api/<engine verb>) and reshapes the engine's answer into the rows a panel draws: labels in French, a weight as a
+// percentage, a long table for a chart. No figure is computed here: every amount is the engine's.
+// A plain ES module with no DOM, so Node's test runner tests it (tests/web/pages.spec.ts) and the page imports it.
+
+export const LABELS = {
+  asset_class: { crypto: "Crypto", equity: "Actions", cash: "Liquidités", real_estate: "Immobilier", other: "Autre" },
+  liquidity: { liquid: "Liquide", illiquid: "Illiquide" },
+  account_kind: { cto: "CTO", pea: "PEA", crypto_wallet: "Portefeuille crypto", bank: "Banque", real_estate: "Immobilier", loan: "Prêt" },
+  income_kind: { dividend: "Dividendes", rent: "Loyers", interest: "Intérêts", other: "Autres" },
+  from: { snapshot: "instantané", "group.yaml": "positions du groupe, prix du jour" },
+};
+
+const INCOME_KINDS = ["dividend", "rent", "interest", "other"];
+const EUR = { num: true, unit: "€", digits: 0 };
+const PCT = { num: true, unit: "%", digits: 1 };
+
+function label(map, key) {
+  return map[key] === undefined ? String(key) : map[key];
+}
+
+function pct(weight) {
+  return typeof weight === "number" ? Math.round(weight * 1000) / 10 : null;
+}
+
+// ---------------------------------------------------------------- the rows each panel draws (engine JSON in, rows out)
+
+export const shape = {
+  // Bilan: the net worth, the assets and the liabilities at the latest snapshot, the curve as the stat's trend.
+  stats(summary, history) {
+    const trend = (history.points || []).map((p) => p.net_worth_eur);
+    return [
+      { label: "Patrimoine net", value: summary.net_worth_eur, unit: "€", trend, trendLabel: "Patrimoine net, instantané par instantané" },
+      { label: "Actifs bruts", value: summary.gross_assets_eur, unit: "€" },
+      { label: "Passifs", value: summary.liabilities_eur, unit: "€", good: "down" },
+      { label: "Arrêté au", value: summary.as_of || "—", unit: label(LABELS.from, summary.from) },
+    ];
+  },
+  // The curve: one row per snapshot and series (net, assets, liabilities), never re-priced.
+  history(history) {
+    const rows = [];
+    for (const p of history.points || []) {
+      rows.push({ date: p.date, serie: "Net", eur: p.net_worth_eur });
+      rows.push({ date: p.date, serie: "Actifs", eur: p.gross_assets_eur });
+      rows.push({ date: p.date, serie: "Passifs", eur: p.liabilities_eur });
+    }
+    return rows;
+  },
+  byClass(summary) {
+    return Object.entries(summary.by_asset_class || {}).map(([k, v]) => ({ classe: label(LABELS.asset_class, k), eur: v }));
+  },
+  // The split on three axes, one table with a filter by axis: the engine's amounts and weights.
+  split(allocation, summary) {
+    const w = allocation.weights || {};
+    const rows = [];
+    const axes = [
+      ["Classe d'actif", summary.by_asset_class, w.by_asset_class, LABELS.asset_class],
+      ["Devise", summary.by_currency, w.by_currency, {}],
+      ["Liquidité", summary.by_liquidity, w.by_liquidity, LABELS.liquidity],
+    ];
+    for (const [axis, amounts, weights, names] of axes) {
+      for (const [k, v] of Object.entries(amounts || {})) rows.push({ axe: axis, poste: label(names, k), eur: v, part: pct((weights || {})[k]) });
+    }
+    return rows;
+  },
+  entities(summary) {
+    return (summary.by_entity || []).map((e) => ({ entite: e.name, eur: e.net_eur }));
+  },
+  drift(allocation) {
+    return (allocation.drift || []).map((d) => ({
+      classe: label(LABELS.asset_class, d.asset_class),
+      actuel: pct(d.actual_weight),
+      cible: pct(d.target_weight),
+      ecart_pp: d.drift_pp,
+      ecart_eur: d.gap_eur,
+    }));
+  },
+  // Comptes: one row per account, then one per line, at the latest snapshot's frozen prices.
+  accounts(doc) {
+    return (doc.accounts || []).map((a) => ({
+      entite: a.entity_name,
+      compte: a.label,
+      type: label(LABELS.account_kind, a.kind),
+      lignes: a.lines.length,
+      eur: a.value_eur,
+    }));
+  },
+  lines(doc) {
+    const rows = [];
+    for (const a of doc.accounts || []) {
+      for (const l of a.lines) {
+        rows.push({
+          compte: a.label,
+          instrument: l.instrument,
+          quantite: l.quantity,
+          classe: label(LABELS.asset_class, l.asset_class),
+          prix: l.price,
+          devise: l.currency,
+          source: l.price_source,
+          date_prix: l.price_date,
+          eur: l.value_eur,
+        });
+      }
+    }
+    return rows;
+  },
+  // Immobilier: the real-estate lines (a property's value with its date), then the loans.
+  properties(doc) {
+    const rows = [];
+    for (const a of doc.accounts || []) {
+      for (const l of a.lines) {
+        if (l.asset_class !== "real_estate") continue;
+        rows.push({ bien: l.instrument, compte: a.label, entite: a.entity_name, eur: l.value_eur, date_prix: l.price_date, source: l.price_source });
+      }
+    }
+    return rows;
+  },
+  loans(doc, names) {
+    return (doc.loans || []).map((l) => ({
+      pret: l.label,
+      entite: label(names || {}, l.entity_id),
+      capital: l.principal,
+      taux: Math.round(l.annual_rate * 100000) / 1000,
+      mois: l.months,
+      mensualite: l.payment,
+      payees: l.payments_made,
+      restant: l.remaining,
+      fin: l.end,
+    }));
+  },
+  // The principal left after each payment, one series per loan: the schedule the engine computed.
+  loanCurve(doc) {
+    const rows = [];
+    for (const l of doc.loans || []) {
+      rows.push({ date: l.start, pret: l.label, restant: l.principal });
+      for (const s of l.schedule || []) rows.push({ date: s.date, pret: l.label, restant: s.remaining });
+    }
+    return rows;
+  },
+  // Revenus: by month and kind (the chart), and one row per month (the table), attributable to the root.
+  incomeBars(doc) {
+    const rows = [];
+    for (const m of doc.months || []) {
+      for (const k of INCOME_KINDS) if (m.by_kind[k] !== undefined) rows.push({ mois: m.month, type: LABELS.income_kind[k], eur: m.by_kind[k] });
+    }
+    return rows;
+  },
+  incomeMonths(doc) {
+    return (doc.months || []).map((m) => {
+      const row = { mois: m.month, total: m.total_eur };
+      for (const k of INCOME_KINDS) row[k] = m.by_kind[k] === undefined ? null : m.by_kind[k];
+      return row;
+    });
+  },
+  // Every income record as entered, newest first (the page names one to remove).
+  incomeRecords(doc, names) {
+    return (doc.records || []).map((r) => ({
+      date: r.date,
+      entite: label(names || {}, r.entity_id),
+      type: label(LABELS.income_kind, r.kind),
+      montant: r.amount,
+      devise: r.currency || "EUR",
+      libelle: r.label || "",
+    })).reverse();
+  },
+  goals(doc) {
+    return (doc.goals || []).map((g) => ({
+      objectif: g.label,
+      cible: g.target_net_worth_eur,
+      echeance: g.by,
+      net: g.net_worth_eur,
+      ecart: g.gap_eur,
+      mois: g.months_left,
+      atteint: g.reached,
+      par_mois: g.monthly_amount_eur,
+      taux_mensuel: g.monthly_rate === null || g.monthly_rate === undefined ? null : Math.round(g.monthly_rate * 100000) / 1000,
+    }));
+  },
+};
+
+// ---------------------------------------------------------------- the bodies each form posts (form data in, engine body out)
+
+function money(v) {
+  return typeof v === "number" ? v : Number(String(v).replace(",", "."));
+}
+
+export const body = {
+  // An account's line, merged into the snapshot of its date (its own, else the latest before it): the other lines
+  // keep their frozen prices. No price: the engine prices it (the manual prices, else the mapped live source).
+  accountLine(d) {
+    const line = { account_id: d.account_id, instrument: String(d.instrument).trim(), quantity: money(d.quantity), asset_class: d.asset_class };
+    if (d.price !== undefined && d.price !== null && d.price !== "") line.price = money(d.price);
+    if (d.currency) line.currency = String(d.currency).toUpperCase();
+    return { ...(d.date ? { date: d.date } : {}), merge: true, lines: [line] };
+  },
+  // A property's value on a date: a real-estate line of quantity 1 priced at that value.
+  propertyValue(d) {
+    const line = { account_id: d.account_id, instrument: String(d.instrument).trim(), quantity: 1, asset_class: "real_estate", price: money(d.value) };
+    if (d.currency) line.currency = String(d.currency).toUpperCase();
+    return { ...(d.date ? { date: d.date } : {}), merge: true, lines: [line] };
+  },
+  // A loan: its rate entered in percent, stored as a fraction (3.5 % is 0.035).
+  loan(d) {
+    const out = {
+      id: String(d.id).trim(), entity_id: d.entity_id, label: String(d.label).trim(), principal: money(d.principal),
+      annual_rate: Math.round(money(d.rate_pct) * 1000) / 100000, months: d.months, start: d.start,
+    };
+    if (d.currency) out.currency = String(d.currency).toUpperCase();
+    return out;
+  },
+  income(d) {
+    const out = { date: d.date, entity_id: d.entity_id, kind: d.kind, amount: money(d.amount) };
+    if (d.currency) out.currency = String(d.currency).toUpperCase();
+    if (d.label) out.label = String(d.label).trim();
+    return out;
+  },
+  goal(d) {
+    return { id: String(d.id).trim(), label: String(d.label).trim(), target_net_worth_eur: money(d.target), by: d.by };
+  },
+  // A removal: the record itself (an income record has no id: the form's choice carries it as JSON), or an id.
+  incomeRecord(d) {
+    return JSON.parse(String(d.record));
+  },
+  byId(d) {
+    return { id: String(d.id) };
+  },
+};
+
+// What a removal asks before it runs (o.confirm, the page's window.confirm): the owner says yes, or nothing is sent.
+const CONFIRM = {
+  "income-remove": (d) => {
+    const r = JSON.parse(String(d.record));
+    return `Supprimer le revenu du ${r.date} (${label(LABELS.income_kind, r.kind)}, ${r.amount} ${r.currency || "EUR"}) ? Cette suppression est définitive.`;
+  },
+  "goal-remove": (d) => `Supprimer l'objectif « ${d.id} » ? Cette suppression est définitive.`,
+  "loan-remove": (d) => `Supprimer le prêt « ${d.id} » ? Son capital restant dû ne sera plus compté dans les instantanés qui ne l'ont pas figé. Cette suppression est définitive.`,
+};
+
+// ---------------------------------------------------------------- the runtime: the page's verbs on the app's API
+
+// What each read verb asks the API for, and how it reshapes the answers.
+const READS = {
+  "bilan-stats": [["summary", "history"], (s, h) => shape.stats(s, h)],
+  "bilan-history": [["history"], (h) => shape.history(h)],
+  "bilan-classes": [["summary"], (s) => shape.byClass(s)],
+  "bilan-split": [["allocation", "summary"], (a, s) => shape.split(a, s)],
+  "bilan-entities": [["summary"], (s) => shape.entities(s)],
+  "bilan-drift": [["allocation"], (a) => shape.drift(a)],
+  "comptes-accounts": [["accounts"], (d) => shape.accounts(d)],
+  "comptes-lines": [["accounts"], (d) => shape.lines(d)],
+  "immo-properties": [["accounts"], (d) => shape.properties(d)],
+  "immo-loans": [["loans", "accounts"], (l, a) => shape.loans(l, Object.fromEntries((a.entities || []).map((e) => [e.id, e.name])))],
+  "immo-curve": [["loans?schedule=1"], (l) => shape.loanCurve(l)],
+  "revenus-bars": [["income"], (d) => shape.incomeBars(d)],
+  "revenus-months": [["income"], (d) => shape.incomeMonths(d)],
+  "revenus-records": [["income", "accounts"], (d, a) => shape.incomeRecords(d, Object.fromEntries((a.entities || []).map((e) => [e.id, e.name])))],
+  "objectifs-list": [["goals"], (d) => shape.goals(d)],
+};
+
+// What each write verb posts: the engine's verb and the body built from the form's data.
+const WRITES = {
+  "account-line": ["snapshot-add", body.accountLine],
+  "property-value": ["snapshot-add", body.propertyValue],
+  "loan-set": ["loan-set", body.loan],
+  "income-add": ["income-add", body.income],
+  "goal-set": ["goal-set", body.goal],
+  "income-remove": ["income-remove", body.incomeRecord],
+  "goal-remove": ["goal-remove", body.byId],
+  "loan-remove": ["loan-remove", body.byId],
+};
+
+export const VERBS = { reads: Object.keys(READS), writes: Object.keys(WRITES) };
+
+async function answer(res) {
+  const doc = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((doc && doc.message) || `${res.status} ${res.statusText || ""}`.trim());
+  return doc;
+}
+
+// rt.call(verb, args) → {ok: true, out} or {ok: false, err}: the shape the kit's page reads. o.fetch is the fetch to
+// use (the page's, a test's); o.base the API's prefix (/api/); o.onWrite(verb, out) runs after a write succeeds;
+// o.confirm(message) is asked before a removal (false: nothing is sent).
+// The panels of a page read the same engine verbs (summary four times): each path is asked once and its answer shared
+// until a write or rt.forget(), so a page load starts one engine process per verb, not one per panel.
+export function runtime(o = {}) {
+  const f = o.fetch || globalThis.fetch.bind(globalThis);
+  const base = o.base || "/api/";
+  const seen = new Map();
+  const read = (p) => {
+    if (!seen.has(p)) {
+      const got = f(base + p, { headers: { accept: "application/json" } }).then(answer);
+      got.catch(() => seen.delete(p));
+      seen.set(p, got);
+    }
+    return seen.get(p);
+  };
+  const rt = {
+    onWrite: o.onWrite || null,
+    // An engine verb's JSON as it is (the page's boot reads accounts this way), shared like a panel's.
+    doc: read,
+    forget() {
+      seen.clear();
+    },
+    async call(verb, args = {}) {
+      try {
+        if (READS[verb]) {
+          const [paths, fn] = READS[verb];
+          const docs = await Promise.all(paths.map(read));
+          return { ok: true, out: fn(...docs) };
+        }
+        if (WRITES[verb]) {
+          const [engineVerb, build] = WRITES[verb];
+          if (CONFIRM[verb] && o.confirm && !(await o.confirm(CONFIRM[verb](args)))) return { ok: false, err: "Annulé : rien n'a été supprimé." };
+          const res = await f(base + engineVerb, {
+            method: "POST",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: JSON.stringify(build(args)),
+          });
+          const out = await answer(res);
+          seen.clear();
+          if (rt.onWrite) await rt.onWrite(verb, out);
+          return { ok: true, out };
+        }
+        return { ok: false, err: `verbe inconnu : ${verb}` };
+      } catch (e) {
+        return { ok: false, err: e && e.message ? e.message : String(e) };
+      }
+    },
+  };
+  return rt;
+}
+
+// ---------------------------------------------------------------- the page document
+
+function enumOf(list, key, text) {
+  const values = list.map((x) => x[key]);
+  const labels = Object.fromEntries(list.map((x) => [String(x[key]), text(x)]));
+  return { values, labels };
+}
+
+function control(name, options) {
+  return { type: "Control", scope: `#/properties/${name}`, ...(options ? { options } : {}) };
+}
+
+const CURRENCY = { type: "string", title: "Devise", pattern: "^[A-Za-z]{3}$", default: "EUR", description: "Code à trois lettres (EUR, USD…)." };
+
+// The page from the engine's answers the forms choose from: docs.accounts (the entities and accounts), docs.income
+// (its records), docs.goals and docs.loans (their ids), each null when it could not be read. `problem` is the
+// engine's failure when the accounts could not be read: the page then says so and keeps its panels. The page is
+// built again after each write (web/app.js), so these choices follow what was added or removed.
+export function pageSpec(docs, o = {}) {
+  const today = o.today || new Date().toISOString().slice(0, 10);
+  const accounts = docs && docs.accounts ? docs.accounts : null;
+  const records = docs && docs.income && Array.isArray(docs.income.records) ? docs.income.records : [];
+  const goalIds = docs && docs.goals && Array.isArray(docs.goals.goals) ? docs.goals.goals : [];
+  const loanIds = docs && docs.loans && Array.isArray(docs.loans.loans) ? docs.loans.loans : [];
+  const acc = accounts && Array.isArray(accounts.accounts) ? accounts.accounts : [];
+  const ents = accounts && Array.isArray(accounts.entities) ? accounts.entities : [];
+  const classes = accounts && Array.isArray(accounts.asset_classes) ? accounts.asset_classes : Object.keys(LABELS.asset_class);
+  const allAcc = enumOf(acc, "id", (a) => `${a.label} (${a.entity_name})`);
+  const immoAcc = enumOf(acc.filter((a) => a.kind === "real_estate"), "id", (a) => `${a.label} (${a.entity_name})`);
+  const entities = enumOf(ents, "id", (e) => e.name);
+  const accountField = (e) => (e.values.length ? { enum: e.values, title: "Compte" } : { type: "string", title: "Compte (id)" });
+  const entityField = entities.values.length ? { enum: entities.values, title: "Entité" } : { type: "string", title: "Entité (id)" };
+  const entityName = Object.fromEntries(ents.map((e) => [e.id, e.name]));
+  // An income record's choice: the record itself as JSON (what income-remove names), labelled as the owner reads it.
+  const recordChoices = records.slice().reverse().map((r) => ({
+    key: JSON.stringify(r),
+    text: `${r.date} · ${label(entityName, r.entity_id)} · ${label(LABELS.income_kind, r.kind)} · ${r.amount} ${r.currency || "EUR"}${r.label ? ` · ${r.label}` : ""}`,
+  }));
+  const recordEnum = enumOf(recordChoices, "key", (c) => c.text);
+  const goalEnum = enumOf(goalIds, "id", (g) => `${g.label} (${g.id})`);
+  const loanEnum = enumOf(loanIds, "id", (l) => `${l.label} (${l.id})`);
+  // A removal form: one choice, and the browser's confirmation before anything is sent (the runtime's o.confirm).
+  const removal = (title, field, e, verb, help) => ({
+    kind: "form", title, submit: { verb }, submitLabel: "Supprimer…", wide: false,
+    schema: { type: "object", required: [field], properties: { [field]: e.values.length ? { enum: e.values, title: "À supprimer" } : { type: "string", title: "À supprimer (aucun pour l'instant)", maxLength: 0 } } },
+    ui: { type: "VerticalLayout", elements: [control(field, { labels: e.labels })] },
+    help,
+  });
+
+  const panels = {
+    // ---- Bilan
+    net: { kind: "stat", title: "Patrimoine", rows: { verb: "bilan-stats" }, help: "Au dernier instantané, à ses prix figés ; la tendance suit les instantanés." },
+    curve: {
+      kind: "chart", title: "Évolution", preset: "line", rows: { verb: "bilan-history" },
+      options: { x: "date", y: "eur", series: "serie", yTitle: "€" }, label: "Patrimoine net, actifs et passifs par instantané",
+      help: "Un point par instantané, valorisé à ses propres prix : la courbe ne bouge pas quand les cours du jour bougent.",
+    },
+    classes: {
+      kind: "chart", title: "Par classe d'actif", preset: "bars", rows: { verb: "bilan-classes" },
+      options: { x: "classe", y: "eur", valueTitle: "€" }, label: "Actifs par classe d'actif, en euros", wide: false,
+    },
+    entities: { title: "Par entité", rows: { verb: "bilan-entities" }, columns: [{ key: "entite", title: "Entité" }, { key: "eur", title: "Net", ...EUR }], sorts: ["eur", "entite"], wide: false },
+    split: {
+      title: "Répartition", rows: { verb: "bilan-split" },
+      columns: [{ key: "axe", title: "Axe" }, { key: "poste", title: "Poste" }, { key: "eur", title: "Montant", ...EUR }, { key: "part", title: "Part", ...PCT }],
+      filters: { axe: ["Classe d'actif", "Devise", "Liquidité"] }, sorts: ["axe", "eur"],
+    },
+    drift: {
+      title: "Écart à votre cible", rows: { verb: "bilan-drift" },
+      columns: [{ key: "classe", title: "Classe" }, { key: "actuel", title: "Actuel", ...PCT }, { key: "cible", title: "Cible", ...PCT },
+        { key: "ecart_pp", title: "Écart (points)", num: true, digits: 1 }, { key: "ecart_eur", title: "Écart à la cible", ...EUR }],
+      empty: "Aucune cible déclarée (target.yaml dans le dossier de données).",
+      help: "L'écart entre votre répartition et la cible que vous avez déclarée (en euros : positif sous la cible, négatif au-dessus) : un constat, pas un conseil ni un ordre.",
+    },
+    // ---- Comptes
+    accounts: {
+      title: "Comptes", rows: { verb: "comptes-accounts" },
+      columns: [{ key: "entite", title: "Entité" }, { key: "compte", title: "Compte" }, { key: "type", title: "Type" }, { key: "lignes", title: "Lignes", num: true, digits: 0 }, { key: "eur", title: "Valeur (100 %)", ...EUR }],
+      sorts: ["entite", "compte", "eur"], help: "Valeur de chaque compte au dernier instantané, à 100 % (sans le pourcentage de détention).",
+    },
+    lines: {
+      title: "Lignes", rows: { verb: "comptes-lines" }, search: true,
+      columns: [{ key: "compte", title: "Compte" }, { key: "instrument", title: "Instrument" }, { key: "quantite", title: "Quantité", num: true, digits: 4 },
+        { key: "classe", title: "Classe" }, { key: "prix", title: "Prix", num: true, digits: 2 }, { key: "devise", title: "Devise" },
+        { key: "source", title: "Source" }, { key: "date_prix", title: "Date du prix" }, { key: "eur", title: "Valeur", ...EUR }],
+      sorts: ["compte", "instrument", "eur", "date_prix"],
+      help: "Chaque ligne garde le prix, la source et la date de sa saisie.",
+    },
+    entry: {
+      kind: "form", title: "Saisir une ligne de compte", submit: { verb: "account-line" }, submitLabel: "Enregistrer", wide: true,
+      schema: {
+        type: "object",
+        required: ["date", "account_id", "instrument", "quantity", "asset_class"],
+        properties: {
+          date: { type: "string", format: "date", title: "Date de l'instantané" },
+          account_id: accountField(allAcc),
+          instrument: { type: "string", title: "Instrument", maxLength: 64, description: "Son code (CW8, BTC…) ; EUR pour un solde en euros." },
+          quantity: { type: "number", title: "Quantité ou solde", description: "0 retire la ligne de l'instantané." },
+          asset_class: { enum: classes, title: "Classe d'actif" },
+          price: { type: "number", title: "Prix unitaire", minimum: 0, description: "Vide : le prix manuel (prices.yaml) ou la source rattachée à l'instrument." },
+          currency: CURRENCY,
+        },
+      },
+      ui: { type: "VerticalLayout", elements: [
+        { type: "HorizontalLayout", elements: [control("date"), control("account_id", { labels: allAcc.labels })] },
+        { type: "HorizontalLayout", elements: [control("instrument"), control("asset_class", { labels: LABELS.asset_class })] },
+        { type: "HorizontalLayout", elements: [control("quantity"), control("price"), control("currency")] },
+      ] },
+      value: { date: today, currency: "EUR" },
+      help: "La ligne remplace celle du même compte et du même instrument dans l'instantané de cette date (créé depuis le dernier s'il n'existe pas) ; les autres lignes gardent leur prix figé.",
+    },
+    // ---- Immobilier
+    properties: {
+      title: "Biens", rows: { verb: "immo-properties" },
+      columns: [{ key: "bien", title: "Bien" }, { key: "compte", title: "Compte" }, { key: "entite", title: "Entité" }, { key: "eur", title: "Valeur", ...EUR }, { key: "date_prix", title: "Estimé le" }, { key: "source", title: "Source" }],
+      empty: "Aucun bien dans le dernier instantané : saisissez sa valeur ci-dessous.",
+    },
+    loans: {
+      title: "Prêts", rows: { verb: "immo-loans" },
+      columns: [{ key: "pret", title: "Prêt" }, { key: "entite", title: "Entité" }, { key: "capital", title: "Capital", ...EUR },
+        { key: "taux", title: "Taux", num: true, unit: "%", digits: 3 }, { key: "mois", title: "Durée (mois)", num: true, digits: 0 },
+        { key: "mensualite", title: "Mensualité", num: true, unit: "€", digits: 2 }, { key: "payees", title: "Échéances payées", num: true, digits: 0 },
+        { key: "restant", title: "Capital restant dû", ...EUR }, { key: "fin", title: "Fin" }],
+      empty: "Aucun prêt : ajoutez-en un ci-dessous.",
+      help: "Échéancier à mensualité constante, indicatif (ni assurance, ni frais, ni remboursement anticipé). Le capital restant dû devient le passif de chaque instantané.",
+    },
+    loanCurve: {
+      kind: "chart", title: "Capital restant dû", preset: "line", rows: { verb: "immo-curve" },
+      options: { x: "date", y: "restant", series: "pret", yTitle: "€" }, label: "Capital restant dû de chaque prêt, échéance par échéance",
+    },
+    propertyValue: {
+      kind: "form", title: "Estimer un bien", submit: { verb: "property-value" }, submitLabel: "Enregistrer la valeur", wide: false,
+      schema: {
+        type: "object",
+        required: ["date", "account_id", "instrument", "value"],
+        properties: {
+          date: { type: "string", format: "date", title: "Date de l'estimation" },
+          account_id: accountField(immoAcc),
+          instrument: { type: "string", title: "Bien (son code)", maxLength: 64 },
+          value: { type: "number", title: "Valeur", minimum: 0 },
+          currency: CURRENCY,
+        },
+      },
+      ui: { type: "VerticalLayout", elements: [control("date"), control("account_id", { labels: immoAcc.labels }), control("instrument"), { type: "HorizontalLayout", elements: [control("value"), control("currency")] }] },
+      value: { date: today, currency: "EUR" },
+      help: "Enregistrée comme une ligne du compte immobilier (quantité 1) dans l'instantané de cette date.",
+    },
+    loanEntry: {
+      kind: "form", title: "Ajouter ou modifier un prêt", submit: { verb: "loan-set" }, submitLabel: "Enregistrer le prêt", wide: false,
+      schema: {
+        type: "object",
+        required: ["id", "entity_id", "label", "principal", "rate_pct", "months", "start"],
+        properties: {
+          id: { type: "string", title: "Identifiant", pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]*$", maxLength: 64, description: "Le même identifiant remplace le prêt existant." },
+          entity_id: entityField,
+          label: { type: "string", title: "Libellé", maxLength: 80 },
+          principal: { type: "number", title: "Capital emprunté", minimum: 0 },
+          rate_pct: { type: "number", title: "Taux annuel (%)", minimum: 0, maximum: 99 },
+          months: { type: "integer", title: "Durée (mois)", minimum: 1, maximum: 600 },
+          start: { type: "string", format: "date", title: "Départ", description: "La première échéance tombe un mois après." },
+          currency: CURRENCY,
+        },
+      },
+      ui: { type: "VerticalLayout", elements: [
+        { type: "HorizontalLayout", elements: [control("id"), control("entity_id", { labels: entities.labels })] },
+        control("label"),
+        { type: "HorizontalLayout", elements: [control("principal"), control("rate_pct"), control("months")] },
+        { type: "HorizontalLayout", elements: [control("start"), control("currency")] },
+      ] },
+      value: { start: today, currency: "EUR" },
+    },
+    // ---- Revenus et objectifs
+    incomeBars: {
+      kind: "chart", title: "Revenus par mois", preset: "bars", rows: { verb: "revenus-bars" },
+      options: { x: "mois", y: "eur", series: "type", vertical: true, sort: false, valueTitle: "€" }, label: "Revenus reçus par mois et par type, en euros",
+      help: "Part qui revient à l'entité racine, selon les pourcentages de détention.",
+    },
+    incomeMonths: {
+      title: "Revenus reçus", rows: { verb: "revenus-months" },
+      columns: [{ key: "mois", title: "Mois" }, { key: "total", title: "Total", ...EUR }, { key: "dividend", title: "Dividendes", ...EUR },
+        { key: "rent", title: "Loyers", ...EUR }, { key: "interest", title: "Intérêts", ...EUR }, { key: "other", title: "Autres", ...EUR }],
+      sorts: ["mois"], empty: "Aucun revenu saisi.",
+    },
+    incomeEntry: {
+      kind: "form", title: "Saisir un revenu", submit: { verb: "income-add" }, submitLabel: "Ajouter", wide: true,
+      schema: {
+        type: "object",
+        required: ["date", "entity_id", "kind", "amount"],
+        properties: {
+          date: { type: "string", format: "date", title: "Reçu le" },
+          entity_id: entityField,
+          kind: { enum: INCOME_KINDS, title: "Type" },
+          amount: { type: "number", title: "Montant", description: "Négatif pour corriger une saisie." },
+          currency: CURRENCY,
+          label: { type: "string", title: "Libellé", maxLength: 80 },
+        },
+      },
+      ui: { type: "VerticalLayout", elements: [
+        { type: "HorizontalLayout", elements: [control("date"), control("entity_id", { labels: entities.labels })] },
+        { type: "HorizontalLayout", elements: [control("kind", { labels: LABELS.income_kind }), control("amount"), control("currency")] },
+        control("label"),
+      ] },
+      value: { date: today, currency: "EUR" },
+    },
+    goals: {
+      title: "Objectifs", rows: { verb: "objectifs-list" },
+      columns: [{ key: "objectif", title: "Objectif" }, { key: "cible", title: "Cible", ...EUR }, { key: "echeance", title: "Échéance" },
+        { key: "net", title: "Net actuel", ...EUR }, { key: "ecart", title: "Écart", ...EUR }, { key: "mois", title: "Mois restants", num: true, digits: 0 },
+        { key: "atteint", title: "Atteint" }, { key: "par_mois", title: "Par mois", ...EUR }, { key: "taux_mensuel", title: "Croissance mensuelle", num: true, unit: "%", digits: 2 }],
+      empty: "Aucun objectif : fixez-en un ci-dessous.",
+      help: "Arithmétique sur vos chiffres : l'écart, et la somme ou la croissance mensuelle constante qui le comblerait. Pas une prévision, pas un conseil.",
+    },
+    goalEntry: {
+      kind: "form", title: "Fixer un objectif", submit: { verb: "goal-set" }, submitLabel: "Enregistrer l'objectif", wide: false,
+      schema: {
+        type: "object",
+        required: ["id", "label", "target", "by"],
+        properties: {
+          id: { type: "string", title: "Identifiant", pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]*$", maxLength: 64, description: "Le même identifiant remplace l'objectif existant." },
+          label: { type: "string", title: "Libellé", maxLength: 80 },
+          target: { type: "number", title: "Patrimoine net visé (€)", minimum: 1 },
+          by: { type: "string", format: "date", title: "Pour le" },
+        },
+      },
+    },
+  };
+
+  // ---- what was entered, and its removal
+  panels.incomeRecords = {
+    title: "Revenus saisis", rows: { verb: "revenus-records" }, search: true,
+    columns: [{ key: "date", title: "Reçu le" }, { key: "entite", title: "Entité" }, { key: "type", title: "Type" },
+      { key: "montant", title: "Montant", num: true, digits: 2 }, { key: "devise", title: "Devise" }, { key: "libelle", title: "Libellé" }],
+    sorts: ["date", "montant"], empty: "Aucun revenu saisi.",
+  };
+  panels.incomeRemove = removal("Supprimer un revenu", "record", recordEnum, "income-remove",
+    "Retire la saisie choisie de income.yaml ; les autres restent telles quelles.");
+  panels.loanRemove = removal("Supprimer un prêt", "id", loanEnum, "loan-remove",
+    "Retire le prêt de loans.yaml. Les instantanés qui ont figé ce passif le gardent ; les autres ne le comptent plus.");
+  panels.goalRemove = removal("Supprimer un objectif", "id", goalEnum, "goal-remove", "Retire l'objectif de goals.yaml.");
+
+  const bilan = ["net", "curve", "classes", "entities", "split", "drift"];
+  if (o.problem) {
+    panels.setup = {
+      kind: "markdown", title: "Le moteur ne répond pas",
+      text: `Lecture des comptes impossible : **${String(o.problem).replace(/[*_`[\]]/g, " ")}**\n\nLe dossier de données (\`PATRIMOINE_DATA\`, sinon \`<BRAIN_HOME>/app-data/patrimoine\`) doit contenir \`group.yaml\` : les entités, les comptes et les positions.`,
+    };
+    bilan.unshift("setup");
+  }
+
+  return {
+    v: 1,
+    title: "Patrimoine",
+    about: "Votre patrimoine consolidé, ses comptes, son immobilier, ses revenus et vos objectifs. Calcul indicatif à partir de vos données : pas un conseil, aucun ordre.",
+    panels,
+    tabs: [
+      { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
+      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", "accounts", "lines"] },
+      { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
+      { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
+    ],
+    status: { health: "/api/health" },
+  };
+}
+
+export const TABS = ["bilan", "comptes", "immobilier", "revenus"];

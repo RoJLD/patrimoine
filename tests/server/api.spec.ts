@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { handleApi, health, MAX_BODY, ROUTES, type Route } from "../../src/server/api.ts";
-import { VERBS, type Engine, type EngineCall, type EngineResult } from "../../src/server/engine.ts";
+import { VERBS, WRITES, type Engine, type EngineCall, type EngineResult } from "../../src/server/engine.ts";
 
 function recorder(result: EngineResult = { ok: true, doc: { verb: "x", note: "pas un conseil" } }) {
   const calls: EngineCall[] = [];
@@ -23,9 +23,11 @@ const route = (path: string): Route => {
 const get = (query = "") => ({ method: "GET", query: new URLSearchParams(query) });
 
 describe("the routes", () => {
-  it("are the health route and one per engine verb, snapshot-add the one POST", () => {
+  it("are the health route and one per engine verb, the writes the POSTs", () => {
     assert.deepEqual(ROUTES.map((r) => r.path), ["/api/health", ...VERBS.map((v) => `/api/${v}`)]);
-    assert.deepEqual(ROUTES.filter((r) => r.method === "POST").map((r) => r.verb), ["snapshot-add"]);
+    const writes = ["snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove"];
+    assert.deepEqual(ROUTES.filter((r) => r.method === "POST").map((r) => r.verb), writes);
+    assert.deepEqual([...WRITES], writes);
   });
 
   it("answer the hub's health check without running the engine", async () => {
@@ -36,7 +38,7 @@ describe("the routes", () => {
     assert.equal(calls.length, 0);
   });
 
-  for (const verb of VERBS.filter((v) => v !== "snapshot-add")) {
+  for (const verb of VERBS.filter((v) => !WRITES.includes(v))) {
     it(`GET /api/${verb} runs the verb and gives its JSON back as it is`, async () => {
       const { engine, calls } = recorder();
       const res = await handleApi(engine, route(`/api/${verb}`), get());
@@ -97,6 +99,17 @@ describe("snapshot-add", () => {
     assert.equal((await handleApi(engine, route("/api/snapshot-add"), post(`{"pad":"${"x".repeat(MAX_BODY)}"}`))).status, 413);
     assert.equal(calls.length, 0);
   });
+
+  for (const verb of ["income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove"] as const) {
+    it(`${verb} is a write of the same shape: POST, its body on stdin, a GET refused`, async () => {
+      const { engine, calls } = recorder();
+      const res = await handleApi(engine, route(`/api/${verb}`), post('{ "id": "g1" }'));
+      assert.equal(res.status, 200);
+      assert.deepEqual(calls, [{ verb, args: [], stdin: '{"id":"g1"}' }]);
+      assert.equal((await handleApi(engine, route(`/api/${verb}`), get())).status, 405);
+      assert.equal((await handleApi(engine, route(`/api/${verb}`), post("[1]"))).status, 400);
+    });
+  }
 });
 
 describe("the engine's failures", () => {

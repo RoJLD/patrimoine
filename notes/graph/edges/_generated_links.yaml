@@ -91,10 +91,20 @@
 - {from: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::7", to: spec-patrimoine-app-v1, type: part_of}
 - {from: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::8", to: spec-patrimoine-app-v1, type: part_of}
 - {from: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::patrimoine-v1-a-finary-like-app-on-the", to: spec-patrimoine-app-v1, type: part_of}
+- {from: feat-patrimoine-app-api, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
+- {from: feat-patrimoine-app-api, to: "doc:patrimoine:docs/specs/2026-08-10-patrimoine-latent-tax-design.md::4", type: documented_in}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_build_source.py", type: tested_by}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_cli.py", type: tested_by}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_engine_v1.py", type: tested_by}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_entries.py", type: tested_by}
+- {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/app.test.ts", type: tested_by}
+- {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/pages.test.ts", type: tested_by}
+- {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/pages.spec.ts", type: tested_by}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:docs/formats.md::formats-and-versions", type: documented_in}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:fixtures/README.md::fixtures", type: documented_in}
 - {from: "test:patrimoine:tests/app.test.ts", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/pages.test.ts", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/server", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/server/api.spec.ts", to: "test:patrimoine:tests/server", type: part_of}
 - {from: "test:patrimoine:tests/server/engine.spec.ts", to: "test:patrimoine:tests/server", type: part_of}
@@ -105,6 +115,7 @@
 - {from: "test:patrimoine:tests/test_consolidate.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_crypto_spot.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_engine_v1.py", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/test_entries.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_harness.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_loader_opt.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_loader_risk.py", to: "test:patrimoine:tests", type: part_of}
@@ -118,6 +129,8 @@
 - {from: "test:patrimoine:tests/test_smoke.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_tax.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_valuation.py", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/web", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/web/pages.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: wi-patrimoine-api, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-brain, to: "doc:patrimoine:docs/templates/adr.md::the-adr-template", type: documented_in}
 - {from: wi-patrimoine-data-home, to: "doc:patrimoine:README.md::patrimoine", type: documented_in}
@@ -137,4 +150,6 @@
 - {from: wi-patrimoine-loans, to: "doc:patrimoine:fixtures/README.md::fixtures", type: documented_in}
 - {from: wi-patrimoine-loans, to: "doc:patrimoine:fixtures/formats/README.md::the-old-formats-fixtures", type: documented_in}
 - {from: wi-patrimoine-pages, to: "doc:patrimoine:README.md::the-app-v1-in-progress", type: documented_in}
+- {from: wi-patrimoine-pages, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
+- {from: wi-patrimoine-pages, to: "doc:patrimoine:docs/formats.md::formats-and-versions", type: documented_in}
 - {from: "workflow:patrimoine:.github/workflows/ci.yml::test", to: "test:patrimoine:tests", type: runs}

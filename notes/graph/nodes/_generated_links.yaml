@@ -31,6 +31,10 @@
    title: "README.md § The JSON API (for the app's server)",
    anchor: "README.md#the-json-api-for-the-apps-server",
    props: {paths: [docs/formats.md, src/patrimoine/api.py, tests/fixtures/group.yaml, tests/fixtures/target.yaml]}}
+- {id: "doc:patrimoine:README.md::the-pages", type: Doc, status: active,
+   title: "README.md § The pages",
+   anchor: "README.md#the-pages",
+   props: {paths: [tests/fixtures/group.yaml]}}
 - {id: "doc:patrimoine:docs/formats.md::formats-and-versions", type: Doc, status: active,
    title: "docs/formats.md § Formats and versions",
    anchor: "docs/formats.md#formats-and-versions",
@@ -333,7 +337,8 @@
    anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#5-what-stays-private-pa-4-pa-5-pa-6"}
 - {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::6", type: Doc, status: active,
    title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 6. Engine additions (Python)",
-   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#6-engine-additions-python"}
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#6-engine-additions-python",
+   props: {paths: [notes/decisions.md]}}
 - {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::7", type: Doc, status: active,
    title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 7. Order of work",
    anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#7-order-of-work"}
@@ -357,25 +362,29 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 23 test module(s), 135 test(s)",
+   title: "tests/: 26 test module(s), 172 test(s)",
    anchor: "tests#tests",
-   props: {modules: 23, cases: 135}}
+   props: {modules: 26, cases: 172}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
-   props: {framework: js, cases: 6}}
+   props: {framework: js, cases: 7, covers: [web/pages.js]}}
+- {id: "test:patrimoine:tests/pages.test.ts", type: Test, status: active,
+   title: tests/pages.test.ts,
+   anchor: "tests/pages.test.ts#tests",
+   props: {framework: js, cases: 3, covers: [web/pages.js]}}
 - {id: "test:patrimoine:tests/server", type: Test, status: active,
-   title: "tests/server/: 2 test module(s), 21 test(s)",
+   title: "tests/server/: 2 test module(s), 24 test(s)",
    anchor: "tests/server#tests",
-   props: {modules: 2, cases: 21}}
+   props: {modules: 2, cases: 24}}
 - {id: "test:patrimoine:tests/server/api.spec.ts", type: Test, status: active,
    title: tests/server/api.spec.ts,
    anchor: "tests/server/api.spec.ts#tests",
-   props: {framework: js, cases: 10}}
+   props: {framework: js, cases: 11}}
 - {id: "test:patrimoine:tests/server/engine.spec.ts", type: Test, status: active,
    title: tests/server/engine.spec.ts,
    anchor: "tests/server/engine.spec.ts#tests",
-   props: {framework: js, cases: 11}}
+   props: {framework: js, cases: 13}}
 - {id: "test:patrimoine:tests/test_allocation.py", type: Test, status: active,
    title: tests/test_allocation.py,
    anchor: "tests/test_allocation.py#tests",
@@ -405,6 +414,11 @@
    anchor: "tests/test_engine_v1.py#tests",
    props: {framework: pytest, cases: 22,
            covers: [src/patrimoine/api.py, src/patrimoine/datahome.py, src/patrimoine/formats.py, src/patrimoine/income.py, src/patrimoine/loans.py, src/patrimoine/snapshots.py]}}
+- {id: "test:patrimoine:tests/test_entries.py", type: Test, status: active,
+   title: "tests/test_entries.py: The pages' verbs (wi-patrimoine-pages): the accounts view, an account's line…",
+   anchor: "tests/test_entries.py#tests",
+   props: {framework: pytest, cases: 16,
+           covers: [src/patrimoine/api.py, src/patrimoine/entries.py, src/patrimoine/formats.py, src/patrimoine/income.py, src/patrimoine/loans.py, src/patrimoine/snapshots.py]}}
 - {id: "test:patrimoine:tests/test_harness.py", type: Test, status: active,
    title: "tests/test_harness.py: The harness's own tests (tests/conftest.py): they show how to use it, and ke…",
    anchor: "tests/test_harness.py#tests",
@@ -457,6 +471,14 @@
    title: tests/test_valuation.py,
    anchor: "tests/test_valuation.py#tests",
    props: {framework: pytest, cases: 5, covers: [src/patrimoine/sources/crypto.py, src/patrimoine/valuation.py]}}
+- {id: "test:patrimoine:tests/web", type: Test, status: active,
+   title: "tests/web/: 1 test module(s), 14 test(s)",
+   anchor: "tests/web#tests",
+   props: {modules: 1, cases: 14}}
+- {id: "test:patrimoine:tests/web/pages.spec.ts", type: Test, status: active,
+   title: tests/web/pages.spec.ts,
+   anchor: "tests/web/pages.spec.ts#tests",
+   props: {framework: js, cases: 14, covers: [web/app.js, web/pages.js]}}
 - {id: "workflow:patrimoine:.github/workflows/ci.yml::test", type: Workflow, status: active,
    title: "ci: test",
    anchor: ".github/workflows/ci.yml#test",

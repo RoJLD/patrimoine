@@ -6,8 +6,19 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { ROUTES, handleApi } from "./server/api.ts";
 import { createEngine, type Engine } from "./server/engine.ts";
 
+/** What a file served without its own Cache-Control gets: the browser asks again (a 304 when unchanged), so a new
+ * page, script or style reaches it after an update instead of a copy its heuristic cache kept. */
+export const STATIC_CACHE = "no-cache";
+
 export function createApp(engine: Engine = createEngine()): Hono {
   const app = new Hono();
+  // Mounted at the root by the kit's server before its static files, this runs around them too: a GET or HEAD
+  // answered with no Cache-Control (the static files: the page, pages.js, the kit's ui/) is marked no-cache. The API
+  // keeps its own no-store, the service worker its no-cache.
+  app.use("*", async (c, next) => {
+    await next();
+    if ((c.req.method === "GET" || c.req.method === "HEAD") && !c.res.headers.has("Cache-Control")) c.header("Cache-Control", STATIC_CACHE);
+  });
   for (const route of ROUTES) {
     app.all(route.path, async (c) => {
       const body = c.req.method === "POST" ? await c.req.text() : undefined;

@@ -1,0 +1,86 @@
+// Patrimoine's page: the four tabs of web/pages.js drawn by the hub kit's declarative page (ui/page.js, hubui.page),
+// their panels reading and writing the app's API through the runtime pages.js gives. It also registers the service
+// worker (/sw.js, the kit's PWA piece: the shell offline, the install by the browser) and offers the app's
+// notifications (the kit's push helper, /kit/push.js, the hub's ADR-038) when the browser and the server can.
+import { pageSpec, runtime, TABS } from "/pages.js";
+
+const host = document.getElementById("app");
+
+let handle = null;
+
+// The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans),
+// read through the runtime, so the panels reading the same verbs share the answers.
+// `done` ({verb}): the write just made, whose outcome is written again in its form's status line once the page is
+// built again (the old one, and its message, are gone).
+async function draw(rt, tab, done) {
+  const read = (path) => rt.doc(path).catch((e) => ({ failed: e && e.message ? e.message : String(e) }));
+  const [accounts, income, goals, loans] = await Promise.all(["accounts", "income", "goals", "loans"].map(read));
+  const ok = (d) => (d && !d.failed ? d : null);
+  const problem = accounts && accounts.failed ? accounts.failed : null;
+  const y = globalThis.scrollY;
+  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans) }, { problem });
+  handle = hubui.page(host, spec, { rt, tab });
+  host.removeAttribute("aria-busy");
+  if (y) handle.ready.then(() => globalThis.scrollTo(0, y));
+  if (done) {
+    const name = Object.keys(spec.panels).find((n) => spec.panels[n].submit && spec.panels[n].submit.verb === done.verb);
+    const status = name ? host.querySelector(`[data-panel="${name}"] .ui-page-form-status`) : null;
+    if (status) status.textContent = done.verb.endsWith("-remove") ? "✓ Supprimé." : "✓ Enregistré.";
+  }
+  if (handle.notes.length) console.warn("patrimoine: page notes", handle.notes);
+}
+
+async function boot() {
+  // After a write, the page is built again from the engine's answers (the runtime forgot what it had read): the
+  // figures and the forms' choices are the engine's, never patched here. A removal asks first.
+  const rt = runtime({
+    onWrite: (verb) => draw(rt, handle ? handle.tab : undefined, { verb }),
+    confirm: (message) => globalThis.confirm(message),
+  });
+  const wanted = location.hash.slice(1);
+  await draw(rt, TABS.includes(wanted) ? wanted : undefined);
+  // The tab in the address, so a reload or a link opens it.
+  host.addEventListener("click", (ev) => {
+    const tab = ev.target && ev.target.closest ? ev.target.closest("[role=tab][data-tab]") : null;
+    if (tab) globalThis.history.replaceState(null, "", `#${tab.getAttribute("data-tab")}`);
+  });
+  globalThis.addEventListener("hashchange", () => {
+    const id = location.hash.slice(1);
+    if (TABS.includes(id) && handle) handle.show(id);
+  });
+}
+
+boot().catch((e) => {
+  host.textContent = `La page n'a pas pu se construire : ${e && e.message ? e.message : e}`;
+});
+
+// The browser installs the app and opens it offline (the hub's ADR-028); a refusal (a browser without it) changes nothing.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+
+// The notifications: shown only where they can work (a secure page, a service worker, the server's key). The
+// permission is asked from the click alone. Loaded apart, so the page works when the module is missing.
+import("/kit/push.js")
+  .then(async (push) => {
+    if (!push.pushSupported()) return;
+    const state = await push.pushState();
+    if (!state.publicKey) return;
+    const $ = (id) => document.getElementById(id);
+    const show = async (note) => {
+      const on = !!(await push.currentSubscription());
+      $("push-state").textContent = note || (on ? "actives sur cet appareil" : push.permission() === "denied" ? "refusées dans ce navigateur" : "désactivées");
+      $("push-on").hidden = on;
+      $("push-off").hidden = !on;
+      $("push-test").hidden = !on || !state.sending;
+    };
+    // Each button follows the kit's convention (hubui.act, kit/template/ui/hubui.js): busy from the click until the
+    // browser and the server answer, the outcome written in place in the state line (role=status), ✓ or ✕ before it.
+    const act = (id, fn, ok) => hubui.act($(id), fn, { status: $("push-state"), ok: () => show(ok), error: (e) => show(e.message) });
+    act("push-on", () => push.subscribe({ label: navigator.platform || "" }));
+    act("push-off", () => push.unsubscribe());
+    act("push-test", () => push.sendTest(), "actives ; notification de test envoyée");
+    await show();
+    // It enters as everything the kit shows does (ui/motion.js, the hub's ADR-072), never a cold pop.
+    if (window.hubui && window.hubui.enter) window.hubui.enter($("push"));
+    else $("push").hidden = false;
+  })
+  .catch(() => undefined);

@@ -25,7 +25,8 @@ investment advice.
 
 The engine side of v1 is merged (snapshots and history, the split by currency, loans, income and goals, the
 JSON API below). The hub kit's web app is adopted (`wi-patrimoine-kit-adopt`, merged in #5): its Node server answers one route per
-verb and calls the engine (« The app's server » below); the pages come next (`wi-patrimoine-pages`).
+verb and calls the engine (« The app's server » below). The four pages are in (`wi-patrimoine-pages`, « The pages »
+below); file imports, VCC over the bus and the grand ETL's prices come next.
 
 Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,
 real estate with its loans, income and goals, on a hub kit web app that calls this engine. The design is
@@ -42,12 +43,27 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `history` | one point per snapshot: date, net worth, assets, liabilities (`wi-patrimoine-history`) |
 | `allocation` | the weights by asset class, currency and liquidity, and the gaps to `target.yaml` |
 | `loans` | each loan's payment, principal left and end (`--schedule`: every payment) (`wi-patrimoine-loans`) |
-| `income` | income received by month, kind and entity (`wi-patrimoine-income-goals`) |
+| `income` | income received by month, kind and entity (`wi-patrimoine-income-goals`), and every record as entered (`records`) |
 | `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast |
-| `snapshot-add` | reads `{date?, lines?, liabilities?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price |
+| `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
+| `snapshot-add` | reads `{date?, lines?, liabilities?, merge?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price; with `merge: true`, the lines are merged into the snapshot the date starts from (below) |
+| `income-add` | reads one income record `{date, entity_id, kind, amount, currency?, label?}` and appends it to `income.yaml` |
+| `goal-set` | reads one goal `{id, label, target_net_worth_eur, by}` and adds it to `goals.yaml`, or replaces the goal of the same id |
+| `loan-set` | reads one loan `{id, entity_id, label, principal, annual_rate, months, start, currency?}` and adds it to `loans.yaml`, or replaces the loan of the same id |
+| `income-remove` | reads one income record as `income` lists it in `records` and removes the first record of `income.yaml` with the same date, entity, kind, amount, currency and label (a record has no id) |
+| `goal-remove`, `loan-remove` | read `{id}` and remove that goal or loan; the snapshots that froze a loan's liability keep it |
 
 Options: `--data`, `--root`, `--offline`, `--at YYYY-MM-DD` (the day of the computation). The files it reads and
-writes are versioned formats (`docs/formats.md`).
+writes are versioned formats (`docs/formats.md`). A write checks its body against its format's model (an unknown
+entity, a rate given in percent, a zero amount are refused) and writes the whole file atomically; a file of a newer
+format is refused, never overwritten. A failure prints one line on stderr, `patrimoine api <verb>: <what>` (a
+validation error names its fields), and exits 2: never a traceback.
+
+**A merge** (`snapshot-add` with `merge: true`, what an account's form sends) starts from the snapshot of the date
+itself, else the latest one before it, else the group's positions priced now. Each given line replaces the line of
+the same account and instrument (a new one is appended; a quantity of 0 removes it); every other line keeps its
+frozen price, source and price date, and the snapshot keeps its base's liabilities. So updating one account never
+re-prices the others: their price date says how old each figure is.
 
 ## The app's server
 
@@ -62,8 +78,12 @@ Each route runs `python -m patrimoine api <verb>` once and gives its JSON back a
 | Route | Engine |
 |---|---|
 | `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
-| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals` | the verb of the same name |
-| `POST /api/snapshot-add` | `snapshot-add`, the body (a JSON object `{date?, lines?, liabilities?}`, 1 MiB at most) on its stdin |
+| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts` | the verb of the same name |
+| `POST /api/snapshot-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
+
+Every other GET answered without a `Cache-Control` (the page, `pages.js`, the kit's `ui/` files) is sent
+`no-cache` by `src/app.ts`: the browser asks again and gets the new file after an update, instead of a copy its
+heuristic cache kept. The API keeps its `no-store`.
 
 Query parameters, each passed as the verb's flag: `at` (`YYYY-MM-DD`), `root` (an entity id), `offline` and
 `schedule` (`1`/`true` or `0`/`false`); any other is refused (400) before the engine runs, and so is a wrong method
@@ -80,9 +100,33 @@ On this PC (the owner's steps; the hub's commands run in the hub's checkout):
 .\hub.ps1 launch patrimoine             # the server on 127.0.0.1, its port in the hub's manifest
 ```
 
-Tests: `node --test "tests/server/*.spec.ts"` needs nothing but Node 24 and the engine's Python (GitHub's CI runs
-it); with the kit laid, `pnpm lint`, `pnpm typecheck` and `pnpm coverage` run the kit's checks and
-`tests/app.test.ts`, which the hub's local CI replays as its job `kit-test` (`.\hub.ps1 ci patrimoine`).
+Tests: `node --test "tests/server/*.spec.ts" "tests/web/*.spec.ts"` needs nothing but Node 24 and the engine's
+Python (GitHub's CI runs it); with the kit laid, `pnpm lint`, `pnpm typecheck` and `pnpm coverage` run the kit's
+checks, `tests/app.test.ts` and `tests/pages.test.ts`, which the hub's local CI replays as its job `kit-test`
+(`.\hub.ps1 ci patrimoine`).
+
+## The pages
+
+The page (`web/index.html`, `web/app.js`) is one document of the hub kit's declarative page (`hubui.page`,
+`ui/page.js`), written in `web/pages.js`: four tabs whose panels are the kit's tables, charts, stat tiles and forms.
+These three files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
+extension point); every other file of `web/` stays the kit's.
+
+| Tab | Panels |
+|---|---|
+| Bilan | the net worth, assets and liabilities at the latest snapshot (its trend, snapshot by snapshot); the curve of every snapshot (net, assets, liabilities), never re-priced; the assets by asset class; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target |
+| Comptes | the form for one account line (merged into the date's snapshot); each account's value; each line with its price, source and price date |
+| Immobilier | the properties (the real-estate lines, with the date of their estimate); the loans (payment, payments made, principal left, end) and the principal left payment by payment; the forms to estimate a property, to add or change a loan and to remove one |
+| Revenus et objectifs | income by month and kind (the root's share); the month table; the income form; every record entered and the form to remove one; each goal's gap and the constant monthly amount or growth that would close it; the forms to set a goal and to remove one |
+
+`pages.js` also gives the runtime the panels call: each of its verbs reads the API (`GET /api/<verb>`, each engine
+verb asked once per page load and shared by the panels that read it) or posts a form's body to a write; after a
+write the page is built again from the engine's answers, so the forms' choices (accounts, records, goals, loans)
+follow what was added or removed, and the form says what was done. A removal asks the browser's confirmation first;
+« no » sends nothing. It reshapes the engine's JSON into rows (French labels, a weight shown as a percentage, a rate in
+percent turned into the fraction the engine stores) and computes no figure. The tab is in the address
+(`/#comptes`). Without a readable `group.yaml`, the Bilan tab says what the engine answered and what the data folder
+needs.
 
 ## Install and test
 
@@ -91,7 +135,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -e ".[dev]"     # .venv/bin/python on Linux and macOS
 .venv/Scripts/python -m pytest
 .venv/Scripts/ruff check src tests
-node --test "tests/server/*.spec.ts"                 # the app's server: Node 24, no dependency
+node --test "tests/server/*.spec.ts" "tests/web/*.spec.ts"   # the app's server and pages: Node 24, no dependency
 ```
 
 ## Public repo, private data

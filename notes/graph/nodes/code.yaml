@@ -1,0 +1,21 @@
+# Code layer (research_graph's grammar): CodeRef code:<repo>:<path>[::<symbol>], a file or Python symbol of a repo,
+# and the Repo nodes the CodeRefs name. A CodeRef receives only implemented_by; the code graph stays in
+# GitNexus. brain audit checks each active CodeRef's file and symbol (coderef.dangling).
+- {id: repo-patrimoine, type: Repo, status: active,
+   title: patrimoine}
+- {id: "code:patrimoine:src/patrimoine/api.py", type: CodeRef, status: active,
+   title: src/patrimoine/api.py}
+- {id: "code:patrimoine:src/patrimoine/entries.py", type: CodeRef, status: active,
+   title: src/patrimoine/entries.py}
+- {id: "code:patrimoine:src/patrimoine/cli.py", type: CodeRef, status: active,
+   title: src/patrimoine/cli.py}
+- {id: "code:patrimoine:src/server/api.ts", type: CodeRef, status: active,
+   title: src/server/api.ts}
+- {id: "code:patrimoine:src/server/engine.ts", type: CodeRef, status: active,
+   title: src/server/engine.ts}
+- {id: "code:patrimoine:web/pages.js", type: CodeRef, status: active,
+   title: web/pages.js}
+- {id: "code:patrimoine:web/app.js", type: CodeRef, status: active,
+   title: web/app.js}
+- {id: "code:patrimoine:web/index.html", type: CodeRef, status: active,
+   title: web/index.html}

@@ -1,10 +1,10 @@
 // The app's API (spec-patrimoine-app-v1 §4): the health route and one route per engine verb. A route checks its
 // request, turns it into the verb's flags and passes it to the engine; the engine's JSON comes back as it is. Nothing
 // is computed here. No web framework, so GitHub's CI tests it with Node alone; src/app.ts mounts it on the kit's server.
-import { VERBS, type Engine, type EngineFailure, type Verb } from "./engine.ts";
+import { VERBS, WRITES, type Engine, type EngineFailure, type Verb } from "./engine.ts";
 
 export const APP_ID = "patrimoine";
-/** The largest body snapshot-add takes: one snapshot of a household is far below it. */
+/** The largest body a write takes: one snapshot of a household is far below it. */
 export const MAX_BODY = 1024 * 1024;
 
 export interface Route {
@@ -16,7 +16,7 @@ export interface Route {
 
 export const ROUTES: readonly Route[] = [
   { path: "/api/health", method: "GET", verb: null },
-  ...VERBS.map((verb): Route => ({ path: `/api/${verb}`, method: verb === "snapshot-add" ? "POST" : "GET", verb })),
+  ...VERBS.map((verb): Route => ({ path: `/api/${verb}`, method: WRITES.includes(verb) ? "POST" : "GET", verb })),
 ];
 
 export interface ApiRequest {
@@ -77,7 +77,7 @@ export async function handleApi(engine: Engine, route: Route, req: ApiRequest): 
   const args = flagsOf(req.query);
   if (!Array.isArray(args)) return args;
   let stdin: string | undefined;
-  if (route.verb === "snapshot-add") {
+  if (WRITES.includes(route.verb)) {
     const text = req.body ?? "";
     if (Buffer.byteLength(text, "utf8") > MAX_BODY) return { status: 413, body: { error: "too-large", message: `the body is over ${MAX_BODY} bytes` } };
     let parsed: unknown;
@@ -86,7 +86,7 @@ export async function handleApi(engine: Engine, route: Route, req: ApiRequest): 
     } catch {
       return bad("the body is not JSON");
     }
-    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return bad("the body is a JSON object: {date?, lines?, liabilities?}");
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return bad("the body is a JSON object");
     stdin = JSON.stringify(parsed);
   }
   const r = await engine({ verb: route.verb, args, ...(stdin === undefined ? {} : { stdin }) });

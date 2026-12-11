@@ -28,8 +28,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: The app's server, on Node's test runner (no dependency; the kit's checks run in the hub's local CI)
-        run: node --test "tests/server/*.spec.ts"
+      - name: The app's server and pages, on Node's test runner (no dependency; the kit's checks run in the hub's local CI)
+        run: node --test "tests/server/*.spec.ts" "tests/web/*.spec.ts"
       - name: Reports
         if: always()
         uses: actions/upload-artifact@v4

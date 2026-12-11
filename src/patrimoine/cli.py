@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from .allocation import compute_drift
-from .api import VERBS
+from .api import VERBS, api_error
 from .api import run as run_api
 from .cfo import (
     observe,
@@ -232,7 +232,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     pr.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
-    ap = sub.add_parser("api", help="JSON pour le serveur de l'app (summary, history, allocation, loans, income, goals, snapshot-add)")
+    ap = sub.add_parser("api", help="JSON pour le serveur de l'app (lecture : summary, history, allocation, loans, income, goals, "
+                                           "accounts ; écriture, JSON sur stdin : snapshot-add, income-add, goal-set, "
+                                           "loan-set, income-remove, goal-remove, loan-remove)")
     ap.add_argument("verb", choices=VERBS)
     ap.add_argument("--data", default=None, help=DATA_HELP)
     ap.add_argument("--root", default=None,
@@ -247,8 +249,13 @@ def main(argv: list[str] | None = None) -> int:
         import sys
 
         at = dt.date.fromisoformat(args.at) if args.at else None
-        doc = run_api(args.verb, Path(args.data), root=args.root, offline=args.offline, today=at,
-                      stdin=sys.stdin, schedule=args.schedule)
+        try:
+            doc = run_api(args.verb, Path(args.data), root=args.root, offline=args.offline, today=at,
+                          stdin=sys.stdin, schedule=args.schedule)
+        except (ValueError, TypeError, KeyError, OSError) as e:
+            # one line on stderr, the last the app's server shows: never a traceback, nothing silent
+            print(f"patrimoine api {args.verb}: {api_error(e)}", file=sys.stderr)
+            return 2
         print(json.dumps(doc, ensure_ascii=False, indent=2))
         return 0
     if getattr(args, "root", "") is None:
