@@ -1,6 +1,6 @@
 # Patrimoine v1 — a Finary-like app on the existing engine
 
-Status: active (the owner's answers PA-1 to PA-7, 2026-12-09; ADR `adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-owne`).
+Status: active (the owner's answers PA-1 to PA-7, 2026-12-09; their ADR of that day in `notes/decisions.md`).
 Spec node: `spec-patrimoine-app-v1`.
 
 ## 1. Goal

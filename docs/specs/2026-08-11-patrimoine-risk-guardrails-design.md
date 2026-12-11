@@ -76,7 +76,7 @@ réseau, données réelles jamais commitées.
 
 - **Loader** : `load_limits(path) -> LimitSet` (`data/limits.yaml` : `class_max: {crypto: 0.30,
   ...}` + `min_liquidity: 0.15`).
-- **CLI** : nouveau sous-commande `patrimoine risk --data <dir> [--offline] [--root robin]` :
+- **CLI** : nouveau sous-commande `patrimoine risk --data <dir> [--offline] [--root alex]` :
   charge groupe + prix + fx + **limites** → `consolidate` → `compute_risk` → écrit `risk.json` +
   rapport texte + `observe_risk`. `consolidate`/`allocate`/`tax` inchangés.
 

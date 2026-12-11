@@ -5,7 +5,7 @@
 # A file takes the side of the first rule whose glob matches (** any folders, * and ? within a name):
 # - engine: may leave for a public repo one day, at target; it never holds a name of config.json public.deny (the
 #   readiness, held at readiness_max) nor a secret, an e-mail address or a home folder (brain check --public --engine);
-# - personal: stays in this private repo, Robin's content; init names the command that wrote its first version;
+# - personal: stays in this private repo, the owner's content; init names the command that wrote its first version;
 # - claude: the Claude Code rendering, written by brain render --target claude (brain sync keeps it current);
 # - generated: a view a command writes.
 # A new file no rule classifies fails brain check: add a rule for it here.
@@ -36,7 +36,7 @@ rules:
   # --- the repo existed before its brain (brain project new, 2026-12-09); public by its owner's choice ---
   - {glob: "LICENSE", side: personal, why: "the licence, its owner's choice"}
   - {glob: "CHANGELOG.md", side: personal, why: "the changes"}
-  # --- Robin's own ---
+  # --- the owner's own ---
   - {glob: "config.json", side: personal, init: "brain init", why: "the brain's contract with the engine"}
   - {glob: "projects.yaml", side: personal, init: "brain init", why: "the registry"}
   - {glob: "boundary.yaml", side: personal, init: "brain init", why: "this file"}

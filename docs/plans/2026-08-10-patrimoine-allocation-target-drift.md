@@ -161,7 +161,7 @@ from patrimoine.allocation import compute_drift
 def _synthetic_report():
     # mirrors marche ①'s consolidated synthetic group: gross 241000
     return ConsolidatedReport(
-        root_id="robin", net_worth_eur=151000.0, gross_assets_eur=241000.0,
+        root_id="alex", net_worth_eur=151000.0, gross_assets_eur=241000.0,
         liabilities_eur=90000.0, by_entity={},
         by_asset_class={
             AssetClass.CRYPTO: 30000.0, AssetClass.EQUITY: 11000.0,
@@ -203,7 +203,7 @@ def test_drifts_sorted_by_absolute_drift_desc():
 
 def test_zero_base_returns_empty_report():
     empty = ConsolidatedReport(
-        root_id="robin", net_worth_eur=0.0, gross_assets_eur=0.0, liabilities_eur=0.0,
+        root_id="alex", net_worth_eur=0.0, gross_assets_eur=0.0, liabilities_eur=0.0,
         by_entity={}, by_asset_class={}, by_liquidity={},
     )
     d = compute_drift(empty, _target())
@@ -373,7 +373,7 @@ def test_allocate_end_to_end_offline(tmp_path):
     for name in ("group.yaml", "prices.yaml", "fx.yaml", "target.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
 
-    rc = main(["allocate", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["allocate", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
 
     d = json.loads((data / "drift.json").read_text(encoding="utf-8"))
@@ -458,7 +458,7 @@ And register the subparser next to the `consolidate` one:
 ```python
     a = sub.add_parser("allocate", help="Dérive d'allocation vs une cible déclarée")
     a.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    a.add_argument("--root", default="robin", help="Entité racine")
+    a.add_argument("--root", default="alex", help="Entité racine")
     a.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 ```
 

@@ -4,7 +4,7 @@ Status: current
 Date: 2026-08-11
 Related: `2026-08-10-patrimoine-allocation-target-drift-design.md` (produit une `TargetAllocation`,
 que ② `allocate` peut consommer). Conçu par le workflow de design multi-agent + revue adversariale
-opus (verdict sound) ; fork tranché par Robin = **déclaratif** ; findings intégrés.
+opus (verdict sound) ; fork tranché par le propriétaire = **déclaratif** ; findings intégrés.
 
 ## 1. Contexte / problème
 ② `allocate` compare à une cible déclarée par l'humain. Ce barreau **propose** une cible, à partir

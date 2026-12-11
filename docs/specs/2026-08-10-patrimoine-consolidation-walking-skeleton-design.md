@@ -33,7 +33,7 @@ un seul endroit ; aucun module patrimoine/wealth n'existe dans le workspace.
 
 ## 2. Goal
 
-Un **CLI** qui charge le groupe (Robin → holding → SCI), **valorise** ses positions
+Un **CLI** qui charge le groupe (le propriétaire → holding → SCI), **valorise** ses positions
 (crypto live + titres + immo/cash), produit le **bilan consolidé** (avec élimination
 des inter-co) ventilé **par entité / classe d'actif / palier de liquidité**, et émet
 **UNE observation CFO en lecture seule**. Mince, bout-en-bout, couture propre — il
@@ -64,7 +64,7 @@ Types typés (pydantic) — la **graine du graphe financier** (Dim. 6) :
 
 - **`Entity`** : `id` · `name` · `kind` {PERSONNE_PHYSIQUE, HOLDING, SCI} ·
   `fiscal_regime` {IR, IS} · `currency`. → port **`Entité`**
-- **`Ownership`** : `parent_id` → `child_id` · `pct` (Robin 100 % holding ; holding
+- **`Ownership`** : `parent_id` → `child_id` · `pct` (le propriétaire 100 % holding ; holding
   X % SCI). → arêtes de détention
 - **`Account`** : `id` · `entity_id` · `kind` {CTO, PEA, CRYPTO_WALLET, BANK,
   REAL_ESTATE, LOAN…} · `label` · `currency`
@@ -152,7 +152,7 @@ Types typés (pydantic) — la **graine du graphe financier** (Dim. 6) :
 2. **Source de prix titres OSS légère** : laquelle précisément (ex. une API gratuite
    vs un import de cotations) — à choisir au plan, derrière le Protocol `ValuationSource`
    (donc swappable).
-3. **Structure de détention réelle** (pct Robin→holding, holding→SCI ; régimes IR/IS ;
+3. **Structure de détention réelle** (pct propriétaire→holding, holding→SCI ; régimes IR/IS ;
    comptes) = **données réelles**, saisies dans `data/` git-ignoré, hors du repo.
 4. **Cadence de valorisation immo** (dernière estimation manuelle ; rafraîchie quand ?)
    — décision d'usage, pas de code.
