@@ -13,7 +13,7 @@ coverage.xml
 !.claude-plugin/*.json
 !plugins/**/*.json
 !tests/fixtures/*.json
-# The hub kit's declaration (hub-apps ADR-099): committed; the kit's own files are named in the block below
+# The hub kit's declaration (the hub's ADR-099): committed; the kit's own files are named in the block below
 !kit.json
 # The web app's build and tool outputs (the kit's install.ps1 checks these lines)
 node_modules/

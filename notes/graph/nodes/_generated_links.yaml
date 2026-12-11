@@ -342,7 +342,8 @@
    anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#8-out-of-scope-for-v1"}
 - {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::patrimoine-v1-a-finary-like-app-on-the", type: Doc, status: active,
    title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § Patrimoine v1 — a Finary-like app on the existi…",
-   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#patrimoine-v1--a-finary-like-app-on-the-existing-engine"}
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#patrimoine-v1--a-finary-like-app-on-the-existing-engine",
+   props: {paths: [notes/decisions.md]}}
 - {id: "doc:patrimoine:docs/templates/adr.md::the-adr-template", type: Doc, status: active,
    title: "docs/templates/adr.md § The ADR template",
    anchor: "docs/templates/adr.md#the-adr-template",

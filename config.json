@@ -16,7 +16,7 @@
   },
   "engine": {
     "repo": "RoJLD/brain",
-    "pin": "v0.10.0"
+    "pin": "v0.11.0"
   },
   "tier": {
     "base": "lite"

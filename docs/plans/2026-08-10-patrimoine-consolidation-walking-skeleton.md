@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A CLI that loads the group (Robin → holding → SCI), values its positions in EUR, produces the consolidated balance sheet (with inter-company elimination), broken down by entity / asset class / liquidity, and emits ONE read-only CFO observation.
+**Goal:** A CLI that loads the group (Alex → holding → SCI), values its positions in EUR, produces the consolidated balance sheet (with inter-company elimination), broken down by entity / asset class / liquidity, and emits ONE read-only CFO observation.
 
 **Architecture:** A new dedicated repo `patrimoine` (reference implementation of the multi-entity spine). A typed pydantic domain model instantiates the canonical ports (Entity/Ownership/Account/Position/Liability + ValuationSource/PriceSource/FxConverter + CfoObservation). Valuation is injectable (no network in tests); consolidation walks the ownership graph with proportional (à-la-quote-part) consolidation from the root, which is how inter-co participations are eliminated. A thin read-only CFO observation caps the stack.
 
@@ -200,7 +200,7 @@ from patrimoine.model import (
 
 def test_synthetic_group_is_valid(synthetic_group):
     g = synthetic_group
-    assert g.entity_ids() == {"robin", "holding", "sci"}
+    assert g.entity_ids() == {"alex", "holding", "sci"}
     assert len(g.accounts_of("sci")) >= 1
 
 
@@ -212,7 +212,7 @@ def test_ownership_pct_must_be_a_fraction():
 def test_account_referential_integrity_is_enforced():
     with pytest.raises(ValueError):
         Group(
-            entities=[Entity(id="robin", name="Robin", kind=EntityKind.PERSONNE_PHYSIQUE,
+            entities=[Entity(id="alex", name="Alex", kind=EntityKind.PERSONNE_PHYSIQUE,
                              fiscal_regime=FiscalRegime.IR)],
             ownerships=[],
             accounts=[Account(id="a1", entity_id="ghost", kind=AccountKind.BANK, label="x")],
@@ -376,21 +376,21 @@ class Group(BaseModel):
 
 
 def synthetic_group() -> Group:
-    """A valid 3-entity group: Robin owns 100% of the holding; the holding owns 60% of the SCI."""
+    """A valid 3-entity group: Alex owns 100% of the holding; the holding owns 60% of the SCI."""
     return Group(
         entities=[
-            Entity(id="robin", name="Robin", kind=EntityKind.PERSONNE_PHYSIQUE, fiscal_regime=FiscalRegime.IR),
+            Entity(id="alex", name="Alex", kind=EntityKind.PERSONNE_PHYSIQUE, fiscal_regime=FiscalRegime.IR),
             Entity(id="holding", name="Holding", kind=EntityKind.HOLDING, fiscal_regime=FiscalRegime.IS),
             Entity(id="sci", name="SCI", kind=EntityKind.SCI, fiscal_regime=FiscalRegime.IS),
         ],
         ownerships=[
-            Ownership(parent_id="robin", child_id="holding", pct=1.0),
+            Ownership(parent_id="alex", child_id="holding", pct=1.0),
             Ownership(parent_id="holding", child_id="sci", pct=0.60),
         ],
         accounts=[
-            Account(id="robin_crypto", entity_id="robin", kind=AccountKind.CRYPTO_WALLET, label="BTC wallet"),
-            Account(id="robin_pea", entity_id="robin", kind=AccountKind.PEA, label="PEA"),
-            Account(id="robin_bank", entity_id="robin", kind=AccountKind.BANK, label="Cash"),
+            Account(id="robin_crypto", entity_id="alex", kind=AccountKind.CRYPTO_WALLET, label="BTC wallet"),
+            Account(id="robin_pea", entity_id="alex", kind=AccountKind.PEA, label="PEA"),
+            Account(id="robin_bank", entity_id="alex", kind=AccountKind.BANK, label="Cash"),
             Account(id="holding_cto", entity_id="holding", kind=AccountKind.CTO, label="CTO"),
             Account(id="sci_immo", entity_id="sci", kind=AccountKind.REAL_ESTATE, label="Appartement"),
         ],
@@ -416,16 +416,16 @@ Expected: PASS (4 tests).
 
 ```yaml
 entities:
-  - {id: robin,   name: Robin,   kind: personne_physique, fiscal_regime: IR}
+  - {id: alex,   name: Alex,   kind: personne_physique, fiscal_regime: IR}
   - {id: holding, name: Holding, kind: holding,           fiscal_regime: IS}
   - {id: sci,     name: SCI,     kind: sci,               fiscal_regime: IS}
 ownerships:
-  - {parent_id: robin,   child_id: holding, pct: 1.0}
+  - {parent_id: alex,   child_id: holding, pct: 1.0}
   - {parent_id: holding, child_id: sci,     pct: 0.60}
 accounts:
-  - {id: robin_crypto, entity_id: robin,   kind: crypto_wallet, label: "BTC wallet"}
-  - {id: robin_pea,    entity_id: robin,   kind: pea,           label: "PEA"}
-  - {id: robin_bank,   entity_id: robin,   kind: bank,          label: "Cash"}
+  - {id: robin_crypto, entity_id: alex,   kind: crypto_wallet, label: "BTC wallet"}
+  - {id: robin_pea,    entity_id: alex,   kind: pea,           label: "PEA"}
+  - {id: robin_bank,   entity_id: alex,   kind: bank,          label: "Cash"}
   - {id: holding_cto,  entity_id: holding, kind: cto,           label: "CTO"}
   - {id: sci_immo,     entity_id: sci,     kind: real_estate,   label: "Appartement"}
 positions:
@@ -651,9 +651,9 @@ FX = StaticFx({})
 
 
 def test_effective_ownership_multiplies_along_the_path(synthetic_group):
-    assert effective_ownership(synthetic_group, "robin", "robin") == 1.0
-    assert effective_ownership(synthetic_group, "robin", "holding") == 1.0
-    assert effective_ownership(synthetic_group, "robin", "sci") == pytest.approx(0.60)
+    assert effective_ownership(synthetic_group, "alex", "alex") == 1.0
+    assert effective_ownership(synthetic_group, "alex", "holding") == 1.0
+    assert effective_ownership(synthetic_group, "alex", "sci") == pytest.approx(0.60)
 
 
 def test_standalone_net_worth_sums_assets_minus_liabilities(synthetic_group):
@@ -662,11 +662,11 @@ def test_standalone_net_worth_sums_assets_minus_liabilities(synthetic_group):
 
 
 def test_consolidation_eliminates_inter_co_by_proportional_weighting(synthetic_group):
-    # robin standalone = 0.5*60000 + 100*20 + 20000 = 52000
+    # alex standalone = 0.5*60000 + 100*20 + 20000 = 52000
     # holding standalone = 50*180 = 9000
     # sci standalone = 150000, held at 0.60 -> 90000
     # consolidated = 52000 + 1.0*9000 + 0.60*150000 = 151000
-    r = consolidate(synthetic_group, "robin", PRICES, FX)
+    r = consolidate(synthetic_group, "alex", PRICES, FX)
     assert r.net_worth_eur == pytest.approx(151000.0)
     assert r.by_entity["sci"] == pytest.approx(90000.0)
     # naive (wrong) summation at 100% would give 52000+9000+150000 = 211000
@@ -674,7 +674,7 @@ def test_consolidation_eliminates_inter_co_by_proportional_weighting(synthetic_g
 
 
 def test_breakdowns_by_asset_class_and_liquidity(synthetic_group):
-    r = consolidate(synthetic_group, "robin", PRICES, FX)
+    r = consolidate(synthetic_group, "alex", PRICES, FX)
     # real estate gross = 0.60 * 300000 = 180000 ; it is illiquid
     assert r.by_asset_class[AssetClass.REAL_ESTATE] == pytest.approx(180000.0)
     assert r.by_liquidity[LiquidityTier.ILLIQUID] == pytest.approx(180000.0)
@@ -817,7 +817,7 @@ FX = StaticFx({})
 
 
 def test_concentration_is_the_largest_asset_class_fraction(synthetic_group):
-    r = consolidate(synthetic_group, "robin", PRICES, FX)
+    r = consolidate(synthetic_group, "alex", PRICES, FX)
     obs = observe_concentration(r)
     # real estate 180000 / gross 241000 ≈ 0.747 is the largest
     assert obs.kind == "concentration"
@@ -837,8 +837,8 @@ def _dummy_report():
     from patrimoine.consolidate import ConsolidatedReport
     from patrimoine.model import AssetClass, LiquidityTier
     return ConsolidatedReport(
-        root_id="robin", net_worth_eur=100.0, gross_assets_eur=100.0, liabilities_eur=0.0,
-        by_entity={"robin": 100.0}, by_asset_class={AssetClass.CASH: 100.0},
+        root_id="alex", net_worth_eur=100.0, gross_assets_eur=100.0, liabilities_eur=0.0,
+        by_entity={"alex": 100.0}, by_asset_class={AssetClass.CASH: 100.0},
         by_liquidity={LiquidityTier.LIQUID: 100.0},
     )
 ```
@@ -909,7 +909,7 @@ git commit -m "feat: read-only CFO observation (concentration) — advisory only
   - `loader.load_group(path) -> Group`
   - `loader.load_prices(path) -> DictPriceSource` (YAML: `instrument: {amount, currency}`)
   - `loader.load_fx(path) -> StaticFx` (YAML: `currency: rate`)
-  - `cli.main(argv: list[str] | None = None) -> int` — subcommand `consolidate --data <dir> [--offline] [--root robin]`; prints a text report + the CFO observation; writes `<data>/report.json`.
+  - `cli.main(argv: list[str] | None = None) -> int` — subcommand `consolidate --data <dir> [--offline] [--root alex]`; prints a text report + the CFO observation; writes `<data>/report.json`.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -928,7 +928,7 @@ def test_consolidate_end_to_end_offline(tmp_path, monkeypatch):
     for name in ("group.yaml", "prices.yaml", "fx.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
 
-    rc = main(["consolidate", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["consolidate", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
 
     report = json.loads((data / "report.json").read_text(encoding="utf-8"))
@@ -1021,7 +1021,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("consolidate", help="Bilan consolidé du groupe")
     c.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    c.add_argument("--root", default="robin", help="Entité racine")
+    c.add_argument("--root", default="alex", help="Entité racine")
     c.add_argument("--offline", action="store_true",
                    help="N'utilise que les prix manuels (aucun réseau)")
     args = parser.parse_args(argv)

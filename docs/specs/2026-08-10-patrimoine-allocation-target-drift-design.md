@@ -75,7 +75,7 @@ données perso (positions **et** cible) jamais commitées.
 - **Loader** : `load_target(path) -> TargetAllocation` (YAML `data/target.yaml` :
   `asset_class: weight`).
 - **CLI** : nouveau sous-commande `patrimoine allocate --data <dir> [--offline]
-  [--root robin]` : charge groupe + prix + fx (comme ①) + **cible** → `consolidate`
+  [--root alex]` : charge groupe + prix + fx (comme ①) + **cible** → `consolidate`
   (réutilisé) → `compute_drift` → écrit `drift.json` + imprime un rapport de dérive
   texte + l'`observe_drift`. Sous-commande séparée (concerns propres, composable),
   `consolidate` de ① inchangé.

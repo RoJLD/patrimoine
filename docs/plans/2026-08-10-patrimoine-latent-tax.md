@@ -26,7 +26,7 @@
 - `patrimoine.consolidate.effective_ownership(group, root_id, entity_id)`, `consolidate(...) -> ConsolidatedReport` (`.net_worth_eur`).
 - `patrimoine.valuation.value_position(position, source, fx)`, `PriceSource`, `FxConverter`, `DictPriceSource`, `StaticFx`.
 - `patrimoine.cfo.CfoObservation(kind, message, metric, advisory=True)`.
-- `patrimoine.model.synthetic_group()` — the 3-entity fixture (Robin IR → holding IS 100% → sci IS 60%); its positions have `cost_basis=None`.
+- `patrimoine.model.synthetic_group()` — the 3-entity fixture (Alex IR → holding IS 100% → sci IS 60%); its positions have `cost_basis=None`.
 - `patrimoine.loader.load_group/load_prices/load_fx`; `cli.main` with `consolidate`+`allocate` subcommands (dispatch on `args.command`).
 
 ---
@@ -166,9 +166,9 @@ def _taxed_group():
 
 def test_latent_tax_known_numbers():
     g = _taxed_group()
-    net = consolidate(g, "robin", PRICES, FX).net_worth_eur   # 151000
+    net = consolidate(g, "alex", PRICES, FX).net_worth_eur   # 151000
     rules = TaxRuleSet.defaults()
-    t = compute_latent_tax(g, "robin", PRICES, FX, rules, net)
+    t = compute_latent_tax(g, "alex", PRICES, FX, rules, net)
     # BTC 10000*.30=3000 ; CW8 500*.30=150 ; cash 0 ; AAPL 3000*.25=750 ; APPT 50000*.25=12500*0.6=7500
     assert t.latent_tax_eur == pytest.approx(11400.0)
     assert t.after_tax_net_worth_eur == pytest.approx(139600.0)
@@ -180,7 +180,7 @@ def test_missing_cost_basis_is_flagged_not_taxed():
     g = _taxed_group()
     g.positions[0].cost_basis = None   # BTC
     rules = TaxRuleSet.defaults()
-    t = compute_latent_tax(g, "robin", PRICES, FX, rules, 151000.0)
+    t = compute_latent_tax(g, "alex", PRICES, FX, rules, 151000.0)
     assert "BTC" in t.unknown_cost_basis
     # BTC's 3000 tax is now excluded -> 11400 - 3000 = 8400
     assert t.latent_tax_eur == pytest.approx(8400.0)
@@ -190,7 +190,7 @@ def test_loss_gives_zero_tax():
     g = _taxed_group()
     g.positions[0].cost_basis = 50000.0   # BTC value 30000 -> loss -20000
     rules = TaxRuleSet.defaults()
-    t = compute_latent_tax(g, "robin", PRICES, FX, rules, 151000.0)
+    t = compute_latent_tax(g, "alex", PRICES, FX, rules, 151000.0)
     # BTC contributes 0 tax (loss); total = 11400 - 3000 = 8400
     assert t.latent_tax_eur == pytest.approx(8400.0)
     assert t.latent_gain_eur == pytest.approx(43500.0 - 30000.0)  # BTC gain now -20000 vs +10000
@@ -289,7 +289,7 @@ from patrimoine.cfo import CfoObservation, observe_tax
 def _tax_report(unknown=None):
     return TaxReport(
         gross_value_eur=241000.0, latent_gain_eur=43500.0, latent_tax_eur=11400.0,
-        after_tax_net_worth_eur=139600.0, by_entity={"robin": 3150.0},
+        after_tax_net_worth_eur=139600.0, by_entity={"alex": 3150.0},
         by_asset_class={}, unknown_cost_basis=unknown or [],
     )
 
@@ -405,7 +405,7 @@ def test_tax_end_to_end_offline(tmp_path):
     for name in ("group.yaml", "prices.yaml", "fx.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
 
-    rc = main(["tax", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["tax", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
 
     d = json.loads((data / "tax.json").read_text(encoding="utf-8"))
@@ -474,7 +474,7 @@ Register the subparser next to `consolidate`/`allocate`:
 ```python
     x = sub.add_parser("tax", help="Impôt latent indicatif sur le consolidé")
     x.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    x.add_argument("--root", default="robin", help="Entité racine")
+    x.add_argument("--root", default="alex", help="Entité racine")
     x.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 ```
 

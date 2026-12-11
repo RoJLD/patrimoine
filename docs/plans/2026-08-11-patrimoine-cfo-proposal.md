@@ -200,7 +200,7 @@ def test_propose_end_to_end_offline(tmp_path):
     data.mkdir()
     for name in ("group.yaml", "prices.yaml", "fx.yaml", "target.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
-    rc = main(["propose", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["propose", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
     d = json.loads((data / "cfo_proposal.json").read_text(encoding="utf-8"))
     assert d["legs"][0]["asset_class"] == "real_estate"
@@ -236,7 +236,7 @@ Subparser + branch:
 ```python
     pr = sub.add_parser("propose", help="Proposition de rééquilibrage (dérive + impôt, indicatif)")
     pr.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    pr.add_argument("--root", default="robin", help="Entité racine")
+    pr.add_argument("--root", default="alex", help="Entité racine")
     pr.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 ```
 ```python

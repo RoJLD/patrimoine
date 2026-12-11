@@ -22,4 +22,4 @@ review; what stays open. Never a design of the later phases.>
 released; never « if needed »>
 ```
 
-<!-- In Patrimoine, ADRs are written with `brain adr new` into notes/decisions.md; an example: adr-2026-12-09-patrimoine-v1-scope-data-form-and-privacy-the-ow. -->
+<!-- In Patrimoine, ADRs are written with `brain adr new` into notes/decisions.md; its id reads adr-<date>-<the title's first words>. -->

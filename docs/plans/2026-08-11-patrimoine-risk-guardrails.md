@@ -31,7 +31,7 @@ from patrimoine.risk import LimitSet, LimitKind, compute_risk
 
 def _report():
     return ConsolidatedReport(
-        root_id="robin", net_worth_eur=151000.0, gross_assets_eur=241000.0, liabilities_eur=90000.0,
+        root_id="alex", net_worth_eur=151000.0, gross_assets_eur=241000.0, liabilities_eur=90000.0,
         by_entity={}, by_asset_class={AssetClass.CRYPTO: 30000.0, AssetClass.EQUITY: 11000.0,
                                       AssetClass.CASH: 20000.0, AssetClass.REAL_ESTATE: 180000.0},
         by_liquidity={LiquidityTier.LIQUID: 61000.0, LiquidityTier.ILLIQUID: 180000.0},
@@ -65,7 +65,7 @@ def test_min_liquidity_breach():
 
 
 def test_zero_base_is_empty():
-    empty = ConsolidatedReport(root_id="robin", net_worth_eur=0.0, gross_assets_eur=0.0,
+    empty = ConsolidatedReport(root_id="alex", net_worth_eur=0.0, gross_assets_eur=0.0,
                                liabilities_eur=0.0, by_entity={}, by_asset_class={}, by_liquidity={})
     r = compute_risk(empty, LimitSet(class_max={AssetClass.CRYPTO: 0.3}))
     assert r.base_eur == 0.0 and r.checks == []
@@ -275,7 +275,7 @@ def test_risk_end_to_end_offline(tmp_path):
     data.mkdir()
     for name in ("group.yaml", "prices.yaml", "fx.yaml", "limits.yaml"):
         (data / name).write_text((fixtures / name).read_text(encoding="utf-8"), encoding="utf-8")
-    rc = main(["risk", "--data", str(data), "--offline", "--root", "robin"])
+    rc = main(["risk", "--data", str(data), "--offline", "--root", "alex"])
     assert rc == 0
     d = json.loads((data / "risk.json").read_text(encoding="utf-8"))
     assert d["base_eur"] == 241000.0
@@ -321,7 +321,7 @@ Register the subparser (next to consolidate/allocate/tax) and add the branch in 
 ```python
     k = sub.add_parser("risk", help="Garde-fous de risque vs des limites déclarées")
     k.add_argument("--data", required=True, help="Répertoire des données (git-ignoré)")
-    k.add_argument("--root", default="robin", help="Entité racine")
+    k.add_argument("--root", default="alex", help="Entité racine")
     k.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 ```
 ```python

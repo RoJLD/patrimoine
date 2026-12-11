@@ -87,7 +87,7 @@ EUR** de la ligne (sinon `None` = inconnu → flaggé, exclu du gain).
 - **Loader** : `load_tax_rules(path) -> TaxRuleSet` — `data/tax_rules.yaml` est
   **optionnel** : absent → `TaxRuleSet.defaults()` ; présent → défauts **surchargés**
   par les entrées du fichier.
-- **CLI** : nouveau sous-commande `patrimoine tax --data <dir> [--offline] [--root robin]` :
+- **CLI** : nouveau sous-commande `patrimoine tax --data <dir> [--offline] [--root alex]` :
   charge groupe + prix + fx + règles → `consolidate` (réutilisé) → `compute_latent_tax`
   → écrit `tax.json` + rapport texte + `observe_tax`. `consolidate`/`allocate`
   inchangés.

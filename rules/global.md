@@ -1,4 +1,4 @@
-# Robin's rules for every project
+# The owner's rules for every project
 
 The rules the brain injects into every agent session, for every project of this brain (config.json `rules`). Each
 project's own `CLAUDE.md` or `AGENTS.md` adds its rules, and a project rule wins over these. Edit them: they are yours.
@@ -23,8 +23,8 @@ work.
 
 ## Decisions
 
-- Robin's decisions go to the decision log (`brain adr new`); append-only logs are never rewritten.
-- A decision that waits on Robin is put with 2 to 4 options and their consequences, a recommendation first with its
+- The owner's decisions go to the decision log (`brain adr new`); append-only logs are never rewritten.
+- A decision that waits on the owner is put with 2 to 4 options and their consequences, a recommendation first with its
   reason (`brain decision ask`). It stays in the decision queue until answered, then is applied and acknowledged
   (`brain decision ack`).
 
@@ -35,7 +35,7 @@ for what needs judgement.
 
 ## Secrets and data
 
-Never type a secret: Robin adds keys. Respect each data source's terms.
+Never type a secret: the owner adds keys. Respect each data source's terms.
 
 ## Never
 
@@ -43,5 +43,5 @@ What a session never does; `brain brief` copies this section into every sub-sess
 
 - Never type a secret.
 - Never tag a release, create a repository, a scheduled task or a service, or touch money, keys or accounts:
-  Robin decides.
-- Never record an answer of Robin's relayed by another session: the session Robin answered records it.
+  the owner decides.
+- Never record an answer of the owner's relayed by another session: the session the owner answered records it.

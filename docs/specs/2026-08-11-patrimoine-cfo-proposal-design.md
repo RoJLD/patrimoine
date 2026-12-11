@@ -5,7 +5,7 @@ Date: 2026-08-11
 Related: `2026-08-10-patrimoine-allocation-target-drift-design.md` (② dérive) +
 `2026-08-10-patrimoine-latent-tax-design.md` (③ impôt latent). La coiffe de l'échelle. Conçu par
 le workflow de design + revue adversariale opus (needs-revision, honest_ok true) ; fork tranché
-par Robin = **classer par besoin de dérive, l'impôt en annotation** ; findings intégrés.
+par le propriétaire = **classer par besoin de dérive, l'impôt en annotation** ; findings intégrés.
 
 ## 1. Contexte / problème
 ② dit la dérive, ③ dit l'impôt latent. Rien ne les **compose** en une suggestion de
@@ -46,7 +46,7 @@ indicative** — **jamais** un classement « levier le moins cher » (le piège 
   d'impératif « trim/add » dans les données).
 
 ### 3.4 CLI
-- `patrimoine propose --data <dir> [--offline] [--root robin]` : charge groupe + prix + fx + **cible**
+- `patrimoine propose --data <dir> [--offline] [--root alex]` : charge groupe + prix + fx + **cible**
   (`load_target`) + **règles fiscales** (`load_tax_rules`) → `consolidate` → `compute_drift` +
   `compute_latent_tax` → `compute_proposal` → écrit **`cfo_proposal.json`** (nom distinct de
   `proposal.json` de l'optimiseur) + rapport texte + `observe_proposal`. Réutilise les loaders

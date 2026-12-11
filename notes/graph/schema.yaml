@@ -2,7 +2,6 @@
 # records, lessons, code, docs_tests, features. research_graph check validates every node and edge against it, endpoints
 # included. Add a layer with research_graph layers add NAME (a plan, then --write); your own types go in a layer of your
 # own (local), which no command of the catalogue touches.
-owner: Robin
 templates:   # the catalogue's layers that composed this schema (research_graph layers)
   - {layer: work, version: 1}
   - {layer: decisions, version: 2}

@@ -5,7 +5,7 @@ Date: 2026-08-11
 Related: `2026-08-10-patrimoine-consolidation-walking-skeleton-design.md` (§valuation : `Money`,
 `PriceSource`, `CompositePriceSource`, `sources/crypto.py`). Conçu par le workflow de design + revue
 adversariale opus (**honest_ok=FALSE au départ** — provenance qui ment, sur-claim « live »).
-Forks tranchés par Robin : **spot épinglé + fail-loud si indisponible** ; **fail-loud si
+Forks tranchés par le propriétaire : **spot épinglé + fail-loud si indisponible** ; **fail-loud si
 mappé-mais-N/D + provenance par-instrument**. Tous les findings intégrés.
 
 ## 1. Contexte / problème
@@ -49,7 +49,7 @@ spot.
   ne peut pas produire un **spot** canonique) → **`PriceUnavailable`** (fail-loud, pas de substitution
   d'un mid perp/non-spot). Le fetcher réel construit un client **public SANS clé** (read-only
   structurel) ; ⚠️ **le chemin réseau réel n'est PAS validé en CI** (dépend de l'API quant-marketdata
-  v0.2.0) — il est fail-loud par construction, un run réel (Robin) le confirme.
+  v0.2.0) — il est fail-loud par construction, un run réel (le propriétaire) le confirme.
 - **`ImportError` de l'extra manquant** levé **à la construction** du fetcher (pas différé dans la
   closure) → un run live-crypto sans l'extra `live` échoue immédiatement, pas en plein consolidate.
 
