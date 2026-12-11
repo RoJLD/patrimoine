@@ -1,0 +1,180 @@
+"""The owner's entries from the app's forms (wi-patrimoine-pages): an account's lines merged into the snapshot of a
+date, an income record added or removed, a goal or a loan set or removed by its id.
+
+Each entry is checked against its format's model (``snapshot``, ``income``, ``goals``, ``loans`` v1, docs/formats.md)
+before the whole file is written again, atomically. A file of a newer format is refused, never overwritten; the
+entries already there are kept as they were written (their unknown keys included), the file's comments are not.
+Nothing here prices, forecasts or advises: the owner's figures are stored as given.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+from pathlib import Path
+
+import yaml
+
+from .datahome import write_atomic
+from .formats import KNOWN, check_version
+from .income import Goal, IncomeRecord
+from .loans import Loan
+from .model import Group
+from .snapshots import Snapshot
+
+DATE_FIELDS = ("date", "by", "start", "price_date")
+
+
+def _plain(model) -> dict:
+    """The model as YAML writes it: enums as their values, dates as dates (unquoted), no empty optional."""
+    out = model.model_dump(mode="json", exclude_none=True)
+    for k in DATE_FIELDS:
+        if isinstance(out.get(k), str):
+            out[k] = dt.date.fromisoformat(out[k])
+    return out
+
+
+def _read(path: Path, fmt: str) -> dict:
+    if not path.exists():
+        return {}
+    return dict(check_version(yaml.safe_load(path.read_text(encoding="utf-8")) or {}, fmt, str(path)))
+
+
+def _write(path: Path, fmt: str, raw: dict, key: str, items: list) -> None:
+    body = {"v": KNOWN[fmt], **{k: v for k, v in raw.items() if k not in ("v", key)}, key: items}
+    write_atomic(path, yaml.safe_dump(body, sort_keys=False, allow_unicode=True))
+
+
+def _entity(group: Group, entity_id: str, what: str) -> None:
+    if entity_id not in group.entity_ids():
+        raise ValueError(f"{what}: unknown entity {entity_id!r}")
+
+
+def _upsert(items: list, entry: dict) -> tuple[list, bool]:
+    """``items`` with ``entry`` in place of the item of the same id (``True``), else appended (``False``)."""
+    out, replaced = [], False
+    for it in items:
+        if isinstance(it, dict) and str(it.get("id")) == entry["id"]:
+            out.append(entry)
+            replaced = True
+        else:
+            out.append(it)
+    return (out, True) if replaced else ([*out, entry], False)
+
+
+# --- income, goals, loans ----------------------------------------------------------------------------------------
+
+def add_income(data: Path, group: Group, body: dict) -> dict:
+    """Append one income record to ``income.yaml``: its entity known, its amount a number other than zero (a
+    negative one corrects an earlier record)."""
+    rec = IncomeRecord.model_validate(body)
+    _entity(group, rec.entity_id, f"income {rec.date}")
+    if not math.isfinite(rec.amount) or rec.amount == 0.0:
+        raise ValueError(f"income {rec.date}: the amount is a number other than zero")
+    path = data / "income.yaml"
+    raw = _read(path, "income")
+    items = [*(raw.get("income") or []), _plain(rec)]
+    _write(path, "income", raw, "income", items)
+    return {"added": rec.model_dump(mode="json", exclude_none=True), "count": len(items)}
+
+
+def set_goal(data: Path, body: dict) -> dict:
+    """Add the goal to ``goals.yaml``, or replace the one of the same id."""
+    goal = Goal.model_validate(body)
+    if not goal.id.strip():
+        raise ValueError("a goal has an id")
+    if not math.isfinite(goal.target_net_worth_eur) or goal.target_net_worth_eur <= 0.0:
+        raise ValueError(f"goal {goal.id}: the target is a positive amount in EUR")
+    path = data / "goals.yaml"
+    raw = _read(path, "goals")
+    items, replaced = _upsert(list(raw.get("goals") or []), _plain(goal))
+    _write(path, "goals", raw, "goals", items)
+    return {"id": goal.id, "replaced": replaced, "count": len(items)}
+
+
+def set_loan(data: Path, group: Group, body: dict) -> dict:
+    """Add the loan to ``loans.yaml``, or replace the one of the same id: its entity known, its rate a fraction."""
+    loan = Loan.model_validate(body)
+    if not loan.id.strip():
+        raise ValueError("a loan has an id")
+    _entity(group, loan.entity_id, f"loan {loan.id}")
+    path = data / "loans.yaml"
+    raw = _read(path, "loans")
+    items, replaced = _upsert(list(raw.get("loans") or []), _plain(loan))
+    _write(path, "loans", raw, "loans", items)
+    return {"id": loan.id, "replaced": replaced, "count": len(items), "payment": round(loan.payment(), 2)}
+
+
+# --- removals --------------------------------------------------------------------------------------------------------
+
+def _income_key(rec: IncomeRecord) -> tuple:
+    return (rec.date, rec.entity_id, rec.kind, round(rec.amount, 6), rec.currency.upper(), rec.label)
+
+
+def remove_income(data: Path, body: dict) -> dict:
+    """Remove one income record from ``income.yaml``: the first whose date, entity, kind, amount, currency and label
+    are the body's (a record has no id in format income v1, so it is named by what it says). None such: refused."""
+    target = _income_key(IncomeRecord.model_validate(body))
+    path = data / "income.yaml"
+    raw = _read(path, "income")
+    items = list(raw.get("income") or [])
+    at = next((i for i, it in enumerate(items) if _income_key(IncomeRecord.model_validate(it)) == target), None)
+    if at is None:
+        raise ValueError(f"no income record {target[0]} {target[1]} {target[2]} {target[3]} {target[4]} to remove")
+    removed = items.pop(at)
+    _write(path, "income", raw, "income", items)
+    return {"removed": IncomeRecord.model_validate(removed).model_dump(mode="json", exclude_none=True),
+            "count": len(items)}
+
+
+def _remove_by_id(path: Path, fmt: str, key: str, body: dict) -> dict:
+    wanted = str(body.get("id") or "").strip()
+    if not wanted:
+        raise ValueError(f"a {fmt} removal names the id")
+    raw = _read(path, fmt)
+    items = list(raw.get(key) or [])
+    kept = [it for it in items if not (isinstance(it, dict) and str(it.get("id")) == wanted)]
+    if len(kept) == len(items):
+        raise ValueError(f"no {fmt} entry of id {wanted!r} to remove")
+    _write(path, fmt, raw, key, kept)
+    return {"id": wanted, "removed": True, "count": len(kept)}
+
+
+def remove_goal(data: Path, body: dict) -> dict:
+    """Remove the goal of the body's ``id`` from ``goals.yaml``; none such: refused."""
+    return _remove_by_id(data / "goals.yaml", "goals", "goals", body)
+
+
+def remove_loan(data: Path, body: dict) -> dict:
+    """Remove the loan of the body's ``id`` from ``loans.yaml``; none such: refused. The snapshots already taken keep
+    what they froze; the loan's principal left is no longer added to any snapshot's liabilities."""
+    return _remove_by_id(data / "loans.yaml", "loans", "loans", body)
+
+
+# --- an account's lines merged into a date's snapshot --------------------------------------------------------------
+
+def base_snapshot(snaps: list[Snapshot], day: dt.date) -> Snapshot | None:
+    """What a merge starts from: the snapshot of ``day`` itself, else the latest one before it, else none."""
+    before = [s for s in snaps if s.date <= day]
+    return max(before, key=lambda s: s.date) if before else None
+
+
+def merge_lines(base: list[dict], given: list[dict]) -> list[dict]:
+    """``base`` with each line of ``given`` in place of the line of the same account and instrument, a new one
+    appended; a given line of quantity 0 removes its line. The other lines are kept as they were, prices included."""
+    out = [dict(ln) for ln in base]
+    for ln in given:
+        if not isinstance(ln, dict) or "account_id" not in ln or "instrument" not in ln:
+            raise ValueError("a merged line names its account_id and its instrument")
+        if ln.get("quantity") is None:
+            raise ValueError(f"line {ln['instrument']}: a merged line gives its quantity (0 removes the line)")
+        key = (str(ln["account_id"]), str(ln["instrument"]))
+        at = next((i for i, b in enumerate(out) if (str(b["account_id"]), str(b["instrument"])) == key), None)
+        if float(ln["quantity"]) == 0.0:
+            if at is not None:
+                del out[at]
+        elif at is None:
+            out.append(dict(ln))
+        else:
+            out[at] = dict(ln)
+    return out

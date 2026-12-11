@@ -90,3 +90,53 @@ no dependency.
 
 **Revisit if.** the kit becomes public; GitHub's runners can fetch the private kit; the pages need a file of the kit
 as their own (then git add -f and adopt narrows the block)
+
+## 2026-12-10 — Patrimoine's pages: one hubui.page document over the API; the engine's write verbs and the account merge
+
+**Context.** wi-patrimoine-pages (spec-patrimoine-app-v1 section 4): the four pages on the hub kit's UI. The spec's
+API had one write (snapshot-add, a whole snapshot) and no read of the accounts; a form per account (PA-2) needs both,
+and a usable app enters its loans, income and goals too.
+
+**Decision.** The pages are one hubui.page/v1 document (web/pages.js) drawn by the kit's ui/page.js, with a runtime
+that maps the panels' verbs to the API and reshapes its JSON (no figure computed in the browser); web/index.html,
+web/app.js and web/pages.js are the app's own (git add -f). patrimoine api gains a read, accounts (never calls a price
+source), and three writes, income-add (append), goal-set and loan-set (upsert by id), each checked against its format
+v1 and written atomically. snapshot-add takes merge: true: the lines replace those of the same account and instrument
+in the snapshot the date starts from (its own, else the latest before it, else the group priced now), quantity 0
+removes, every other line keeps its frozen price, source and date. A failure prints one line on stderr and exits 2.
+
+**Scope.** patrimoine api's verbs and snapshot-add's body, the app's routes, the pages' document
+
+**Why.** A form per account must not re-price or drop the other accounts; the kit's declarative page draws tables,
+charts, stats and forms with no fork of the kit; the engine stays the one place that computes and writes; the formats
+are unchanged (no new field), only the verbs and the body grow.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an import writes its reviewed lines with merge: true)
+- `wi-patrimoine-vcc-source`: compatible (VCC's positions merged per account the same way)
+- Leaves open: removing an income record (no id in format income v1); a goal or loan removal verb
+
+**Revisit if.** an import or VCC's source needs another merge key than account and instrument; the kit's page gains a
+runtime of its own; the engine per request proves too slow for four tabs
+
+## 2026-12-10 — Patrimoine's removals: an income record named by its content, a goal or a loan by its id; the app's static files no-cache
+
+**Context.** The pages entered income, goals and loans with no way to take one back; format income v1 has no id. The
+kit's static server sends no Cache-Control, so a browser kept an old pages.js after an update.
+
+**Decision.** income-remove removes the first record whose date, entity, kind, amount, currency and label are the
+body's (the page sends the record income lists in records); goal-remove and loan-remove remove by id; each refuses
+what it does not find and writes atomically like the other writes. The page asks the browser's confirmation before a
+removal and is built again after every write. src/app.ts marks a GET answered without Cache-Control no-cache, around
+the kit's static files, without forking the kit.
+
+**Scope.** patrimoine api's removal verbs and their routes
+
+**Why.** No format change (an id in income would be a v2 with its migration); naming a record by its content deletes
+nothing else when the file changed meanwhile; no-cache revalidates a local file for nothing and never serves a stale
+page.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an imported income record is removed the same way, by its content)
+
+**Revisit if.** income records need an id (a v2 of the format); the kit's server sets its own cache policy

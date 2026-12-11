@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patrimoine</title>
+<meta name="theme-color" content="#2f5d8a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/ui/tokens.css">
+<link rel="stylesheet" href="/ui/base.css">
+<link rel="stylesheet" href="/ui/motion.css">
+<style>
+body{padding-block:var(--ui-space-6)}
+</style>
+</head>
+<body class="wrap">
+<main id="app" aria-busy="true"><p class="mute">Chargement…</p></main>
+<footer>
+<p id="push" class="mute" hidden>Notifications : <span id="push-state" role="status">…</span> <button id="push-on" type="button" hidden>Activer</button> <button id="push-off" type="button" hidden>Désactiver</button> <button id="push-test" type="button" hidden>Tester</button></p>
+<p data-dev-only>Mode dev : l'API est sous <code>/api/</code>, la page dans <code>web/</code> (<code>web/pages.js</code> : les quatre onglets).</p>
+</footer>
+<script src="/ui/hubui.js"></script>
+<script src="/ui/motion.js"></script>
+<script src="/ui/status.js"></script>
+<script src="/ui/page.js"></script>
+<script type="module" src="/app.js"></script>
+<script src="/devkit/devkit.js" data-app="patrimoine" data-version="0.1.0"></script>
+</body>
+</html>

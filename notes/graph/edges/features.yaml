@@ -1,0 +1,20 @@
+# Features' edges: implemented_by, tested_by, documented_in, specified_by, decided_by, part_of; a WorkItem
+# delivers a Feature. Written by brain features add|link.
+
+# 2026-12-10: feat-patrimoine-app-api (brain features)
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/api.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/entries.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/cli.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/server/api.ts", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/server/engine.ts", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: feat-patrimoine-app-api, to: adr-2026-12-10-patrimoine-s-pages-one-hubui-page-document-over, type: decided_by}
+- {from: wi-patrimoine-pages, to: feat-patrimoine-app-api, type: delivers}
+
+# 2026-12-10: feat-patrimoine-app-pages (brain features)
+- {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/pages.js", type: implemented_by}
+- {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/app.js", type: implemented_by}
+- {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/index.html", type: implemented_by}
+- {from: feat-patrimoine-app-pages, to: spec-patrimoine-app-v1, type: specified_by}
+- {from: feat-patrimoine-app-pages, to: adr-2026-12-10-patrimoine-s-pages-one-hubui-page-document-over, type: decided_by}
+- {from: wi-patrimoine-pages, to: feat-patrimoine-app-pages, type: delivers}

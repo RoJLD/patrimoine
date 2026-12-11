@@ -1,11 +1,12 @@
 // The routes as the kit's server mounts them (src/app.ts on Hono). Bound to the kit: it runs where the kit is laid
 // (`pnpm test` after `hub.ps1 adopt patrimoine -Apply` and `install.ps1 -Apply`, and the hub's local CI, job
 // kit-test); GitHub's CI runs the same routes without Hono in tests/server/api.spec.ts.
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { buildServer } from "@hub/web-kit/server/node";
 import { describe, expect, it } from "vitest";
-import { createApp } from "../src/app.ts";
+import { createApp, STATIC_CACHE } from "../src/app.ts";
 import { createEngine, findRepo, type Engine, type EngineCall } from "../src/server/engine.ts";
 
 function recorder(): { engine: Engine; calls: EngineCall[] } {
@@ -64,4 +65,25 @@ describe("app", () => {
       rmSync(data, { recursive: true, force: true });
     }
   }, 30_000);
+
+  it("marks the static files the kit's server serves no-cache, and leaves the API's no-store", async () => {
+    // The kit's own server, as src/node/server.ts builds it, on a web root of the test's (inside the repo: the kit
+    // serves a root relative to the working folder, which cannot cross drives).
+    const repo = findRepo(import.meta.dirname);
+    mkdirSync(join(repo, "data"), { recursive: true });
+    const web = mkdtempSync(join(repo, "data", "web-"));
+    try {
+      writeFileSync(join(web, "pages.js"), "export const v = 1;\n");
+      writeFileSync(join(web, "sw.js"), "// sw\n");
+      const server = buildServer({ routes: createApp(recorder().engine), port: 8840, webRoot: web });
+      const get = (path: string) => server.request(`http://127.0.0.1:8840${path}`, { headers: { host: "127.0.0.1:8840" } });
+      const page = await get("/pages.js");
+      expect(page.status).toBe(200);
+      expect(page.headers.get("cache-control")).toBe(STATIC_CACHE);
+      expect((await get("/sw.js")).headers.get("cache-control")).toBe("no-cache");
+      expect((await get("/api/health")).headers.get("cache-control")).toBe("no-store");
+    } finally {
+      rmSync(web, { recursive: true, force: true });
+    }
+  });
 });

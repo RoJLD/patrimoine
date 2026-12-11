@@ -2,23 +2,22 @@
 
 # Work board (generated from the graph)
 
-30 work items: doing 1, todo 5, blocked 2, done 20, dropped 2. Startable now: 5. Cannot proceed: 2.
+30 work items: doing 2, todo 4, blocked 2, done 20, dropped 2. Startable now: 4. Cannot proceed: 2.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
-- [ ] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
+- [ ] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs  ← doing
 - [ ] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
-- [ ] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [ ] wi-patrimoine-etl-prices — The grand ETL's etl/prix/titre as the first price source, the mapped live sources as the fallback (PA-2 follow-up)  ← external: the grand ETL does not publish etl/prix/titre yet (its unification item is blocked)
 - [ ] wi-patrimoine-vcc-source — VCC (the owner's portfolio tool) as a source: its retained portfolio state read over the hub's bus (the topic named in the data folder's config)  ← external: VCC does not publish its retained portfolio state on the bus yet (its kit has no bus): an item of VCC's backlog

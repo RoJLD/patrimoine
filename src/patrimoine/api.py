@@ -1,8 +1,9 @@
 """The engine's JSON verbs, which the app's server calls (spec-patrimoine-app-v1 §4, §6).
 
 ``patrimoine api <verb> [--data DIR] [--root ID] [--offline] [--at DATE]`` prints one JSON document on stdout;
-``snapshot-add`` reads its JSON on stdin. Every figure is computed here, never in the app. Read only, except
-``snapshot-add``, which writes one snapshot file in the data folder.
+a write verb (``WRITES``) reads its JSON on stdin. Every figure is computed here, never in the app. Read only, except
+the writes: ``snapshot-add`` writes one snapshot file, ``income-add``, ``goal-set``, ``loan-set`` and the three
+``*-remove`` their file (``entries``), all in the data folder.
 """
 
 from __future__ import annotations
@@ -13,14 +14,26 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
+from pydantic import ValidationError
+
 from .allocation import compute_drift
 from .consolidate import ConsolidatedReport, consolidate
+from .entries import (
+    add_income,
+    base_snapshot,
+    merge_lines,
+    remove_goal,
+    remove_income,
+    remove_loan,
+    set_goal,
+    set_loan,
+)
 from .income import load_goals, load_income, monthly, progress
 from .loader import load_fx, load_group, load_target
 from .loans import load_loans
-from .model import Group, Liability
-from .snapshots import capture, history, load_snapshots, save_snapshot, value
-from .valuation import ProvenanceSource
+from .model import AssetClass, Group, Liability
+from .snapshots import Snapshot, capture, history, load_snapshots, save_snapshot, value
+from .valuation import ProvenanceSource, StaticFx
 
 
 def _source(data: Path, offline: bool):
@@ -138,8 +151,11 @@ def _loans(c: Ctx) -> dict:
 
 
 def _income(c: Ctx) -> dict:
-    months = monthly(load_income(c.data / "income.yaml"), c.group, c.root, load_fx(c.data / "fx.yaml"))
-    return {"root_id": c.root, "months": months, "note": NOTE}
+    """The monthly totals, and every record as entered (file order): what the page lists and removes."""
+    records = load_income(c.data / "income.yaml")
+    months = monthly(records, c.group, c.root, load_fx(c.data / "fx.yaml"))
+    return {"root_id": c.root, "months": months,
+            "records": [r.model_dump(mode="json", exclude_none=True) for r in records], "note": NOTE}
 
 
 def _goals(c: Ctx) -> dict:
@@ -149,28 +165,125 @@ def _goals(c: Ctx) -> dict:
             "note": "Arithmétique sur tes chiffres : pas une prévision, pas un conseil."}
 
 
-def _snapshot_add(c: Ctx) -> dict:
-    """One snapshot from stdin's JSON (``{date?, lines?, liabilities?}``), priced now where a line has none."""
+def _body(c: Ctx) -> dict:
     body = json.load(c.stdin) if c.stdin is not None else {}
+    if not isinstance(body, dict):
+        raise TypeError("the body is a JSON object")
+    return body
+
+
+def _merged(c: Ctx, day: dt.date, given: list | None) -> tuple[list[dict], dict[str, float], Snapshot | None]:
+    """The lines of a merge, its FX rates and its base snapshot (none: the group's positions, priced now)."""
+    if not given:
+        raise ValueError("merge takes the lines to merge")
+    rates = _rates(c.data)
+    base = base_snapshot(load_snapshots(c.data), day)
+    if base is None:
+        return merge_lines([p.model_dump(mode="json") for p in c.group.positions], given), rates, None
+    start = [ln.model_dump(mode="json", exclude_none=True) for ln in base.lines]
+    # the base's own rates for its date, today's file for another date; each fills the other's gaps
+    rates = {**rates, **base.fx} if base.date == day else {**base.fx, **rates}
+    return merge_lines(start, given), rates, base
+
+
+def _frozen_liabilities(c: Ctx, body: dict, base: Snapshot | None, loans: list) -> list[Liability]:
+    """What a snapshot freezes: the body's own list ([] for none), else a merge's base's, else the group's current
+    ones less the loans (a loan's principal left is added at valuation, never frozen here)."""
+    if "liabilities" in body:
+        return [Liability.model_validate(x) for x in body["liabilities"] or []]
+    if base is not None:
+        return list(base.liabilities)
+    return [x for x in c.group.liabilities if x.id not in {ln.id for ln in loans}]
+
+
+def _snapshot_add(c: Ctx) -> dict:
+    """One snapshot from stdin's JSON (``{date?, lines?, liabilities?, merge?}``), priced now where a line has none.
+
+    With ``merge: true`` (an account's form), ``lines`` are merged into the snapshot the date starts from (its own,
+    else the latest before it, else the group's positions): a line replaces the line of the same account and
+    instrument, a quantity of 0 removes it, every other line keeps its frozen price, source and price date."""
+    body = _body(c)
     day = dt.date.fromisoformat(body["date"]) if body.get("date") else c.today
-    lines = body.get("lines")
+    loans = c.loans()
+    lines, rates, base = (_merged(c, day, body.get("lines")) if body.get("merge")
+                          else (body.get("lines"), _rates(c.data), None))
     needs_source = lines is None or any(ln.get("price") is None for ln in lines)
     source = _source(c.data, c.offline) if needs_source else None
-    loans = c.loans()
-    if "liabilities" in body:   # the owner's own list, frozen as given ([] for none)
-        liabilities = [Liability.model_validate(x) for x in body["liabilities"] or []]
-    else:   # the group's current ones; a loan's own principal left is added at valuation, never frozen here
-        liabilities = [x for x in c.group.liabilities if x.id not in {ln.id for ln in loans}]
-    snap = capture(c.group, day, source, _rates(c.data), lines=lines, liabilities=liabilities)
+    snap = capture(c.group, day, source, rates, lines=lines, liabilities=_frozen_liabilities(c, body, base, loans))
     path = save_snapshot(c.data, snap)
     r = value(c.group, snap, c.root, loans)
     return {"date": day.isoformat(), "file": path.relative_to(c.data).as_posix(), "lines": len(snap.lines),
+            "merged_into": base.date.isoformat() if base else None,
             "net_worth_eur": round(r.net_worth_eur, 2), "note": NOTE}
 
 
+def _line_row(ln, fx: StaticFx | None) -> dict:
+    row = {"account_id": ln.account_id, "instrument": ln.instrument, "quantity": ln.quantity,
+           "asset_class": ln.asset_class.value, "price": None, "currency": None, "price_source": None,
+           "price_date": None, "value_eur": None}
+    if fx is not None:
+        row.update(price=ln.price, currency=ln.currency, price_source=ln.price_source,
+                   price_date=ln.price_date.isoformat() if ln.price_date else None,
+                   value_eur=round(fx.to_eur(ln.quantity * ln.price, ln.currency), 2))
+    return row
+
+
+def _accounts(c: Ctx) -> dict:
+    """The group's entities and accounts, and each account's lines in the latest snapshot at their frozen prices,
+    valued in EUR at 100 % (not weighted by ownership). Without a snapshot, the group's positions with no price:
+    this verb never calls a price source, so the forms always have their accounts."""
+    snaps = load_snapshots(c.data)
+    names = {e.id: e.name for e in c.group.entities}
+    if snaps:
+        s = snaps[-1]
+        fx, lines, meta = StaticFx(s.fx), s.lines, {"as_of": s.date.isoformat(), "from": "snapshot"}
+    else:
+        fx, lines, meta = None, c.group.positions, {"as_of": None, "from": "group.yaml"}
+    rows = [_line_row(ln, fx) for ln in lines]
+    accounts = []
+    for a in c.group.accounts:
+        mine = [r for r in rows if r["account_id"] == a.id]
+        priced = fx is not None
+        accounts.append({"id": a.id, "label": a.label, "kind": a.kind.value, "entity_id": a.entity_id,
+                         "entity_name": names.get(a.entity_id, a.entity_id), "currency": a.currency,
+                         "value_eur": round(sum(r["value_eur"] for r in mine), 2) if priced else None,
+                         "lines": mine})
+    entities = [{"id": e.id, "name": e.name, "kind": e.kind.value} for e in c.group.entities]
+    return {**meta, "root_id": c.root, "entities": entities, "accounts": accounts,
+            "asset_classes": [k.value for k in AssetClass], "note": NOTE}
+
+
+def _income_add(c: Ctx) -> dict:
+    return {**add_income(c.data, c.group, _body(c)), "note": NOTE}
+
+
+def _goal_set(c: Ctx) -> dict:
+    return {**set_goal(c.data, _body(c)), "note": NOTE}
+
+
+def _loan_set(c: Ctx) -> dict:
+    return {**set_loan(c.data, c.group, _body(c)), "note": NOTE}
+
+
 HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "loans": _loans,
-            "income": _income, "goals": _goals, "snapshot-add": _snapshot_add}
+            "income": _income, "goals": _goals, "accounts": _accounts, "snapshot-add": _snapshot_add,
+            "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set,
+            "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
+            "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
+            "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
+WRITES = ("snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove")
 VERBS = tuple(HANDLERS)
+
+
+def api_error(e: Exception) -> str:
+    """An engine failure on one line, as the app shows it: a validation error's fields and messages, else the
+    exception's own text (a missing file: its name)."""
+    if isinstance(e, ValidationError):
+        return "; ".join(f"{'.'.join(str(p) for p in err['loc']) or 'body'}: {err['msg']}" for err in e.errors())
+    if isinstance(e, FileNotFoundError):
+        return f"missing file {e.filename}"
+    text = " ".join(str(e).split())
+    return text or type(e).__name__
 
 
 def run(verb: str, data: Path, root: str | None = None, offline: bool = False, today: dt.date | None = None,

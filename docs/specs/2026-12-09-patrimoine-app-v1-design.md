@@ -66,7 +66,7 @@ No bank aggregator: its account and keys would be the owner's to open; no creden
 | `loans` | `Loan(id, entity_id, label, principal, annual_rate, months, start, currency)`; `schedule()`, `remaining(at)`; a snapshot's loan liabilities derived from them |
 | allocation by currency | the consolidated split by the currency of each line's price |
 | `income`, `goals` | income records and their monthly totals; a goal's gap and implied monthly growth |
-| `api` | the JSON verbs the server calls: `summary`, `history`, `allocation`, `loans`, `income`, `goals`, `snapshot-add` |
+| `api` | the JSON verbs the server calls: `summary`, `history`, `allocation`, `loans`, `income`, `goals`, `snapshot-add`; for the pages (2026-12-10, their two ADRs of that day in `notes/decisions.md`): `accounts`, `income-add`, `goal-set`, `loan-set`, `income-remove`, `goal-remove`, `loan-remove`, and `snapshot-add`'s `merge` (an account's form) |
 
 Formats persisted on disk (snapshots, loans, income, goals) are one-way doors: each gets its version field (`v: 1`) and
 its fixtures under `fixtures/formats/`.

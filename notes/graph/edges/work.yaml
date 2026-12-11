@@ -105,3 +105,9 @@
 
 # 2026-12-10: wi-patrimoine-kit-adopt (brain adr new)
 - {from: wi-patrimoine-kit-adopt, to: adr-2026-12-10-patrimoine-takes-the-hub-kit-by-hub-ps1-new-inst, type: decided_by}
+
+# 2026-12-10: wi-patrimoine-pages (brain adr new)
+- {from: wi-patrimoine-pages, to: adr-2026-12-10-patrimoine-s-pages-one-hubui-page-document-over, type: decided_by}
+
+# 2026-12-10: wi-patrimoine-pages (brain adr new)
+- {from: wi-patrimoine-pages, to: adr-2026-12-10-patrimoine-s-removals-an-income-record-named-by, type: decided_by}

@@ -1,13 +1,18 @@
 // The engine's runner: one Python process per request, `python -m patrimoine api <verb> [flags]`, its JSON document on
-// stdout, snapshot-add's body on stdin (spec-patrimoine-app-v1 §4). The server computes nothing: it passes the request
+// stdout, a write's body on stdin (spec-patrimoine-app-v1 §4). The server computes nothing: it passes the request
 // on and the engine's answer back. No web framework and no dependency, so GitHub's CI tests it with Node alone.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const VERBS = ["summary", "history", "allocation", "loans", "income", "goals", "snapshot-add"] as const;
+// The reads, then the writes (a JSON body on stdin): python -m patrimoine api's VERBS and WRITES, in its order.
+export const VERBS = [
+  "summary", "history", "allocation", "loans", "income", "goals", "accounts",
+  "snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove",
+] as const;
 export type Verb = (typeof VERBS)[number];
+export const WRITES: readonly Verb[] = ["snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove"];
 
 export interface EngineCall {
   verb: Verb;

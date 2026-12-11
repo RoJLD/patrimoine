@@ -1,0 +1,226 @@
+// The four pages (web/pages.js) on Node's own test runner, no dependency: GitHub's CI runs it
+// (`node --test "tests/web/*.spec.ts"`). A stand-in fetch answers as the app's API does; the page document is checked
+// for its tabs, its panels' verbs and its forms; the runtime for what it asks and posts and the rows it gives back.
+// The kit's renderer reading the same document runs where the kit is laid (tests/pages.test.ts).
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+// web/ is the browser's plain JavaScript, out of tsconfig's include (as the kit's own web/app.js): imported by its URL,
+// so the type check stays on src/ and tests/, and eslint checks web/.
+const { body, LABELS, pageSpec, runtime, shape, TABS, VERBS } = await import(new URL("../../web/pages.js", import.meta.url).href);
+
+const SUMMARY = {
+  verb: "summary", as_of: "2026-06-30", from: "snapshot", net_worth_eur: 151000, gross_assets_eur: 241000, liabilities_eur: 90000,
+  by_entity: [{ id: "alex", name: "Alex", net_eur: 151000 }],
+  by_asset_class: { cash: 20000, real_estate: 180000 }, by_liquidity: { liquid: 61000, illiquid: 180000 }, by_currency: { EUR: 241000 },
+};
+const HISTORY = { verb: "history", points: [
+  { date: "2026-05-31", net_worth_eur: 150000, gross_assets_eur: 240000, liabilities_eur: 90000 },
+  { date: "2026-06-30", net_worth_eur: 151000, gross_assets_eur: 241000, liabilities_eur: 90000 },
+] };
+const ALLOCATION = { verb: "allocation", weights: { by_asset_class: { cash: 0.083, real_estate: 0.747 }, by_currency: { EUR: 1 }, by_liquidity: { liquid: 0.253 } },
+  drift: [{ asset_class: "cash", actual_weight: 0.083, target_weight: 0.1, drift_pp: -1.7, gap_eur: 4100 }] };
+const ACCOUNTS = {
+  verb: "accounts", as_of: "2026-06-30", from: "snapshot", root_id: "alex",
+  entities: [{ id: "alex", name: "Alex", kind: "personne_physique" }, { id: "sci", name: "SCI", kind: "sci" }],
+  accounts: [
+    { id: "alex_bank", label: "Cash", kind: "bank", entity_id: "alex", entity_name: "Alex", currency: "EUR", value_eur: 20000,
+      lines: [{ account_id: "alex_bank", instrument: "EUR", quantity: 20000, asset_class: "cash", price: 1, currency: "EUR", price_source: "manuel", price_date: "2026-06-30", value_eur: 20000 }] },
+    { id: "sci_immo", label: "Appartement", kind: "real_estate", entity_id: "sci", entity_name: "SCI", currency: "EUR", value_eur: 300000,
+      lines: [{ account_id: "sci_immo", instrument: "APPT_A", quantity: 1, asset_class: "real_estate", price: 300000, currency: "EUR", price_source: "manuel", price_date: "2026-03-31", value_eur: 300000 }] },
+  ],
+  asset_classes: ["crypto", "equity", "cash", "real_estate", "other"],
+};
+const LOANS = { verb: "loans", loans: [{ id: "l1", entity_id: "sci", label: "Prêt", currency: "EUR", principal: 1200, annual_rate: 0.035, months: 12,
+  start: "2026-01-01", end: "2027-01-01", payment: 101.9, payments_made: 5, remaining: 707.3,
+  schedule: [{ n: 1, date: "2026-02-01", remaining: 1101.6 }, { n: 2, date: "2026-03-01", remaining: 1002.9 }] }] };
+const INCOME = { verb: "income", months: [{ month: "2026-03", total_eur: 645, by_kind: { rent: 600, dividend: 45 }, by_entity: { sci: 1000, alex: 45 } }],
+  records: [{ date: "2026-03-05", entity_id: "sci", kind: "rent", amount: 1000, currency: "EUR", label: "Loyer" }, { date: "2026-03-20", entity_id: "alex", kind: "dividend", amount: 45, currency: "EUR" }] };
+const GOALS = { verb: "goals", goals: [{ id: "g1", label: "Cible", target_net_worth_eur: 200000, by: "2027-06-30", net_worth_eur: 151000, gap_eur: 49000,
+  months_left: 12, reached: false, monthly_amount_eur: 4083.33, monthly_rate: 0.023777 }] };
+
+const API: Record<string, unknown> = {
+  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS,
+};
+
+interface Call { url: string; method: string; body?: unknown }
+
+function api(fail: Record<string, [number, string]> = {}) {
+  const calls: Call[] = [];
+  const fetch = (url: string, init: { method?: string; body?: string } = {}) => {
+    const path = url.replace(/^\/api\//, "");
+    calls.push({ url, method: init.method ?? "GET", ...(init.body ? { body: JSON.parse(init.body) } : {}) });
+    const failed = fail[path];
+    if (failed) return Promise.resolve(new Response(JSON.stringify({ error: "engine-failed", message: failed[1] }), { status: failed[0] }));
+    const doc = init.method === "POST" ? { verb: path, ok: true } : API[path];
+    if (doc === undefined) return Promise.resolve(new Response("{}", { status: 404 }));
+    return Promise.resolve(new Response(JSON.stringify(doc), { status: 200, headers: { "content-type": "application/json" } }));
+  };
+  return { fetch, calls };
+}
+
+describe("the page document", () => {
+  const DOCS = { accounts: ACCOUNTS, income: INCOME, goals: GOALS, loans: LOANS };
+  const spec = pageSpec(DOCS, { today: "2026-07-01" });
+
+  it("has the four tabs, each panel declared once and in a tab", () => {
+    const tabs: { id: string; label: string; panels: string[] }[] = spec.tabs;
+    assert.deepEqual(tabs.map((t) => t.id), TABS);
+    assert.deepEqual(tabs.map((t) => t.label), ["Bilan", "Comptes", "Immobilier", "Revenus et objectifs"]);
+    const placed = tabs.flatMap((t) => t.panels);
+    assert.deepEqual([...placed].sort(), Object.keys(spec.panels).sort());
+    assert.equal(new Set(placed).size, placed.length);
+    assert.match(spec.about, /pas un conseil, aucun ordre/);
+  });
+
+  it("names only the runtime's verbs: reads for the panels, writes for the forms", () => {
+    for (const [name, p] of Object.entries(spec.panels) as [string, { kind?: string; rows?: { verb: string }; submit?: { verb: string } }][]) {
+      if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
+      else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
+    }
+    assert.deepEqual([...VERBS.writes].sort(), ["account-line", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "property-value"]);
+  });
+
+  it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
+    const p = spec.panels as Record<string, { schema: { properties: Record<string, { enum?: string[] }> }; value?: Record<string, string> }>;
+    assert.deepEqual(p.entry?.schema.properties.account_id?.enum, ["alex_bank", "sci_immo"]);
+    assert.deepEqual(p.propertyValue?.schema.properties.account_id?.enum, ["sci_immo"]);
+    assert.deepEqual(p.loanEntry?.schema.properties.entity_id?.enum, ["alex", "sci"]);
+    assert.deepEqual(p.incomeEntry?.schema.properties.kind?.enum, ["dividend", "rent", "interest", "other"]);
+    assert.equal(p.entry?.value?.date, "2026-07-01");
+  });
+
+  it("offers each income record, goal and loan to remove, the record carried as JSON", () => {
+    const p = spec.panels as Record<string, { schema: { properties: Record<string, { enum?: string[]; type?: string }> }; ui: { elements: { options: { labels: Record<string, string> } }[] } }>;
+    const records = p.incomeRemove?.schema.properties.record?.enum ?? [];
+    assert.deepEqual(records.map((r) => JSON.parse(r).date), ["2026-03-20", "2026-03-05"]);
+    assert.equal(p.incomeRemove?.ui.elements[0]?.options.labels[records[1] ?? ""], "2026-03-05 · SCI · Loyers · 1000 EUR · Loyer");
+    assert.deepEqual(p.goalRemove?.schema.properties.id?.enum, ["g1"]);
+    assert.deepEqual(p.loanRemove?.schema.properties.id?.enum, ["l1"]);
+    const empty = pageSpec({ accounts: ACCOUNTS }).panels as typeof p;
+    assert.equal(empty.goalRemove?.schema.properties.id?.type, "string");
+  });
+
+  it("says when the engine could not be read, and keeps its panels", () => {
+    const broken = pageSpec(null, { problem: "missing file group.yaml" });
+    assert.equal(broken.tabs[0]?.panels[0], "setup");
+    assert.match((broken.panels as Record<string, { text: string }>).setup?.text ?? "", /missing file group\.yaml/);
+    const p = broken.panels as Record<string, { schema: { properties: Record<string, { type?: string }> } }>;
+    assert.equal(p.entry?.schema.properties.account_id?.type, "string");
+  });
+});
+
+describe("the runtime's reads", () => {
+  it("give each panel its rows from the API's answers, one request per engine verb", async () => {
+    const { fetch, calls } = api();
+    const rt = runtime({ fetch });
+    const stats = await rt.call("bilan-stats");
+    assert.ok(stats.ok);
+    assert.equal(stats.out[0].value, 151000);
+    assert.deepEqual(stats.out[0].trend, [150000, 151000]);
+    assert.equal(stats.out[3].unit, "instantané");
+    const classes = await rt.call("bilan-classes");
+    assert.deepEqual(classes.out, [{ classe: "Liquidités", eur: 20000 }, { classe: "Immobilier", eur: 180000 }]);
+    // summary and history were asked once, shared by the two panels
+    assert.deepEqual(calls.map((c) => c.url), ["/api/summary", "/api/history"]);
+  });
+
+  it("shape every view", async () => {
+    const rt = runtime({ fetch: api().fetch });
+    const out = async (verb: string) => {
+      const r = await rt.call(verb);
+      assert.ok(r.ok, `${verb}: ${r.err}`);
+      return r.out;
+    };
+    assert.equal((await out("bilan-history")).length, 6);
+    assert.deepEqual((await out("bilan-split"))[0], { axe: "Classe d'actif", poste: "Liquidités", eur: 20000, part: 8.3 });
+    assert.deepEqual(await out("bilan-entities"), [{ entite: "Alex", eur: 151000 }]);
+    assert.deepEqual(await out("bilan-drift"), [{ classe: "Liquidités", actuel: 8.3, cible: 10, ecart_pp: -1.7, ecart_eur: 4100 }]);
+    assert.deepEqual((await out("comptes-accounts"))[1], { entite: "SCI", compte: "Appartement", type: "Immobilier", lignes: 1, eur: 300000 });
+    assert.equal((await out("comptes-lines")).length, 2);
+    assert.deepEqual(await out("immo-properties"), [{ bien: "APPT_A", compte: "Appartement", entite: "SCI", eur: 300000, date_prix: "2026-03-31", source: "manuel" }]);
+    const loans = await out("immo-loans");
+    assert.equal(loans[0].entite, "SCI");
+    assert.equal(loans[0].taux, 3.5);
+    assert.deepEqual((await out("immo-curve")).map((r: { restant: number }) => r.restant), [1200, 1101.6, 1002.9]);
+    assert.deepEqual(await out("revenus-bars"), [{ mois: "2026-03", type: "Dividendes", eur: 45 }, { mois: "2026-03", type: "Loyers", eur: 600 }]);
+    assert.deepEqual(await out("revenus-months"), [{ mois: "2026-03", total: 645, dividend: 45, rent: 600, interest: null, other: null }]);
+    const goals = await out("objectifs-list");
+    assert.equal(goals[0].taux_mensuel, 2.378);
+    assert.equal(goals[0].atteint, false);
+  });
+
+  it("say the engine's failure, and ask again once it failed", async () => {
+    const { fetch, calls } = api({ summary: [502, "patrimoine api summary: missing file group.yaml"] });
+    const rt = runtime({ fetch });
+    assert.deepEqual(await rt.call("bilan-entities"), { ok: false, err: "patrimoine api summary: missing file group.yaml" });
+    await rt.call("bilan-entities");
+    assert.equal(calls.filter((c) => c.url === "/api/summary").length, 2);
+    assert.deepEqual(await rt.call("trade"), { ok: false, err: "verbe inconnu : trade" });
+  });
+});
+
+describe("the runtime's writes", () => {
+  it("post each form's body to its engine verb, then forget what was read and tell the page", async () => {
+    const { fetch, calls } = api();
+    const writes: string[] = [];
+    const rt = runtime({ fetch, onWrite: (verb: string) => void writes.push(verb) });
+    await rt.call("bilan-entities");
+    const r = await rt.call("account-line", { date: "2026-06-30", account_id: "alex_bank", instrument: " EUR ", quantity: 5000, asset_class: "cash", price: 1, currency: "eur" });
+    assert.ok(r.ok);
+    assert.deepEqual(calls[1], { url: "/api/snapshot-add", method: "POST", body: { date: "2026-06-30", merge: true,
+      lines: [{ account_id: "alex_bank", instrument: "EUR", quantity: 5000, asset_class: "cash", price: 1, currency: "EUR" }] } });
+    assert.deepEqual(writes, ["account-line"]);
+    await rt.call("bilan-entities");
+    assert.equal(calls.filter((c) => c.url === "/api/summary").length, 2);
+  });
+
+  it("build the engine's bodies: a property at quantity 1, a rate in percent as a fraction", () => {
+    assert.deepEqual(body.propertyValue({ date: "2026-06-30", account_id: "sci_immo", instrument: "APPT_A", value: 310000 }),
+      { date: "2026-06-30", merge: true, lines: [{ account_id: "sci_immo", instrument: "APPT_A", quantity: 1, asset_class: "real_estate", price: 310000 }] });
+    assert.equal(body.loan({ id: "l1", entity_id: "sci", label: "Prêt", principal: 1200, rate_pct: 3.5, months: 12, start: "2026-01-01" }).annual_rate, 0.035);
+    assert.deepEqual(body.income({ date: "2026-03-05", entity_id: "sci", kind: "rent", amount: "1000,5", label: " Loyer " }),
+      { date: "2026-03-05", entity_id: "sci", kind: "rent", amount: 1000.5, label: "Loyer" });
+    assert.deepEqual(body.goal({ id: "g1", label: "Cible", target: 200000, by: "2027-06-30" }), { id: "g1", label: "Cible", target_net_worth_eur: 200000, by: "2027-06-30" });
+    assert.equal(body.accountLine({ account_id: "a", instrument: "X", quantity: 0, asset_class: "equity" }).lines[0]?.price, undefined);
+  });
+
+  it("ask before a removal, send nothing when the owner says no, and post what was chosen when yes", async () => {
+    const { fetch, calls } = api();
+    const asked: string[] = [];
+    let answer = false;
+    const rt = runtime({ fetch, confirm: (m: string) => (asked.push(m), answer) });
+    const record = JSON.stringify(INCOME.records[0]);
+    assert.deepEqual(await rt.call("income-remove", { record }), { ok: false, err: "Annulé : rien n'a été supprimé." });
+    assert.equal(calls.length, 0);
+    assert.match(asked[0] ?? "", /^Supprimer le revenu du 2026-03-05 \(Loyers, 1000 EUR\)/);
+    answer = true;
+    assert.ok((await rt.call("income-remove", { record })).ok);
+    assert.deepEqual(calls[0], { url: "/api/income-remove", method: "POST", body: INCOME.records[0] });
+    await rt.call("loan-remove", { id: "l1" });
+    await rt.call("goal-remove", { id: "g1" });
+    assert.deepEqual(calls.slice(1).map((c) => [c.url, c.body]), [["/api/loan-remove", { id: "l1" }], ["/api/goal-remove", { id: "g1" }]]);
+    assert.match(asked[2] ?? "", /prêt « l1 »/);
+    // a write that removes nothing asks nothing
+    await rt.call("goal-set", { id: "g2", label: "x", target: 1, by: "2030-01-01" });
+    assert.equal(asked.length, 4);
+  });
+
+  it("list the income records entered, newest first", async () => {
+    const r = await runtime({ fetch: api().fetch }).call("revenus-records");
+    assert.deepEqual(r.out, [
+      { date: "2026-03-20", entite: "Alex", type: "Dividendes", montant: 45, devise: "EUR", libelle: "" },
+      { date: "2026-03-05", entite: "SCI", type: "Loyers", montant: 1000, devise: "EUR", libelle: "Loyer" },
+    ]);
+  });
+
+  it("say a refused write in the form's own words", async () => {
+    const rt = runtime({ fetch: api({ "goal-set": [502, "patrimoine api goal-set: by: Input should be a valid date"] }).fetch });
+    assert.deepEqual(await rt.call("goal-set", { id: "g", label: "x", target: 1, by: "x" }), { ok: false, err: "patrimoine api goal-set: by: Input should be a valid date" });
+  });
+
+  it("knows the French labels of the engine's codes", () => {
+    assert.equal(LABELS.asset_class.real_estate, "Immobilier");
+    assert.deepEqual(shape.loans({ loans: [] }, {}), []);
+  });
+});

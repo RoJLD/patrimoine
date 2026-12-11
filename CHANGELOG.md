@@ -5,6 +5,22 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 ## Unreleased
 
 ### Added
+- The four pages (`wi-patrimoine-pages`): Bilan, Comptes, Immobilier, Revenus et objectifs, one document of the hub
+  kit's declarative page (`web/pages.js`, drawn by `hubui.page`; `web/index.html` and `web/app.js` now the app's
+  own) and the runtime its panels call over the API. The forms enter an account line, a property's value, a loan,
+  an income record and a goal; every panel reads again after a write.
+- Engine verbs for the pages: `accounts` (the entities, accounts and the latest snapshot's lines valued at 100 %,
+  no price source called), `income-add`, `goal-set` and `loan-set` (each checked against its format and written
+  atomically), and `snapshot-add`'s `merge: true` (an account's lines merged into the date's snapshot, the other
+  lines kept at their frozen prices). Their routes: `GET /api/accounts`, `POST /api/income-add`, `/api/goal-set`,
+  `/api/loan-set`. Tests: `tests/test_entries.py`, `tests/web/pages.spec.ts` (GitHub's CI), `tests/pages.test.ts`
+  (the kit's reader, the hub's local CI).
+- Removals: `income-remove` (the record named by what it says: format income v1 has no id), `goal-remove` and
+  `loan-remove` (by id), their `POST` routes, and the pages' « Supprimer » forms, which ask the browser's
+  confirmation first. `income` lists every record entered (`records`); the page is built again after each write, so
+  its choices follow what was added or removed.
+- The app's static files (the page, `pages.js`, the kit's `ui/`) are served `Cache-Control: no-cache` (`src/app.ts`,
+  around the kit's static server): an update reaches the browser instead of a heuristically cached copy.
 - The app's server (`wi-patrimoine-kit-adopt`): the hub kit's web template adopted with `hub.ps1 new -Installed`, its
   files installed and git-ignored (`kit.json` and `.gitignore`'s kit block, the hub's ADR-099); `GET /api/health` and
   one route per engine verb (`/api/summary`, `history`, `allocation`, `loans`, `income`, `goals`, `POST
@@ -27,6 +43,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   `patrimoine api <verb>` and `python -m patrimoine`. Four versioned formats (`docs/formats.md`) with their fixtures.
 
 ### Changed
+- `patrimoine api` reports a failure on one line on stderr (`patrimoine api <verb>: <what>`, a validation error's
+  fields named) and exits 2, never with a traceback: the line the app shows.
 - A consolidation asks its price source once per instrument (a live source is no longer fetched twice).
 - `propose` and `optimize` are worded as gaps to the declared target, never as advice: a leg's `direction` is
   `au-dessus de la cible` or `sous la cible` (was `alléger` or `renforcer`), the headline names the gap and says

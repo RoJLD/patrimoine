@@ -57,8 +57,8 @@ describe("the engine's runner, on a stand-in", () => {
     assert.equal((r as { kind: string }).kind, "unavailable");
   });
 
-  it("knows the engine's seven verbs", () => {
-    assert.deepEqual([...VERBS], ["summary", "history", "allocation", "loans", "income", "goals", "snapshot-add"]);
+  it("knows the engine's fourteen verbs, the reads then the writes", () => {
+    assert.deepEqual([...VERBS], ["summary", "history", "allocation", "loans", "income", "goals", "accounts", "snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove"]);
   });
 });
 
@@ -87,11 +87,32 @@ describe("the engine's runner, on the real engine", () => {
     assert.deepEqual((hist.doc as { points: { net_worth_eur: number }[] }).points.map((p) => p.net_worth_eur), [151000]);
   });
 
+  it("merges an account's line into the date's snapshot, then lists the accounts", async () => {
+    const line = { account_id: "alex_bank", instrument: "EUR", quantity: 5000, asset_class: "cash", price: 1 };
+    const added = await engine({ verb: "snapshot-add", args: ["--offline"], stdin: JSON.stringify({ date: "2026-06-30", merge: true, lines: [line] }) });
+    assert.ok(added.ok, JSON.stringify(added));
+    assert.equal((added.doc as { merged_into: string }).merged_into, "2026-05-31");
+    const acc = await engine({ verb: "accounts", args: [] });
+    assert.ok(acc.ok, JSON.stringify(acc));
+    const bank = (acc.doc as { accounts: { id: string; value_eur: number }[] }).accounts.find((a) => a.id === "alex_bank");
+    assert.equal(bank?.value_eur, 5000);
+  });
+
+  it("writes a goal, and a bad one fails on one readable line", async () => {
+    const goal = { id: "g1", label: "Cible", target_net_worth_eur: 200000, by: "2030-12-31" };
+    const ok = await engine({ verb: "goal-set", args: [], stdin: JSON.stringify(goal) });
+    assert.ok(ok.ok, JSON.stringify(ok));
+    const bad = await engine({ verb: "goal-set", args: [], stdin: JSON.stringify({ ...goal, by: "someday" }) });
+    assert.equal((bad as { kind: string }).kind, "failed");
+    assert.match((bad as { message: string }).message, /^patrimoine api goal-set: by: /);
+  });
+
   it("fails loud on a data folder without a group", async () => {
     const empty = mkdtempSync(join(tmpdir(), "patrimoine-empty-"));
     try {
       const r = await createEngine({ dataDir: empty })({ verb: "summary", args: ["--offline"] });
       assert.equal((r as { kind: string }).kind, "failed");
+      assert.match((r as { message: string }).message, /missing file .*group\.yaml/);
     } finally {
       rmSync(empty, { recursive: true, force: true });
     }
