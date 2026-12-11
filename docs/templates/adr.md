@@ -22,4 +22,5 @@ review; what stays open. Never a design of the later phases.>
 released; never « if needed »>
 ```
 
-<!-- In Patrimoine, ADRs are written with `brain adr new` into notes/decisions.md; its id reads adr-<date>-<the title's first words>. -->
+<!-- In Patrimoine, ADRs are written with `brain adr new` into notes/decisions.md (the project's own brain,
+wi-patrimoine-brain); its id reads adr-<date>-<the title's first words>. -->

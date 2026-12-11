@@ -119,6 +119,7 @@
 - {from: "test:patrimoine:tests/test_tax.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_valuation.py", to: "test:patrimoine:tests", type: part_of}
 - {from: wi-patrimoine-api, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
+- {from: wi-patrimoine-brain, to: "doc:patrimoine:docs/templates/adr.md::the-adr-template", type: documented_in}
 - {from: wi-patrimoine-data-home, to: "doc:patrimoine:README.md::patrimoine", type: documented_in}
 - {from: wi-patrimoine-etl-prices, to: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::3", type: documented_in}
 - {from: wi-patrimoine-history, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
