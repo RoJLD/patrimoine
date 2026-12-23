@@ -82,3 +82,8 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   owner's declared storage (an idea sent to the coordinator)
 - Applies on the owner's machine: pnpm build in the main checkout, then the app relaunched by the hub, for the new
   routes and the no-cache middleware
+
+## 2026-12-23 — Wording: the ownership structures are models
+
+- The ownership structures in this repo's specs, examples and fixtures are invented examples or modelling targets;
+  none of them states that an entity exists. No change to the code or the specs.
