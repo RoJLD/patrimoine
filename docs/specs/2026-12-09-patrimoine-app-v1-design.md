@@ -5,7 +5,7 @@ Spec node: `spec-patrimoine-app-v1`.
 
 ## 1. Goal
 
-One place that shows everything the owner holds, personally, through a holding and an SCI: the net worth today and month
+One place that shows everything an owner holds, directly or through entities: the net worth today and month
 by month, its split (asset class, entity, currency), the property with its loan, the income received and the goals
 set. It shows and computes; it never trades, never moves money and gives no investment advice. Every figure carries its
 source and its date; a source that fails fails loud.
