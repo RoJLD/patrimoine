@@ -186,3 +186,10 @@
    props: {priority: P3, theme: project, created: "2026-12-09",
            size_reason: "by batches: the template's docs naming their nodes, cli.main's complexity, the rendered hooks' tests (the engine's)",
            size: M}}
+- {id: wi-patrimoine-kit-catch-up, type: WorkItem, status: todo,
+   title: "The kit's catch-up: the page's own tests in tests/pwa.test.ts expect the template's page and fail on Patrimoine's; lint skips .venv",
+   props: {priority: P2,
+           priority_reason: "found on 2026-12-24 with the current kit laid on a fresh clone: 9 kit tests red, eslint reads the Python environment",
+           created: "2026-12-24",
+           size_reason: "the kit's reads module taken in web/app.js, or the kit's test made to accept an app's own page",
+           size: M}}

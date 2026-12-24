@@ -4,6 +4,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ## Unreleased
 
+### Fixed
+- The page loads the kit's `hubui-forms.js` (tables and forms, a file of their own since kit 0.34.0): with a current
+  kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
+
 ### Added
 - The four pages (`wi-patrimoine-pages`): Bilan, Comptes, Immobilier, Revenus et objectifs, one document of the hub
   kit's declarative page (`web/pages.js`, drawn by `hubui.page`; `web/index.html` and `web/app.js` now the app's

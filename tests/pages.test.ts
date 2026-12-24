@@ -1,5 +1,5 @@
 // The four pages' document (web/pages.js) read by the hub kit's own page reader and form check (ui/page.js,
-// ui/hubui.js). Bound to the kit: it runs where the kit is laid (`pnpm test`, the hub's local CI, job kit-test);
+// ui/hubui.js, ui/hubui-forms.js). Bound to the kit: it runs where the kit is laid (`pnpm test`, the hub's local CI, job kit-test);
 // GitHub's CI checks the document and its runtime without the kit in tests/web/pages.spec.ts.
 import { readFileSync } from "node:fs";
 import { runInThisContext } from "node:vm";
@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 // The kit's UI files are classic scripts: run as such, as the page loads them. web/ is imported by its URL, out of
 // the type check (tests/web/pages.spec.ts says why).
-for (const file of ["hubui.js", "page.js"]) runInThisContext(readFileSync(new URL(`../ui/${file}`, import.meta.url), "utf8"), { filename: file });
+for (const file of ["hubui.js", "hubui-forms.js", "page.js"]) runInThisContext(readFileSync(new URL(`../ui/${file}`, import.meta.url), "utf8"), { filename: file });
 const { pageSpec } = await import(new URL("../web/pages.js", import.meta.url).href);
 
 interface Hubui {

@@ -3,11 +3,22 @@
 // for its tabs, its panels' verbs and its forms; the runtime for what it asks and posts and the rows it gives back.
 // The kit's renderer reading the same document runs where the kit is laid (tests/pages.test.ts).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 // web/ is the browser's plain JavaScript, out of tsconfig's include (as the kit's own web/app.js): imported by its URL,
 // so the type check stays on src/ and tests/, and eslint checks web/.
 const { body, LABELS, pageSpec, runtime, shape, TABS, VERBS } = await import(new URL("../../web/pages.js", import.meta.url).href);
+
+describe("the page's scripts", () => {
+  it("loads the kit's forms and tables after hubui.js and before the page (a file of their own since kit 0.34.0)", () => {
+    const html = readFileSync(new URL("../../web/index.html", import.meta.url), "utf8");
+    const at = (src: string) => html.indexOf(`src="${src}"`);
+    assert.ok(at("/ui/hubui.js") >= 0);
+    assert.ok(at("/ui/hubui-forms.js") > at("/ui/hubui.js"));
+    assert.ok(at("/app.js") > at("/ui/hubui-forms.js"));
+  });
+});
 
 const SUMMARY = {
   verb: "summary", as_of: "2026-06-30", from: "snapshot", net_worth_eur: 151000, gross_assets_eur: 241000, liabilities_eur: 90000,
