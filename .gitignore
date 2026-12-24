@@ -42,5 +42,7 @@ coverage/
 /ui/
 /vendor/
 /vitest.config.ts
-/web/
+/web/manifest.webmanifest
+/web/offline.html
+/web/sw.js
 # <<< hub kit
