@@ -10,8 +10,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install
@@ -25,14 +25,14 @@ jobs:
         run: >-
           pytest --cov=patrimoine --cov-report=term --cov-report=xml:reports/coverage.xml
           --junitxml=reports/junit.xml --cov-fail-under=80
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - name: The app's server and pages, on Node's test runner (no dependency; the kit's checks run in the hub's local CI)
         run: node --test "tests/server/*.spec.ts" "tests/web/*.spec.ts"
       - name: Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports
           path: reports/
