@@ -89,7 +89,7 @@ Query parameters, each passed as the verb's flag: `at` (`YYYY-MM-DD`), `root` (a
 `schedule` (`1`/`true` or `0`/`false`); any other is refused (400) before the engine runs, and so is a wrong method
 (405, with `Allow`). The engine's failure is loud: 503 when it cannot start, 502 when it fails (its last error line)
 or answers no JSON, 504 past 60 s. The engine runs from this repo (`src/` first on `PYTHONPATH`, UTF-8 both ways)
-with `PATRIMOINE_PYTHON` (else `python`, `python3` off Windows) and reads the data home itself (`PATRIMOINE_DATA`,
+with `PATRIMOINE_PYTHON` (else the `.venv` `setup.mjs` made, else `python`, `python3` off Windows) and reads the data home itself (`PATRIMOINE_DATA`,
 else `<BRAIN_HOME>/app-data/patrimoine`): never the repo.
 
 On this PC (the owner's steps; the hub's commands run in the hub's checkout):
@@ -99,6 +99,20 @@ On this PC (the owner's steps; the hub's commands run in the hub's checkout):
 .\install.ps1 -Apply                    # in this repo: Node, pnpm, the dependencies, the server's bundle, the icons
 .\hub.ps1 launch patrimoine             # the server on 127.0.0.1, its port in the hub's manifest
 ```
+
+Without the hub, on a computer with Node 24, Python 3.12, git and access to the kit:
+
+```bash
+node setup.mjs --kit <the kit's folder or git address>            # the plan
+node setup.mjs --kit <the kit's folder or git address> --apply    # the kit, .venv, the dependencies and, on Windows, the icons
+node tools/app.mjs open
+```
+
+`kit.json` names the kit's commit (`kit_commit`), taken into `data/kit`, out of git. `tools/app.mjs` then has `status`,
+`open`, `stop`, `copy`, `update` (the data copied first; a failed one goes back, code and data), `link --hub <folder>`
+and `unlink`; the last three are plans until `--apply`. Linked or not, the data stays in its home above. The copies are in
+`data/backups/` (14 days), on the same disk: they undo a mistake, they do not replace a backup. The engine runs with
+`PATRIMOINE_PYTHON`, else the `.venv` `setup.mjs` made (with the `live` extra), else the system's Python.
 
 Tests: `node --test "tests/server/*.spec.ts" "tests/web/*.spec.ts"` needs nothing but Node 24 and the engine's
 Python (GitHub's CI runs it); with the kit laid, `pnpm lint`, `pnpm typecheck` and `pnpm coverage` run the kit's

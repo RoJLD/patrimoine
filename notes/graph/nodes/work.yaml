@@ -193,3 +193,8 @@
            created: "2026-12-24",
            size_reason: "the kit's reads module taken in web/app.js, or the kit's test made to accept an app's own page",
            size: M}}
+- {id: wi-patrimoine-alone, type: WorkItem, status: done,
+   title: "Patrimoine installs, updates and opens without the hub, and links to it with its data where it is",
+   props: {priority: P2, priority_reason: "the owner asked for it on 2026-12-25", theme: app, created: "2026-12-25",
+           done: "2026-12-25 setup.mjs takes the kit kit.json names and makes .venv; tools/app.mjs opens, updates with the data home copied and a way back, links and unlinks; tried whole on Linux with invented data, not on Windows",
+           size_reason: "setup.mjs, the kit's commit in kit.json, the engine's .venv, their tests", size: M}}

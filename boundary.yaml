@@ -33,6 +33,7 @@ rules:
   - {glob: "fixtures/**", side: engine, target: "fixtures/", why: "invented people, hosts and data for the tests"}
   - {glob: "pyproject.toml", side: engine, target: "pyproject.toml", why: "the package's build and its tools"}
   - {glob: "kit.json", side: engine, target: "kit.json", why: "the hub kit the app takes, installed and never committed: its declaration only"}
+  - {glob: "setup.mjs", side: engine, target: "setup.mjs", why: "the installation without the hub: it brings the kit kit.json names, out of git"}
   - {glob: "web/index.html", side: engine, target: "web/", why: "the app's page, taken from the kit's template as its own (git add -f)"}
   - {glob: "web/app.js", side: engine, target: "web/", why: "the page's boot, taken from the kit's template as its own (git add -f)"}
   - {glob: "web/pages.js", side: engine, target: "web/", why: "the four pages' document and runtime (wi-patrimoine-pages)"}
