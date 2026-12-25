@@ -6,8 +6,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Changed
 
-- The kit is 0.52.5 (0.47.1 before). The server refuses a request over 32 MiB before reading it, a write sent by another
+- The kit is 0.52.6 (0.47.1 before). The server refuses a request over 32 MiB before reading it, a write sent by another
   site, and a visitor's address it cannot trust. On a computer already set up, `node tools/app.mjs update --apply` takes it.
+- The copies of the data (`data/backups/`) are readable by their owner alone on Linux and macOS, the ones made before
+  too once a `tools/app.mjs` command has run. Linking to a hub that has no file for this computer says which one to write.
 - `.github/dependabot.yml`: a weekly pull request for the Python libraries and the CI's actions.
 
 ### Fixed
