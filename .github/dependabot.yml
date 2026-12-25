@@ -1,0 +1,21 @@
+# The app's own copy, tracked although this path is in the kit's block of .gitignore (git add -f, as web/index.html):
+# this repo declares Python libraries and its CI's actions. The page's and the server's come with the kit, followed there.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
