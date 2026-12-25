@@ -9,6 +9,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
 
 ### Added
+- Installation without the hub: `setup.mjs` takes the kit `kit.json` names (`kit_commit`) and makes `.venv`, then
+  `tools/app.mjs` opens, updates (the data home copied first, a failed update undone), links to the hub and unlinks,
+  the data where it is. The engine's runner takes that `.venv` when `PATRIMOINE_PYTHON` is not set.
 - The four pages (`wi-patrimoine-pages`): Bilan, Comptes, Immobilier, Revenus et objectifs, one document of the hub
   kit's declarative page (`web/pages.js`, drawn by `hubui.page`; `web/index.html` and `web/app.js` now the app's
   own) and the runtime its panels call over the API. The forms enter an account line, a property's value, a loan,

@@ -87,3 +87,9 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 
 - The ownership structures in this repo's specs, examples and fixtures are invented examples or modelling targets;
   none of them states that an entity exists. No change to the code or the specs.
+
+## 2026-12-25 — Patrimoine without the hub
+
+- wi-patrimoine-alone done: kit.json names the kit's commit, setup.mjs takes it out of git and makes .venv,
+  tools/app.mjs opens, updates, links and unlinks
+- Verified on Linux with invented data: a broken update put the code and the data home back; Windows not tried

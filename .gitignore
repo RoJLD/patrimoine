@@ -23,6 +23,7 @@ coverage/
 .dev.vars
 
 # >>> hub kit: installed from the hub, never committed (hub.ps1 new -Installed and adopt write this block)
+/.github/dependabot.yml
 /bus/
 /devkit/
 /eslint.config.js
@@ -42,7 +43,12 @@ coverage/
 /ui/
 /vendor/
 /vitest.config.ts
+/web/look.css
+/web/look.json
 /web/manifest.webmanifest
 /web/offline.html
 /web/sw.js
 # <<< hub kit
+
+# Drawn at the installation
+/web/icons/

@@ -29,7 +29,7 @@ export type EngineResult =
 export type Engine = (call: EngineCall) => Promise<EngineResult>;
 
 export interface EngineOptions {
-  /** The Python to run: PATRIMOINE_PYTHON, else python (python3 off Windows). */
+  /** The Python to run: PATRIMOINE_PYTHON, else the .venv setup.mjs made, else python (python3 off Windows). */
   command?: string;
   /** What comes before the verb: ["-m", "patrimoine", "api"]. */
   prefix?: string[];
@@ -52,6 +52,12 @@ export function findRepo(from: string): string {
   }
 }
 
+/** The Python of the .venv setup.mjs made (its mark says so: a developer's own .venv is left alone), when there is one. */
+export function venvPython(repo: string, platform: string = process.platform): string | undefined {
+  const file = platform === "win32" ? join(repo, ".venv", "Scripts", "python.exe") : join(repo, ".venv", "bin", "python");
+  return existsSync(file) && existsSync(join(repo, ".venv", ".hub-pyproject.sha256")) ? file : undefined;
+}
+
 function lastLine(text: string): string {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   return lines[lines.length - 1] ?? "";
@@ -60,7 +66,7 @@ function lastLine(text: string): string {
 export function createEngine(opts: EngineOptions = {}): Engine {
   const env = opts.env ?? process.env;
   const repo = opts.repo ?? findRepo(dirname(fileURLToPath(import.meta.url)));
-  const command = opts.command ?? env.PATRIMOINE_PYTHON ?? (process.platform === "win32" ? "python" : "python3");
+  const command = opts.command ?? env.PATRIMOINE_PYTHON ?? venvPython(repo) ?? (process.platform === "win32" ? "python" : "python3");
   const prefix = opts.prefix ?? ["-m", "patrimoine", "api"];
   const timeoutMs = opts.timeoutMs ?? 60_000;
   const maxOutput = opts.maxOutput ?? 16 * 1024 * 1024;

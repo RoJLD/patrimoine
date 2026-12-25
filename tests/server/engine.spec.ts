@@ -2,12 +2,12 @@
 // (`node --test tests/server/*.spec.ts`). First against a stand-in engine, then against the real one on the invented
 // fixtures of tests/fixtures (the Python job installs it first).
 import assert from "node:assert/strict";
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { createEngine, findRepo, VERBS } from "../../src/server/engine.ts";
+import { createEngine, findRepo, venvPython, VERBS } from "../../src/server/engine.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = findRepo(here);
@@ -18,6 +18,24 @@ describe("the engine's runner, on a stand-in", () => {
   it("finds the repo from src/server or dist", () => {
     assert.equal(findRepo(join(repo, "src", "server")), repo);
     assert.equal(findRepo(join(repo, "dist")), repo);
+  });
+
+  it("takes the .venv setup.mjs made, never a developer's own", () => {
+    const dir = mkdtempSync(join(tmpdir(), "venv-"));
+    try {
+      assert.equal(venvPython(dir), undefined);
+      for (const [platform, ...path] of [["linux", "bin", "python"], ["win32", "Scripts", "python.exe"]] as const) {
+        const file = join(dir, ".venv", ...path);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, "");
+        assert.equal(venvPython(dir, platform), undefined);
+        writeFileSync(join(dir, ".venv", ".hub-pyproject.sha256"), "");
+        assert.equal(venvPython(dir, platform), file);
+        rmSync(join(dir, ".venv", ".hub-pyproject.sha256"));
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("runs the verb with its flags and --data, in the repo, src first on PYTHONPATH, UTF-8", async () => {
