@@ -35,6 +35,7 @@ coverage/
 /push.json
 /src/health.ts
 /src/node/
+/tests/alerts.test.ts
 /tests/health.test.ts
 /tests/push.test.ts
 /tests/pwa.test.ts
