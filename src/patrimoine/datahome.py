@@ -25,9 +25,13 @@ def data_home(explicit: str | Path | None = None, env: Mapping[str, str] | None 
     return brain_home / "app-data" / "patrimoine"
 
 
-def write_atomic(path: Path, text: str) -> None:
-    """Write ``text`` to ``path`` through a temporary file and a rename: a reader never sees half a file."""
+def write_atomic(path: Path, text: str, private: bool = False) -> None:
+    """Write ``text`` to ``path`` through a temporary file and a rename: a reader never sees half a file. ``private``:
+    readable by its owner alone, from its first byte (Linux and macOS; Windows keeps the folder's rights)."""
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
+    if private:
+        tmp.unlink(missing_ok=True)
+        tmp.touch(mode=0o600)
     tmp.write_text(text, encoding="utf-8", newline="\n")
     os.replace(tmp, path)

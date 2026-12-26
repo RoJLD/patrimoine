@@ -37,6 +37,17 @@ against its format's model, writes `v: 1` and the whole file atomically, and kee
 written, their unknown keys included; the file's YAML comments are not kept. A file of a higher `v` is refused, never
 overwritten. No format changed: no field was added.
 
+One file tells the owner's other apps which shares are held (`patrimoine.positions`), `<HUB_DATA>/patrimoine/shared/personal/patrimoine/positions.json`,
+in the hub kit's feed format 1: `v`, `topic` (`patrimoine/positions`), `owner` (`patrimoine`), `usage` (`personal`),
+`written_at` (UTC), `records`. Valeur contre cours reads it.
+
+- One record per share and account of the latest snapshot, else of `group.yaml`: `instrument`, `account_kind` (`cto` or `pea`, no
+  other), `quantity` (above 0, the whole line whatever the owner's part of a holding), `ref` (its public reference in
+  `sources.yaml`, when it has one), and `unit_cost` with its `currency` when `cost_basis` is known. `cost_basis` is what the
+  whole line cost, in euros; `unit_cost` is that over the quantity, so `currency` is always `EUR`.
+- The records are all that is held: a share not there is not held. The file is first written once there is a share, then at each
+  change; it is emptied, not removed, once all are sold. It is replaced whole, readable by its owner alone (Linux and macOS).
+
 Two more files are exchanged with Aqueduc, in the common folder `HUB_DATA` names, never in the data home
 (`patrimoine.collect`):
 

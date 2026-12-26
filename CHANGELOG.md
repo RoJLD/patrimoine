@@ -25,6 +25,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
 
 ### Added
+- The shares held in a CTO or a PEA are told to the owner's other apps in the common folder `HUB_DATA` names, for Valeur contre cours
+  (`wi-patrimoine-vcc-source`): quantity and unit cost, no account name. The file stays on this computer; without the folder nothing changes.
 - A first start from the page: with nothing entered yet, it asks for a name and a first account, where every request failed on
   a missing `group.yaml`. The Comptes tab adds the next accounts (engine verb `account-add`, `POST /api/account-add`).
   `prices.yaml` and `fx.yaml` may be missing, and a balance in euros needs no price. Entries found without their `group.yaml`

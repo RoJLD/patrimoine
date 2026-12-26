@@ -120,3 +120,6 @@
 
 # 2026-12-26: wi-patrimoine-first-start (brain adr new)
 - {from: wi-patrimoine-first-start, to: adr-2026-12-26-the-first-account-makes-group-yaml, type: decided_by}
+
+# 2026-12-26: wi-patrimoine-vcc-source (brain adr new)
+- {from: wi-patrimoine-vcc-source, to: adr-2026-12-26-the-shares-held-are-told-to-the-other-apps-by-a, type: decided_by}

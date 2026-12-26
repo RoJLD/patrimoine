@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-34 work items: doing 1, todo 4, blocked 1, done 26, dropped 2. Startable now: 4. Cannot proceed: 1.
+34 work items: doing 2, todo 4, done 26, dropped 2. Startable now: 4. Cannot proceed: 0.
 
 ## Startable now
 
@@ -14,11 +14,11 @@
 ## No milestone
 
 - [ ] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab  ← doing
+- [ ] wi-patrimoine-vcc-source — Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
-- [ ] wi-patrimoine-vcc-source — VCC (the owner's portfolio tool) as a source: its retained portfolio state read over the hub's bus (the topic named in the data folder's config)  ← external: VCC does not publish its retained portfolio state on the bus yet (its kit has no bus): an item of VCC's backlog
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
 - [x] wi-patrimoine-alone — Patrimoine installs, updates and opens without the hub, and links to it with its data where it is
