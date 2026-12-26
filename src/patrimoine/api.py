@@ -38,6 +38,7 @@ from .loans import load_loans
 from .market import Rates, frozen, price_source, prices_now, rates
 from .model import AssetClass, Group, Liability
 from .positions import share
+from .routes import set_route
 from .snapshots import Snapshot, capture, history, load_snapshots, save_snapshot, value
 from .valuation import PriceUnavailable, ProvenanceSource
 
@@ -330,9 +331,39 @@ def _tell_etl(data: Path, mode: str) -> bool:
 
 
 def _collect(c: Ctx) -> dict:
-    """Who collects the prices, and what the ETL's file holds of them. Calls no price source."""
+    """Who collects the prices, what the ETL's file holds of them, and each instrument's source. Calls no price source."""
     mode = load_mode(c.data)
-    return {**status(mode, _routes(c.data), read_feed(common_root()) if mode == "delegated" else None), "note": NOTE}
+    return {**status(mode, _routes(c.data), read_feed(common_root()) if mode == "delegated" else None),
+            "instruments": _instruments(c), "note": NOTE}
+
+
+def _instruments(c: Ctx) -> list[dict]:
+    """What may have a price source: the lines held, less the cash and the property, and whatever has one already."""
+    snaps = load_snapshots(c.data)
+    lines = snaps[-1].lines if snaps else c.group.positions
+    refs = wanted(_routes(c.data))
+    held = {ln.instrument: ln.asset_class for ln in lines}
+    names = {k for k, kind in held.items() if kind not in (AssetClass.CASH, AssetClass.REAL_ESTATE)} | set(refs)
+    return [{"name": k, "asset_class": held[k].value if k in held else None, "ref": refs[k][0] if k in refs else None}
+            for k in sorted(names)]
+
+
+def _source_set(c: Ctx) -> dict:
+    """An instrument's source written, then its price asked once, for the owner to see that it is the right one. It is kept
+    without a price too (``reason`` says why): the source may only be silent for now."""
+    body = _body(c)
+    name = body.get("instrument")
+    ref = set_route(c.data, {i["name"] for i in _instruments(c)}, body)
+    if load_mode(c.data) == "delegated":
+        _tell_etl(c.data, "delegated")
+    out = {"instrument": name, "ref": ref, "price": None, "currency": None, "price_source": None, "price_date": None,
+           "reason": None, "note": NOTE}
+    if ref is None:
+        return out
+    if c.offline:
+        return {**out, "reason": "offline: not asked"}
+    now, lacking = prices_now([name], price_source(c.data, offline=False, only=name), rates(c.data, offline=False), c.today)
+    return {**out, **now[name]} if now else {**out, "reason": lacking[0]["reason"]}
 
 
 def _collect_set(c: Ctx) -> dict:
@@ -346,11 +377,12 @@ HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation,
             "snapshot-add": _snapshot_add, "snapshot-refresh": _snapshot_refresh,
             "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},
             "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set, "collect-set": _collect_set,
+            "source-set": _source_set,
             "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
             "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
             "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
 WRITES = ("snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove",
-          "goal-remove", "loan-remove", "collect-set")
+          "goal-remove", "loan-remove", "collect-set", "source-set")
 VERBS = tuple(HANDLERS)
 
 

@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-38 work items: todo 3, done 33, dropped 2. Startable now: 3. Cannot proceed: 0.
+39 work items: todo 3, done 34, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
@@ -47,6 +47,7 @@
 - [x] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green
 - [x] wi-patrimoine-refresh — Refresh to today's prices: a button on the Bilan retakes the latest snapshot with the prices and rates of now
 - [x] wi-patrimoine-risk-guardrails — Declared risk guardrails: allocation limits vs consolidated allocation, worst breach, CLI risk
+- [x] wi-patrimoine-source-choice — An instrument's price source chosen on the Comptes page, its price shown at once, sources.yaml written by the app
 - [x] wi-patrimoine-vcc-source — Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there
 - [ ] ~~wi-patrimoine-debt — The scout's deferred debt: what brain audit --diff lists that a PR could not fix~~
 - [ ] ~~wi-patrimoine-history-scrub — The public git history still holds the owner's e-mail, home folder and the note that the example group was real (scrubbed from the tree on 2026-12-09); rewriting it needs a force push~~

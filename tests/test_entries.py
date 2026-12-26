@@ -278,7 +278,7 @@ def test_goal_and_loan_remove_by_id_and_refuse_an_unknown_one(data):
 
 def test_a_write_verbs_body_is_a_json_object(data):
     assert set(WRITES) == {"snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove",
-                           "loan-remove", "collect-set"}
+                           "loan-remove", "collect-set", "source-set"}
     with pytest.raises(TypeError, match="JSON object"):
         run("goal-set", data, today=DAY, stdin=io.StringIO("[]"))
 

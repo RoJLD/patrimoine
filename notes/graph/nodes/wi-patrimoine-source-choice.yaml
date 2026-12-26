@@ -1,0 +1,6 @@
+- {id: wi-patrimoine-source-choice, type: WorkItem, status: done,
+   title: "An instrument's price source chosen on the Comptes page, its price shown at once, sources.yaml written by the app",
+   props: {priority: P2, priority_reason: "a line followed the market only once a file was written by hand",
+           theme: prices, idea: "the owner, 2026-12-26: go", created: "2026-12-26",
+           size_reason: "one engine verb, its route, a table and a form, their tests", size: M, pr: "patrimoine #31",
+           done: "2026-12-26 the table and the form, checked in a browser with real prices"}}

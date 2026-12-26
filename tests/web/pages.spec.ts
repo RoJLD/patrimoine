@@ -50,7 +50,8 @@ const INCOME = { verb: "income", months: [{ month: "2026-03", total_eur: 645, by
 const GOALS = { verb: "goals", goals: [{ id: "g1", label: "Cible", target_net_worth_eur: 200000, by: "2027-06-30", net_worth_eur: 151000, gap_eur: 49000,
   months_left: 12, reached: false, monthly_amount_eur: 4083.33, monthly_rate: 0.023777 }] };
 
-const COLLECT = { verb: "collect", mode: "delegated", mapped: 2, by_etl: ["AAPL"], by_app: ["BTC"], etl: { used: true, why: null, written_at: "2026-06-30T20:00:00Z" } };
+const COLLECT = { verb: "collect", mode: "delegated", mapped: 2, by_etl: ["AAPL"], by_app: ["BTC"],
+  instruments: [{ name: "AAPL", asset_class: "equity", ref: null }, { name: "BTC", asset_class: "crypto", ref: "binance:BTC/EUR" }, { name: "OLD", asset_class: null, ref: "euronext:PAR.FR0000000001" }], etl: { used: true, why: null, written_at: "2026-06-30T20:00:00Z" } };
 
 const API: Record<string, unknown> = {
   summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT,
@@ -73,7 +74,7 @@ function api(fail: Record<string, [number, string]> = {}) {
 }
 
 describe("the page document", () => {
-  const DOCS = { accounts: ACCOUNTS, income: INCOME, goals: GOALS, loans: LOANS };
+  const DOCS = { accounts: ACCOUNTS, income: INCOME, goals: GOALS, loans: LOANS, collect: COLLECT };
   const spec = pageSpec(DOCS, { today: "2026-07-01" });
 
   it("has the four tabs, each panel declared once and in a tab", () => {
@@ -91,7 +92,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "prices-refresh", "property-value"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "prices-refresh", "property-value", "source-set"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
@@ -113,6 +114,22 @@ describe("the page document", () => {
     assert.equal(doneText("prices-refresh", { kept: [] }), "✓ Actualisé.");
     assert.match(doneText("prices-refresh", { kept: [{ name: "BTC" }, { name: "ACME" }] }), /sauf BTC, ACME/);
     assert.equal(doneText("goal-remove"), "✓ Supprimé.");
+  });
+
+  it("lets the owner choose an instrument's price source, and says the price found", () => {
+    const p = spec.panels as Record<string, { schema: { properties: Record<string, { enum?: string[] }> } }>;
+    assert.deepEqual(p.sourceEntry?.schema.properties.instrument?.enum, ["AAPL", "BTC", "OLD"]);
+    assert.equal(pageSpec({ accounts: ACCOUNTS }).panels.sourceEntry, undefined);
+    assert.deepEqual(shape.sources(COLLECT).map((r: { source: string; code: string; classe: string }) => [r.source, r.code, r.classe]), [
+      ["Aucune (prix saisi)", "", "Actions"], ["Crypto (Binance)", "BTC/EUR", "Crypto"], ["Paris (Euronext)", "FR0000000001", "plus détenu"]]);
+    assert.deepEqual(body.source({ instrument: "CW8", source: "euronext:PAR", code: " FR0000000001 " }), { instrument: "CW8", venue: "euronext", symbol: "PAR.FR0000000001" });
+    assert.deepEqual(body.source({ instrument: "BTC", source: "binance" }), { instrument: "BTC", venue: "binance", symbol: "" });
+    assert.deepEqual(body.source({ instrument: "AAPL", source: "stooq", code: "AAPL", currency: "usd" }), { instrument: "AAPL", venue: "stooq", symbol: "AAPL.US", currency: "USD" });
+    assert.deepEqual(body.source({ instrument: "BTC", source: "none", code: "x" }), { instrument: "BTC", venue: null });
+    const found = { instrument: "BTC", ref: "binance:BTC/EUR", price: 50000.5, currency: "EUR", price_source: "Binance", price_date: "2026-06-30", reason: null };
+    assert.match(doneText("source-set", found), /^✓ BTC : 50\s000,5 EUR \(Binance, 2026-06-30\)/);
+    assert.match(doneText("source-set", { ...found, price: null, reason: "down" }), /pas de cours pour l'instant \(down\)/);
+    assert.match(doneText("source-set", { instrument: "BTC", ref: null }), /à la main/);
   });
 
   it("offers each income record, goal and loan to remove, the record carried as JSON", () => {

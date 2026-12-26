@@ -285,3 +285,22 @@ and date, and is named in kept. Nothing is written when no source answers.
 - Leaves open: a refresh by itself each day; choosing an instrument's price source from the page
 
 **Revisit if.** refreshes are taken so often that the history needs thinning
+
+## 2026-12-26 — The page writes sources.yaml, one instrument at a time
+
+**Context.** Only a file written by hand said where a price is read, out of reach of most people.
+
+**Decision.** The verb source-set sets or removes one instrument's source, for a line already entered. It checks the
+code, writes that entry alone, asks its price once and shows it. The source is kept when it gives no price for now,
+with the reason.
+
+**Scope.** the verb source-set of the engine's JSON API and its route; sources.yaml keeps its form
+
+**Why.** Seeing the price is the surest check of a code. A source silent for a moment must not make the owner start
+again.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an imported line gets its source the same way)
+- Leaves open: finding a title by its name; a version for sources.yaml
+
+**Revisit if.** another price source is added, or sources.yaml takes a version

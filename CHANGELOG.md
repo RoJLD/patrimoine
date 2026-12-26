@@ -38,6 +38,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
 
 ### Added
+- An instrument's price source is chosen on the Comptes page (`wi-patrimoine-source-choice`, engine verb `source-set`), where
+  `sources.yaml` was written by hand. The price found shows at once, and an ISIN mistyped is refused. A file already written keeps working.
 - « Actualiser aux cours du jour » on the Bilan (`wi-patrimoine-refresh`, engine verb `snapshot-refresh`, `POST /api/snapshot-refresh`): today's
   snapshot, from the latest one, with the prices and rates of now. The typed prices stay, and a silent source's last price too, named.
 - The Bilan lists every price and rate it rests on, with its source and its day, the lines without one first.

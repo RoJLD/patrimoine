@@ -10,6 +10,12 @@ export const LABELS = {
   liquidity: { liquid: "Liquide", illiquid: "Illiquide" },
   account_kind: { cto: "CTO", pea: "PEA", crypto_wallet: "Portefeuille crypto", bank: "Banque", real_estate: "Immobilier", loan: "Prêt" },
   income_kind: { dividend: "Dividendes", rent: "Loyers", interest: "Intérêts", other: "Autres" },
+  // where a price is read: the reference's own start (venue, and the city for Euronext)
+  source: {
+    binance: "Crypto (Binance)", "euronext:PAR": "Paris (Euronext)", "euronext:AMS": "Amsterdam (Euronext)",
+    "euronext:BRU": "Bruxelles (Euronext)", "euronext:LIS": "Lisbonne (Euronext)",
+    stooq: "États-Unis (Stooq)", none: "Aucune (prix saisi)",
+  },
   collect: { own: "Patrimoine", delegated: "Aqueduc, sinon Patrimoine" },
   // why the ETL's file is not used (the engine's words, the hub kit's feeds)
   collect_why: {
@@ -137,6 +143,14 @@ export const shape = {
     rows.push({ sujet: "Cours pris par Patrimoine", etat: (doc.by_app || []).join(", ") || "aucun" });
     return rows;
   },
+  // Each instrument's price source, the ones without any first (« Aucune »).
+  sources(doc) {
+    return (doc.instruments || []).map((i) => {
+      const [venue, symbol] = i.ref ? i.ref.split(":") : ["none", ""];
+      const [city, isin] = venue === "euronext" ? symbol.split(".") : ["", symbol];
+      return { source: label(LABELS.source, city ? `${venue}:${city}` : venue), instrument: i.name, classe: i.asset_class ? label(LABELS.asset_class, i.asset_class) : "plus détenu", code: isin };
+    });
+  },
   // Immobilier: the real-estate lines (a property's value with its date), then the loans.
   properties(doc) {
     const rows = [];
@@ -262,6 +276,15 @@ export const body = {
   collect(d) {
     return { mode: d.mode };
   },
+  // An instrument's source: the engine checks the code and completes it (BTC is asked as BTC/EUR).
+  source(d) {
+    if (d.source === "none") return { instrument: d.instrument, venue: null };
+    const [venue, city] = d.source.split(":");
+    const code = String(d.code || "").trim();
+    const out = { instrument: d.instrument, venue, symbol: city ? `${city}.${code}` : venue === "stooq" && code && !code.includes(".") ? `${code}.US` : code };
+    if (d.currency) out.currency = String(d.currency).toUpperCase();
+    return out;
+  },
   // A removal: the record itself (an income record has no id: the form's choice carries it as JSON), or an id.
   incomeRecord(d) {
     return JSON.parse(String(d.record));
@@ -274,6 +297,11 @@ export const body = {
 // What a write says once done: the prices a silent source left as they were, else a plain word.
 export function doneText(verb, out) {
   if (verb.endsWith("-remove")) return "✓ Supprimé.";
+  if (verb === "source-set") {
+    if (!out.ref) return `✓ Enregistré : le prix de ${out.instrument} se saisit à la main.`;
+    if (out.price === null) return `Enregistré, mais ${out.instrument} n'a pas de cours pour l'instant (${out.reason}). Vérifiez le code, ou réessayez plus tard.`;
+    return `✓ ${out.instrument} : ${out.price.toLocaleString("fr-FR", { maximumFractionDigits: 6 })} ${out.currency} (${out.price_source}, ${out.price_date}). Pour l'appliquer au bilan : « Actualiser aux cours du jour ».`;
+  }
   if (verb !== "prices-refresh") return "✓ Enregistré.";
   const kept = ((out && out.kept) || []).map((k) => k.name).join(", ");
   return kept ? `✓ Actualisé, sauf ${kept} : sans réponse de leur source, ces lignes gardent leur dernier cours et sa date.` : "✓ Actualisé.";
@@ -302,6 +330,7 @@ const READS = {
   "bilan-drift": [["allocation"], (a) => shape.drift(a)],
   "comptes-accounts": [["accounts"], (d) => shape.accounts(d)],
   "comptes-lines": [["accounts"], (d) => shape.lines(d)],
+  "comptes-sources": [["collect"], (d) => shape.sources(d)],
   "comptes-collect": [["collect"], (d) => shape.collect(d)],
   "immo-properties": [["accounts"], (d) => shape.properties(d)],
   "immo-loans": [["loans", "accounts"], (l, a) => shape.loans(l, Object.fromEntries((a.entities || []).map((e) => [e.id, e.name])))],
@@ -323,6 +352,7 @@ const WRITES = {
   "income-add": ["income-add", body.income],
   "goal-set": ["goal-set", body.goal],
   "collect-set": ["collect-set", body.collect],
+  "source-set": ["source-set", body.source],
   "income-remove": ["income-remove", body.incomeRecord],
   "goal-remove": ["goal-remove", body.byId],
   "loan-remove": ["loan-remove", body.byId],
@@ -539,7 +569,7 @@ export function pageSpec(docs, o = {}) {
           instrument: { type: "string", title: "Instrument", maxLength: 64, description: "Son code (CW8, BTC…) ; EUR pour un solde en euros." },
           quantity: { type: "number", title: "Quantité ou solde", description: "0 retire la ligne de l'instantané." },
           asset_class: { enum: classes, title: "Classe d'actif" },
-          price: { type: "number", title: "Prix unitaire", minimum: 0, description: "Vide : le prix manuel (prices.yaml) ou la source rattachée à l'instrument." },
+          price: { type: "number", title: "Prix unitaire", minimum: 0, description: "Vide : le cours de sa source, une fois choisie (« Choisir la source d'un cours »). Au premier ajout, donnez-le." },
           currency: CURRENCY,
           cost: { type: "number", title: "Prix de revient total (€)", minimum: 0, description: "Ce que toute la ligne a coûté. Vide : gardé tel quel, ou réduit d'autant après une vente. À redonner si vous en avez acheté de plus." },
         },
@@ -687,9 +717,36 @@ export function pageSpec(docs, o = {}) {
     help: "Pour saisir ce qu'il contient, choisissez-le ensuite dans « Saisir une ligne de compte ».",
   });
 
+  const instruments = docs && docs.collect && Array.isArray(docs.collect.instruments) ? docs.collect.instruments : [];
+  if (instruments.length) {
+    panels.sources = {
+      title: "Source de chaque cours", rows: { verb: "comptes-sources" },
+      columns: [{ key: "source", title: "Source" }, { key: "instrument", title: "Instrument" }, { key: "classe", title: "Classe" }, { key: "code", title: "Code" }],
+      help: "Un instrument sans source garde le prix que vous saisissez.",
+    };
+    panels.sourceEntry = {
+      kind: "form", title: "Choisir la source d'un cours", submit: { verb: "source-set" }, submitLabel: "Enregistrer et vérifier", wide: true,
+      schema: {
+        type: "object",
+        required: ["instrument", "source"],
+        properties: {
+          instrument: { enum: instruments.map((i) => i.name), title: "Instrument" },
+          source: { enum: Object.keys(LABELS.source), title: "Source" },
+          code: { type: "string", title: "Code", maxLength: 32, description: "Bourse européenne : l'ISIN, 12 caractères (FR…). Crypto : BTC, ou rien si c'est le nom de la ligne. États-Unis : AAPL (seulement si Aqueduc collecte les cours)." },
+          currency: { ...CURRENCY, title: "Devise de cotation", default: undefined, description: "Seulement si le titre ne cote pas en euros à Paris, Amsterdam, Bruxelles ou Lisbonne." },
+        },
+      },
+      ui: { type: "VerticalLayout", elements: [
+        { type: "HorizontalLayout", elements: [control("instrument"), control("source", { labels: LABELS.source })] },
+        { type: "HorizontalLayout", elements: [control("code"), control("currency")] },
+      ] },
+      help: "Le cours trouvé s'affiche aussitôt : comparez-le à celui que vous connaissez. Le premier d'une bourse peut prendre plus d'une minute.",
+    };
+  }
+
   panels.collect = {
     title: "Collecte des cours", rows: { verb: "comptes-collect" }, columns: [{ key: "sujet", title: "Quoi" }, { key: "etat", title: "État" }], wide: false,
-    help: "Pour les instruments rattachés à une source (sources.yaml). Les autres gardent leur prix manuel.",
+    help: "Pour les instruments qui ont une source. Les autres gardent leur prix manuel.",
   };
   panels.collectEntry = {
     kind: "form", title: "Qui collecte les cours ?", submit: { verb: "collect-set" }, submitLabel: "Enregistrer le choix", wide: false,
@@ -715,7 +772,7 @@ export function pageSpec(docs, o = {}) {
     panels,
     tabs: [
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
-      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", "accounts", "accountEntry", "lines", "collect", "collectEntry"] },
+      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", "accounts", "accountEntry", "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
     ],

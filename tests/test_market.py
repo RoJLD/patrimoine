@@ -271,3 +271,63 @@ def test_a_refresh_that_would_change_nothing_saves_nothing(data, web):
 def test_a_first_refresh_freezes_the_groups_positions(data, web):
     web.pair("BTCEUR", 50000.0)
     assert call("snapshot-refresh", data, {}, today=TODAY)["lines"] == 5
+
+
+# --- the source chosen from the page ----------------------------------------------------------------------------------
+
+REAL = "FR0000000010"     # an invented ISIN whose check digit is right
+
+
+def test_a_source_is_set_and_its_price_shown_the_file_typed_by_hand_kept(data, web):
+    (data / "sources.yaml").write_text(
+        "# mine\nsecurities:\n  AAPL: {symbol: AAPL.US, currency: USD}\ncrypto:\nnote: x\n", encoding="utf-8")
+    web.pair("BTCEUR", 50000.0)
+    out = call("source-set", data, {"instrument": "BTC", "venue": "binance", "symbol": ""}, today=TODAY)
+    assert (out["ref"], out["price"], out["currency"], out["price_source"]) == ("binance:BTC/EUR", 50000.0, "EUR", "Binance")
+    assert out["reason"] is None and len(web.asked) == 1      # AAPL's source is not asked
+    assert yaml.safe_load((data / "sources.yaml").read_text(encoding="utf-8")) == {
+        "securities": {"AAPL": {"symbol": "AAPL.US", "currency": "USD"}},
+        "crypto": {"BTC": {"venue": "binance", "symbol": "BTC/EUR"}}, "note": "x"}
+    assert load_sources(data / "sources.yaml").securities["AAPL"].venue == "stooq"
+
+
+def test_an_instrument_has_one_source_or_none(data, web):
+    out = call("source-set", data, {"instrument": "BTC", "venue": "euronext", "symbol": f"par.{REAL}"}, today=TODAY)
+    assert out["price"] is None and out["ref"] in out["reason"]      # saved, and why it has no price
+    said = yaml.safe_load((data / "sources.yaml").read_text(encoding="utf-8"))
+    assert said == {"securities": {"BTC": {"venue": "euronext", "symbol": f"PAR.{REAL}"}}, "crypto": {}}
+    assert call("source-set", data, {"instrument": "BTC", "venue": None}, today=TODAY)["ref"] is None
+    assert load_sources(data / "sources.yaml").securities == {}
+
+
+@pytest.mark.parametrize(("body", "why"), [
+    ({"instrument": "XYZ", "venue": "binance"}, "unknown instrument"),
+    ({"instrument": "BTC", "venue": "kraken", "symbol": "BTC"}, "not 'kraken'"),
+    ({"instrument": "BTC", "venue": ["binance"]}, "price source is"),
+    ({"instrument": "BTC"}, "gives its venue"),
+    ({"instrument": "BTC", "venue": "binance", "symbol": "BTC-EUR"}, "not a crypto's code"),
+    ({"instrument": "CW8", "venue": "euronext", "symbol": "PAR.FR0000000015"}, "check its twelve characters"),
+    ({"instrument": "CW8", "venue": "euronext", "symbol": f"XXX.{REAL}"}, "not a city"),
+    ({"instrument": "CW8", "venue": "stooq", "symbol": "AAPL"}, "its market"),
+    ({"instrument": "CW8", "venue": "stooq", "symbol": "AAPL.US", "currency": "dollar"}, "three letters"),
+])
+def test_a_wrong_source_is_refused_and_the_file_left_as_it_was(data, web, body, why):
+    before = (data / "sources.yaml").read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match=why):
+        call("source-set", data, body, today=TODAY)
+    assert (data / "sources.yaml").read_text(encoding="utf-8") == before and web.asked == []
+
+
+def test_collect_lists_what_may_have_a_source(data):
+    routes(data, crypto={"BTC": {"venue": "binance", "symbol": "BTC/EUR"}, "OLD": {"venue": "binance", "symbol": "OLD/EUR"}})
+    assert call("collect", data)["instruments"] == [
+        {"name": "AAPL", "asset_class": "equity", "ref": None}, {"name": "BTC", "asset_class": "crypto", "ref": "binance:BTC/EUR"},
+        {"name": "CW8", "asset_class": "equity", "ref": None}, {"name": "OLD", "asset_class": None, "ref": "binance:OLD/EUR"}]
+
+
+def test_a_source_chosen_is_told_to_aqueduc(data, web, tmp_path, monkeypatch):
+    monkeypatch.setenv("HUB_DATA", str(tmp_path))
+    (data / "collect.yaml").write_text("v: 1\nmode: delegated\n", encoding="utf-8")
+    call("source-set", data, {"instrument": "CW8", "venue": "euronext", "symbol": f"PAR.{REAL}"}, today=TODAY)
+    wants = json.loads((tmp_path / "patrimoine/shared/wants/marche/cours.json").read_text(encoding="utf-8"))
+    assert wants["refs"] == ["binance:BTC/EUR", f"euronext:PAR.{REAL}"]
