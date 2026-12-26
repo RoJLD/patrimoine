@@ -231,8 +231,8 @@ describe("the runtime's writes", () => {
     const { fetch, calls } = api();
     const rt = runtime({ fetch });
     assert.deepEqual((await rt.call("comptes-collect")).out, [
-      { sujet: "Collecte", etat: "Le grand ETL, sinon Patrimoine" }, { sujet: "Fichier de l'ETL", etat: "écrit le 2026-06-30 à 20:00 UTC" },
-      { sujet: "Cours pris à l'ETL", etat: "AAPL" }, { sujet: "Cours pris par Patrimoine", etat: "BTC" },
+      { sujet: "Collecte", etat: "Aqueduc, sinon Patrimoine" }, { sujet: "Fichier d'Aqueduc", etat: "écrit le 2026-06-30 à 20:00 UTC" },
+      { sujet: "Cours pris à Aqueduc", etat: "AAPL" }, { sujet: "Cours pris par Patrimoine", etat: "BTC" },
     ]);
     const silent = shape.collect({ mode: "delegated", by_etl: [], by_app: ["AAPL"], etl: { used: false, why: "stale" } });
     assert.equal(silent[1].etat, "le fichier de l'ETL est trop ancien");

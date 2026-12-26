@@ -26,7 +26,7 @@ investment advice.
 The engine side of v1 is merged (snapshots and history, the split by currency, loans, income and goals, the
 JSON API below). The hub kit's web app is adopted (`wi-patrimoine-kit-adopt`, merged in #5): its Node server answers one route per
 verb and calls the engine (« The app's server » below). The four pages are in (`wi-patrimoine-pages`, « The pages »
-below); file imports, VCC over the bus and the grand ETL's prices come next.
+below); file imports, VCC over the bus and Aqueduc's prices come next.
 
 Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,
 real estate with its loans, income and goals, on a hub kit web app that calls this engine. The design is
@@ -46,7 +46,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `income` | income received by month, kind and entity (`wi-patrimoine-income-goals`), and every record as entered (`records`) |
 | `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast |
 | `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
-| `collect` | who collects the prices (`mode`), whether the grand ETL's file is used or why not, and the instruments each one serves; never calls a price source |
+| `collect` | who collects the prices (`mode`), whether Aqueduc's file is used or why not, and the instruments each one serves; never calls a price source |
 | `snapshot-add` | reads `{date?, lines?, liabilities?, merge?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price; with `merge: true`, the lines are merged into the snapshot the date starts from (below) |
 | `income-add` | reads one income record `{date, entity_id, kind, amount, currency?, label?}` and appends it to `income.yaml` |
 | `goal-set` | reads one goal `{id, label, target_net_worth_eur, by}` and adds it to `goals.yaml`, or replaces the goal of the same id |
@@ -56,7 +56,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `goal-remove`, `loan-remove` | read `{id}` and remove that goal or loan; the snapshots that froze a loan's liability keep it |
 
 **Who collects the prices** (`wi-patrimoine-etl-prices`): Patrimoine itself, unless `collect.yaml` says `delegated` (the form
-« Qui collecte les cours ? » of the Comptes page). It then reads the file the grand ETL writes in the common folder that
+« Qui collecte les cours ? » of the Comptes page). It then reads the file Aqueduc writes in the common folder that
 the variable `HUB_DATA` names, and asks its own sources for each instrument the file lacks, or for all of them when it is
 missing, too old or unreadable. A price from the ETL is named « ETL (its source) » and keeps the day it is of. The files:
 `docs/formats.md`. Nothing is sent to anyone, and `--offline` keeps the manual prices alone, as before.

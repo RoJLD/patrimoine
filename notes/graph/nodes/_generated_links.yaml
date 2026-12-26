@@ -406,7 +406,7 @@
    anchor: "tests/test_cli.py#tests",
    props: {framework: pytest, cases: 8, covers: [src/patrimoine/cli.py]}}
 - {id: "test:patrimoine:tests/test_collect.py", type: Test, status: active,
-   title: "tests/test_collect.py: Prices collected by Patrimoine or by the grand ETL (wi-patrimoine-etl-prices…",
+   title: "tests/test_collect.py: Prices collected by Patrimoine or by Aqueduc (wi-patrimoine-etl-prices). Inv…",
    anchor: "tests/test_collect.py#tests",
    props: {framework: pytest, cases: 19,
            covers: [src/patrimoine/api.py, src/patrimoine/collect.py, src/patrimoine/formats.py, src/patrimoine/loader.py, src/patrimoine/snapshots.py]}}

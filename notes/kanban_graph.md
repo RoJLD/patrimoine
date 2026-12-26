@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-32 work items: doing 1, todo 5, blocked 1, done 23, dropped 2. Startable now: 5. Cannot proceed: 1.
+32 work items: todo 5, blocked 1, done 24, dropped 2. Startable now: 5. Cannot proceed: 1.
 
 ## Startable now
 
@@ -14,7 +14,6 @@
 
 ## No milestone
 
-- [ ] wi-patrimoine-etl-prices — The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
@@ -32,6 +31,7 @@
 - [x] wi-patrimoine-currency-allocation — Allocation by currency: the consolidated split by each line's price currency
 - [x] wi-patrimoine-data-home — The data home outside the repo: --data, else PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine (PA-4)
 - [x] wi-patrimoine-design — Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)
+- [x] wi-patrimoine-etl-prices — The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)
 - [x] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation
 - [x] wi-patrimoine-history — Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series
 - [x] wi-patrimoine-income-goals — Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)

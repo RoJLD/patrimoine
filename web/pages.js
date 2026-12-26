@@ -10,7 +10,7 @@ export const LABELS = {
   liquidity: { liquid: "Liquide", illiquid: "Illiquide" },
   account_kind: { cto: "CTO", pea: "PEA", crypto_wallet: "Portefeuille crypto", bank: "Banque", real_estate: "Immobilier", loan: "Prêt" },
   income_kind: { dividend: "Dividendes", rent: "Loyers", interest: "Intérêts", other: "Autres" },
-  collect: { own: "Patrimoine", delegated: "Le grand ETL, sinon Patrimoine" },
+  collect: { own: "Patrimoine", delegated: "Aqueduc, sinon Patrimoine" },
   // why the ETL's file is not used (the engine's words, the hub kit's feeds)
   collect_why: {
     "no-root": "aucun dossier commun déclaré (HUB_DATA)", missing: "l'ETL n'a rien déposé", stale: "le fichier de l'ETL est trop ancien",
@@ -117,8 +117,8 @@ export const shape = {
     const rows = [{ sujet: "Collecte", etat: label(LABELS.collect, doc.mode) }];
     if (doc.mode === "delegated") {
       const etl = doc.etl || {};
-      rows.push({ sujet: "Fichier de l'ETL", etat: etl.used ? `écrit le ${String(etl.written_at).slice(0, 10)} à ${String(etl.written_at).slice(11, 16)} UTC` : label(LABELS.collect_why, etl.why) });
-      rows.push({ sujet: "Cours pris à l'ETL", etat: (doc.by_etl || []).join(", ") || "aucun" });
+      rows.push({ sujet: "Fichier d'Aqueduc", etat: etl.used ? `écrit le ${String(etl.written_at).slice(0, 10)} à ${String(etl.written_at).slice(11, 16)} UTC` : label(LABELS.collect_why, etl.why) });
+      rows.push({ sujet: "Cours pris à Aqueduc", etat: (doc.by_etl || []).join(", ") || "aucun" });
     }
     rows.push({ sujet: "Cours pris par Patrimoine", etat: (doc.by_app || []).join(", ") || "aucun" });
     return rows;
@@ -603,7 +603,7 @@ export function pageSpec(docs, o = {}) {
     schema: { type: "object", required: ["mode"], properties: { mode: { enum: ["own", "delegated"], title: "Collecte" } } },
     ui: { type: "VerticalLayout", elements: [control("mode", { labels: LABELS.collect })] },
     value: { mode: docs && docs.collect ? docs.collect.mode : "own" },
-    help: "Le grand ETL reçoit seulement les symboles à suivre, jamais une quantité ni un montant. S'il ne répond pas, Patrimoine reprend sa propre collecte.",
+    help: "Aqueduc reçoit seulement les symboles à suivre, jamais une quantité ni un montant. S'il ne répond pas, Patrimoine reprend sa propre collecte.",
   };
 
   const bilan = ["net", "curve", "classes", "entities", "split", "drift"];

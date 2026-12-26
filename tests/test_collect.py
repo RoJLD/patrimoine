@@ -1,4 +1,4 @@
-"""Prices collected by Patrimoine or by the grand ETL (wi-patrimoine-etl-prices). Invented data only, no network."""
+"""Prices collected by Patrimoine or by Aqueduc (wi-patrimoine-etl-prices). Invented data only, no network."""
 
 import datetime as dt
 import io
@@ -35,9 +35,9 @@ def record(ref="stooq:AAPL.US", **kw):
 
 
 def put(root, records, usage="personal", **kw):
-    path = root / "grand-etl" / "shared" / usage / "marche" / "cours.json"
+    path = root / "etl" / "shared" / usage / "marche" / "cours.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    body = {"v": 1, "topic": "marche/cours", "owner": "grand-etl", "written_at": at(-1), "usage": usage,
+    body = {"v": 1, "topic": "marche/cours", "owner": "etl", "written_at": at(-1), "usage": usage,
             "records": records, **kw}
     path.write_text(json.dumps(body), encoding="utf-8")
     return path
@@ -108,7 +108,7 @@ def test_delegated_takes_the_etls_price_its_name_and_its_day(data, root):
     put(root, [record()])
     src = source(data)
     assert src.unit_price("AAPL") == Money(210.0, "USD")
-    assert src.provenance["AAPL"] == "ETL (Exemple)"
+    assert src.provenance["AAPL"] == "Aqueduc (Exemple)"
     assert src.dates["AAPL"] == (NOW - dt.timedelta(hours=20)).date()
 
 
@@ -217,7 +217,7 @@ def test_a_snapshot_freezes_the_etls_price_with_its_own_day(data, root):
     put(root, [record(), record("binance:BTC/USDT", price=60000.0)])
     call("snapshot-add", data, {})
     line = next(ln for ln in load_snapshots(data)[-1].lines if ln.instrument == "AAPL")
-    assert (line.price, line.price_source, line.price_date) == (210.0, "ETL (Exemple)", (NOW - dt.timedelta(hours=20)).date())
+    assert (line.price, line.price_source, line.price_date) == (210.0, "Aqueduc (Exemple)", (NOW - dt.timedelta(hours=20)).date())
     assert (root / "patrimoine/shared/wants/marche/cours.json").exists()
 
 
