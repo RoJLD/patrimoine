@@ -104,7 +104,8 @@ def _line(ln: dict, day: dt.date, source: PriceSource | None, accounts: set[str]
                             price_source=ln.get("price_source", "manuel"), price_date=pday)
     m = source.unit_price(pos.instrument)
     src = source.provenance.get(pos.instrument, "manuel") if isinstance(source, ProvenanceSource) else "manuel"
-    return SnapshotLine(**pos.model_dump(), price=m.amount, currency=m.currency, price_source=src, price_date=day)
+    of = source.dates.get(pos.instrument, day) if isinstance(source, ProvenanceSource) else day
+    return SnapshotLine(**pos.model_dump(), price=m.amount, currency=m.currency, price_source=src, price_date=of)
 
 
 def capture(group: Group, day: dt.date, source: PriceSource, rates: dict[str, float],

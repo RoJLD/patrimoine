@@ -10,6 +10,12 @@ export const LABELS = {
   liquidity: { liquid: "Liquide", illiquid: "Illiquide" },
   account_kind: { cto: "CTO", pea: "PEA", crypto_wallet: "Portefeuille crypto", bank: "Banque", real_estate: "Immobilier", loan: "Prêt" },
   income_kind: { dividend: "Dividendes", rent: "Loyers", interest: "Intérêts", other: "Autres" },
+  collect: { own: "Patrimoine", delegated: "Le grand ETL, sinon Patrimoine" },
+  // why the ETL's file is not used (the engine's words, the hub kit's feeds)
+  collect_why: {
+    "no-root": "aucun dossier commun déclaré (HUB_DATA)", missing: "l'ETL n'a rien déposé", stale: "le fichier de l'ETL est trop ancien",
+    ahead: "le fichier de l'ETL est daté du futur", "newer-format": "le fichier de l'ETL est d'un format plus récent", invalid: "le fichier de l'ETL est illisible",
+  },
   from: { snapshot: "instantané", "group.yaml": "positions du groupe, prix du jour" },
 };
 
@@ -104,6 +110,17 @@ export const shape = {
         });
       }
     }
+    return rows;
+  },
+  // Who collects the prices, and what the ETL holds: said even when Patrimoine took over, or its silence goes unseen.
+  collect(doc) {
+    const rows = [{ sujet: "Collecte", etat: label(LABELS.collect, doc.mode) }];
+    if (doc.mode === "delegated") {
+      const etl = doc.etl || {};
+      rows.push({ sujet: "Fichier de l'ETL", etat: etl.used ? `écrit le ${String(etl.written_at).slice(0, 10)} à ${String(etl.written_at).slice(11, 16)} UTC` : label(LABELS.collect_why, etl.why) });
+      rows.push({ sujet: "Cours pris à l'ETL", etat: (doc.by_etl || []).join(", ") || "aucun" });
+    }
+    rows.push({ sujet: "Cours pris par Patrimoine", etat: (doc.by_app || []).join(", ") || "aucun" });
     return rows;
   },
   // Immobilier: the real-estate lines (a property's value with its date), then the loans.
@@ -219,6 +236,9 @@ export const body = {
   goal(d) {
     return { id: String(d.id).trim(), label: String(d.label).trim(), target_net_worth_eur: money(d.target), by: d.by };
   },
+  collect(d) {
+    return { mode: d.mode };
+  },
   // A removal: the record itself (an income record has no id: the form's choice carries it as JSON), or an id.
   incomeRecord(d) {
     return JSON.parse(String(d.record));
@@ -250,6 +270,7 @@ const READS = {
   "bilan-drift": [["allocation"], (a) => shape.drift(a)],
   "comptes-accounts": [["accounts"], (d) => shape.accounts(d)],
   "comptes-lines": [["accounts"], (d) => shape.lines(d)],
+  "comptes-collect": [["collect"], (d) => shape.collect(d)],
   "immo-properties": [["accounts"], (d) => shape.properties(d)],
   "immo-loans": [["loans", "accounts"], (l, a) => shape.loans(l, Object.fromEntries((a.entities || []).map((e) => [e.id, e.name])))],
   "immo-curve": [["loans?schedule=1"], (l) => shape.loanCurve(l)],
@@ -266,6 +287,7 @@ const WRITES = {
   "loan-set": ["loan-set", body.loan],
   "income-add": ["income-add", body.income],
   "goal-set": ["goal-set", body.goal],
+  "collect-set": ["collect-set", body.collect],
   "income-remove": ["income-remove", body.incomeRecord],
   "goal-remove": ["goal-remove", body.byId],
   "loan-remove": ["loan-remove", body.byId],
@@ -347,7 +369,7 @@ function control(name, options) {
 const CURRENCY = { type: "string", title: "Devise", pattern: "^[A-Za-z]{3}$", default: "EUR", description: "Code à trois lettres (EUR, USD…)." };
 
 // The page from the engine's answers the forms choose from: docs.accounts (the entities and accounts), docs.income
-// (its records), docs.goals and docs.loans (their ids), each null when it could not be read. `problem` is the
+// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), each null when it could not be read. `problem` is the
 // engine's failure when the accounts could not be read: the page then says so and keeps its panels. The page is
 // built again after each write (web/app.js), so these choices follow what was added or removed.
 export function pageSpec(docs, o = {}) {
@@ -572,6 +594,18 @@ export function pageSpec(docs, o = {}) {
     "Retire le prêt de loans.yaml. Les instantanés qui ont figé ce passif le gardent ; les autres ne le comptent plus.");
   panels.goalRemove = removal("Supprimer un objectif", "id", goalEnum, "goal-remove", "Retire l'objectif de goals.yaml.");
 
+  panels.collect = {
+    title: "Collecte des cours", rows: { verb: "comptes-collect" }, columns: [{ key: "sujet", title: "Quoi" }, { key: "etat", title: "État" }], wide: false,
+    help: "Pour les instruments rattachés à une source (sources.yaml). Les autres gardent leur prix manuel.",
+  };
+  panels.collectEntry = {
+    kind: "form", title: "Qui collecte les cours ?", submit: { verb: "collect-set" }, submitLabel: "Enregistrer le choix", wide: false,
+    schema: { type: "object", required: ["mode"], properties: { mode: { enum: ["own", "delegated"], title: "Collecte" } } },
+    ui: { type: "VerticalLayout", elements: [control("mode", { labels: LABELS.collect })] },
+    value: { mode: docs && docs.collect ? docs.collect.mode : "own" },
+    help: "Le grand ETL reçoit seulement les symboles à suivre, jamais une quantité ni un montant. S'il ne répond pas, Patrimoine reprend sa propre collecte.",
+  };
+
   const bilan = ["net", "curve", "classes", "entities", "split", "drift"];
   if (o.problem) {
     panels.setup = {
@@ -588,7 +622,7 @@ export function pageSpec(docs, o = {}) {
     panels,
     tabs: [
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
-      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", "accounts", "lines"] },
+      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", "accounts", "lines", "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
     ],

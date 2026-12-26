@@ -25,7 +25,7 @@ const get = (query = "") => ({ method: "GET", query: new URLSearchParams(query) 
 describe("the routes", () => {
   it("are the health route and one per engine verb, the writes the POSTs", () => {
     assert.deepEqual(ROUTES.map((r) => r.path), ["/api/health", ...VERBS.map((v) => `/api/${v}`)]);
-    const writes = ["snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove"];
+    const writes = ["snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set"];
     assert.deepEqual(ROUTES.filter((r) => r.method === "POST").map((r) => r.verb), writes);
     assert.deepEqual([...WRITES], writes);
   });
@@ -100,7 +100,7 @@ describe("snapshot-add", () => {
     assert.equal(calls.length, 0);
   });
 
-  for (const verb of ["income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove"] as const) {
+  for (const verb of ["income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set"] as const) {
     it(`${verb} is a write of the same shape: POST, its body on stdin, a GET refused`, async () => {
       const { engine, calls } = recorder();
       const res = await handleApi(engine, route(`/api/${verb}`), post('{ "id": "g1" }'));

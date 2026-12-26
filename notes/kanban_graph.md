@@ -2,25 +2,28 @@
 
 # Work board (generated from the graph)
 
-30 work items: todo 4, blocked 2, done 22, dropped 2. Startable now: 4. Cannot proceed: 2.
+32 work items: doing 1, todo 5, blocked 1, done 23, dropped 2. Startable now: 5. Cannot proceed: 1.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
+- [ ] wi-patrimoine-kit-catch-up — The kit's catch-up: the page's own tests in tests/pwa.test.ts expect the template's page and fail on Patrimoine's; lint skips .venv
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
+- [ ] wi-patrimoine-etl-prices — The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
+- [ ] wi-patrimoine-kit-catch-up — The kit's catch-up: the page's own tests in tests/pwa.test.ts expect the template's page and fail on Patrimoine's; lint skips .venv  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
-- [ ] wi-patrimoine-etl-prices — The grand ETL's etl/prix/titre as the first price source, the mapped live sources as the fallback (PA-2 follow-up)  ← external: the grand ETL does not publish etl/prix/titre yet (its unification item is blocked)
 - [ ] wi-patrimoine-vcc-source — VCC (the owner's portfolio tool) as a source: its retained portfolio state read over the hub's bus (the topic named in the data folder's config)  ← external: VCC does not publish its retained portfolio state on the bus yet (its kit has no bus): an item of VCC's backlog
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
+- [x] wi-patrimoine-alone — Patrimoine installs, updates and opens without the hub, and links to it with its data where it is
 - [x] wi-patrimoine-api — The engine's JSON API for the app's server: python -m patrimoine api summary|history|allocation|loans|income|goals|snapshot-add
 - [x] wi-patrimoine-brain — Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in the owner's private brain, CI writing the audit's reports
 - [x] wi-patrimoine-cfo-proposal — Rebalancing proposal from the declared target: drift-ranked legs, latent tax as annotation, illiquidity caveat, CLI propose

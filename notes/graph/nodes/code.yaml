@@ -19,3 +19,5 @@
    title: web/app.js}
 - {id: "code:patrimoine:web/index.html", type: CodeRef, status: active,
    title: web/index.html}
+- {id: "code:patrimoine:src/patrimoine/collect.py", type: CodeRef, status: active,
+   title: src/patrimoine/collect.py}
