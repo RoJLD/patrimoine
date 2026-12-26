@@ -98,3 +98,4 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 
 - wi-patrimoine-etl-prices: collect.yaml, the feed read with the own sources behind it, the Comptes page's form;
   nothing writes the feed yet, tried on invented data
+- The ETL's folder is now `etl`, its role, and the app calls the project by its new name, Aqueduc.

@@ -1,8 +1,8 @@
-"""Who collects the prices: Patrimoine itself (``own``, the default), or the Grand ETL (``delegated``), Patrimoine's
+"""Who collects the prices: Patrimoine itself (``own``, the default), or Aqueduc (``delegated``), Patrimoine's
 own sources taking over for whatever it lacks (wi-patrimoine-etl-prices).
 
 The setting is ``collect.yaml`` in the data home. Delegated, the prices come from a file the ETL writes in the common
-folder that ``HUB_DATA`` names, ``grand-etl/shared/<open|personal>/marche/cours.json``: no service is called. This reads
+folder that ``HUB_DATA`` names, ``etl/shared/<open|personal>/marche/cours.json``: no service is called. This reads
 that format as the hub kit's ``@hub/web-kit/feeds`` does. What Patrimoine asks for goes to its own side of that folder,
 ``patrimoine/shared/wants/marche/cours.json``: public references of ``sources.yaml`` alone, never a quantity, an amount
 or an account.
@@ -27,7 +27,7 @@ from .valuation import Money
 
 ENV = "HUB_DATA"
 TOPIC = "marche/cours"
-OWNER = "grand-etl"
+OWNER = "etl"
 MODES = ("own", "delegated")
 FEED_VERSION = 1
 FEED_MAX_BYTES = 32 * 1024 * 1024
@@ -188,7 +188,7 @@ class FeedPriceSource:
     def origin(self, instrument: str) -> tuple[str, dt.date]:
         """Who gave the price, and the day it is of: not today's when the market has closed since."""
         p = self._found(instrument)
-        return f"ETL ({p['source']})", p["at"].date()
+        return f"Aqueduc ({p['source']})", p["at"].date()
 
     def serves(self, instrument: str) -> bool:
         try:

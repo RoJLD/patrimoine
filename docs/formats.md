@@ -36,10 +36,10 @@ against its format's model, writes `v: 1` and the whole file atomically, and kee
 written, their unknown keys included; the file's YAML comments are not kept. A file of a higher `v` is refused, never
 overwritten. No format changed: no field was added.
 
-Two more files are exchanged with the grand ETL, in the common folder `HUB_DATA` names, never in the data home
+Two more files are exchanged with Aqueduc, in the common folder `HUB_DATA` names, never in the data home
 (`patrimoine.collect`):
 
-- read, `grand-etl/shared/open/marche/cours.json` and `grand-etl/shared/personal/marche/cours.json`, the hub kit's feed
+- read, `etl/shared/open/marche/cours.json` and `etl/shared/personal/marche/cours.json`, the hub kit's feed
   format 1: `v`, `topic`, `owner`, `written_at`, `usage`, `records`. A record used here has `ref`, `price` (a positive
   number), `currency`, `source`, `event_time` and `available_time` (UTC), and the contract's ids; one that lacks a key, or
   whose price is more than 7 days old, is left out alone. A file of a higher `v`, or written more than 48 hours ago, is
