@@ -2,22 +2,25 @@
 
 # Work board (generated from the graph)
 
-34 work items: doing 2, todo 4, done 26, dropped 2. Startable now: 4. Cannot proceed: 0.
+36 work items: doing 1, todo 6, done 27, dropped 2. Startable now: 6. Cannot proceed: 0.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud
+- [ ] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
+- [ ] wi-patrimoine-missing-price — The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
-- [ ] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab  ← doing
 - [ ] wi-patrimoine-vcc-source — Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
+- [ ] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
+- [ ] wi-patrimoine-missing-price — The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
@@ -32,6 +35,7 @@
 - [x] wi-patrimoine-design — Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)
 - [x] wi-patrimoine-etl-prices — The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)
 - [x] wi-patrimoine-euronext-closes — Closing prices from Euronext's free trade files, by ISIN, without a key
+- [x] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab
 - [x] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation
 - [x] wi-patrimoine-history — Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series
 - [x] wi-patrimoine-income-goals — Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)

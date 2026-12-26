@@ -206,9 +206,10 @@
            theme: prices, created: "2026-12-26",
            size_reason: "one source, one optional key of sources.yaml, a cache", size: M, pr: "patrimoine #23",
            done: "2026-12-26 venue euronext in sources.yaml, own reading with a cache, same reference asked to Aqueduc; tests green, three titles read for real"}}
-- {id: wi-patrimoine-first-start, type: WorkItem, status: doing,
+- {id: wi-patrimoine-first-start, type: WorkItem, status: done,
    title: "A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab",
    props: {priority: P2,
            priority_reason: "a new person could not start: every request failed on a missing group.yaml",
            theme: data, created: "2026-12-26", repo: patrimoine,
-           size_reason: "one engine verb, two forms and their tests", size: M}}
+           size_reason: "one engine verb, two forms and their tests", size: M, pr: "patrimoine #26",
+           done: "2026-12-26 From an empty data folder, the page asks for a name and a first account, then gives the balance; tried in a browser"}}
