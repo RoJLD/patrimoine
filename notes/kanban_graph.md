@@ -2,20 +2,18 @@
 
 # Work board (generated from the graph)
 
-38 work items: todo 4, done 32, dropped 2. Startable now: 4. Cannot proceed: 0.
+38 work items: todo 3, done 33, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
-- [ ] wi-patrimoine-refresh — Refresh to today's prices: a button on the Bilan retakes the latest snapshot with the prices and rates of now
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
-- [ ] wi-patrimoine-refresh — Refresh to today's prices: a button on the Bilan retakes the latest snapshot with the prices and rates of now  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
@@ -47,6 +45,7 @@
 - [x] wi-patrimoine-optimizer — Declarative risk-budget optimizer (inverse-vol diagonal, sensitivity band), CLI optimize
 - [x] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs
 - [x] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green
+- [x] wi-patrimoine-refresh — Refresh to today's prices: a button on the Bilan retakes the latest snapshot with the prices and rates of now
 - [x] wi-patrimoine-risk-guardrails — Declared risk guardrails: allocation limits vs consolidated allocation, worst breach, CLI risk
 - [x] wi-patrimoine-vcc-source — Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there
 - [ ] ~~wi-patrimoine-debt — The scout's deferred debt: what brain audit --diff lists that a PR could not fix~~
