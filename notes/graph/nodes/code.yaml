@@ -21,3 +21,9 @@
    title: web/index.html}
 - {id: "code:patrimoine:src/patrimoine/collect.py", type: CodeRef, status: active,
    title: src/patrimoine/collect.py}
+- {id: "code:patrimoine:src/patrimoine/sources/euronext.py", type: CodeRef, status: active,
+   title: src/patrimoine/sources/euronext.py}
+- {id: "code:patrimoine:src/patrimoine/sources/securities.py", type: CodeRef, status: active,
+   title: src/patrimoine/sources/securities.py}
+- {id: "code:patrimoine:src/patrimoine/loader.py", type: CodeRef, status: active,
+   title: src/patrimoine/loader.py}

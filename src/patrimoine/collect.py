@@ -164,7 +164,7 @@ def wanted(routes) -> dict[str, tuple[str, str | None]]:
     """Each instrument of ``sources.yaml``: the public reference asked for, and the currency it must be in."""
     refs: dict[str, tuple[str, str | None]] = {k: (f"{r.venue}:{r.symbol}", None) for k, r in routes.crypto.items()}
     for k, r in routes.securities.items():
-        refs.setdefault(k, (f"stooq:{r.symbol}", r.currency))
+        refs.setdefault(k, (f"{r.venue}:{r.symbol}", r.currency))
     return refs
 
 

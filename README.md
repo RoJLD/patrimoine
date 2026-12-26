@@ -171,8 +171,12 @@ positions, account names and amounts live only in the git-ignored `data/` folder
 Beyond manual prices, an instrument can be routed to a live source via a
 git-ignored `data/sources.yaml`:
 
-- **Securities** route to Stooq's keyless CSV endpoint. The price served is
-  the **last-available EOD / delayed close, not real-time**.
+- **Securities** route to a venue. `euronext` (Paris, Amsterdam, Brussels, Lisbon) reads the trades Euronext
+  publishes free of charge, for the owner's use: `{venue: euronext, symbol: PAR.<ISIN>}`, `AMS.`, `BRU.` or `LIS.`
+  for the other cities. The price is the **last close**, with its day; a day still trading is not one.
+  Its closes are kept in the data home's `cache/` until the next trading day is over.
+- Without a venue, a security routes to Stooq's keyless CSV endpoint (`{symbol: AAPL.US}`), which others report
+  closed since October 2026: such a title then fails loud, unless Aqueduc has it.
 - **Crypto** routes to a pinned spot venue+symbol (e.g. `binance:BTC/USDT`).
   Live crypto quoting needs the optional `live` extra
   (`pip install -e '.[live]'`); without it, a crypto-routed instrument
@@ -180,7 +184,7 @@ git-ignored `data/sources.yaml`:
 
 Running any command without `--offline` prints per-instrument
 **provenance** (which source actually priced each instrument: `crypto`,
-`securities`, or `manuel`). An instrument that is mapped in `sources.yaml`
+`Euronext`, `securities` for Stooq, or `manuel`). An instrument that is mapped in `sources.yaml`
 but whose live source cannot produce a price **fails loud** — it never
 falls back to a stale or substitute value. Only *unmapped* instruments
 fall through to the manual `prices.yaml`.

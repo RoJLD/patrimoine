@@ -5,11 +5,20 @@ from dataclasses import dataclass
 
 from ..valuation import Money, PriceUnavailable
 
+# Where a security's close is read, and the currency it is in when the route does not say.
+VENUES = {"stooq": "USD", "euronext": "EUR"}
+
 
 @dataclass(frozen=True)
-class StooqRoute:
+class SecurityRoute:
     symbol: str
-    currency: str = "USD"
+    currency: str = ""
+    venue: str = "stooq"
+
+    def __post_init__(self) -> None:
+        if self.venue not in VENUES:
+            raise ValueError(f"securities: the venue is one of {', '.join(VENUES)}, not {self.venue!r}")
+        object.__setattr__(self, "currency", self.currency or VENUES[self.venue])
 
 
 def _parse_close(text: str, symbol: str) -> float:
@@ -41,7 +50,7 @@ class StooqSecuritiesSource:
     """Last-available EOD / delayed close from Stooq's keyless CSV (NOT real-time).
     `fetch_csv` is injected so tests never hit the network."""
 
-    def __init__(self, routes: dict[str, StooqRoute], fetch_csv: Callable[[str], str] = stooq_fetch) -> None:
+    def __init__(self, routes: dict[str, SecurityRoute], fetch_csv: Callable[[str], str] = stooq_fetch) -> None:
         self._routes = routes
         self._fetch_csv = fetch_csv
 

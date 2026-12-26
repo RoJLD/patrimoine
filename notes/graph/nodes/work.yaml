@@ -199,3 +199,10 @@
    props: {priority: P2, priority_reason: "the owner asked for it on 2026-12-25", theme: app, created: "2026-12-25",
            done: "2026-12-25 setup.mjs takes the kit kit.json names and makes .venv; tools/app.mjs opens, updates with the data home copied and a way back, links and unlinks; tried whole on Linux with invented data, not on Windows",
            size_reason: "setup.mjs, the kit's commit in kit.json, the engine's .venv, their tests", size: M}}
+- {id: wi-patrimoine-euronext-closes, type: WorkItem, status: done,
+   title: "Closing prices from Euronext's free trade files, by ISIN, without a key",
+   props: {priority: P1,
+           priority_reason: "Stooq's keyless address is reported closed since October 2026: no share is priced",
+           theme: prices, created: "2026-12-26",
+           size_reason: "one source, one optional key of sources.yaml, a cache", size: M, pr: "patrimoine #23",
+           done: "2026-12-26 venue euronext in sources.yaml, own reading with a cache, same reference asked to Aqueduc; tests green, three titles read for real"}}

@@ -166,3 +166,25 @@ one mapped, letter for letter, since GBp is a hundredth of GBP.
 - Leaves open: the exchange rates, still fx.yaml; the bus topic etl/prix/titre, which may announce a file
 
 **Revisit if.** the ETL writes a price more often than once a day, or an instrument needs two sources compared
+
+## 2026-12-26 — A security may be priced at Euronext's close, read in its free trade files
+
+**Context.** Stooq's keyless address, the only source of shares here, is reported closed since October 2026, and its
+key asks for a CAPTCHA. European law has Euronext publish its trades free of charge, fifteen minutes late.
+
+**Decision.** A security of sources.yaml may say venue: euronext, with the city and the ISIN as its symbol; without a
+venue it stays Stooq's. The close is the last ordinary trade of a day that is over. Patrimoine reads the files by
+itself, and asks Aqueduc for the same reference when collection is delegated. The closes are kept in the data home's
+cache until another trading day is over.
+
+**Scope.** the optional key venue of a security in sources.yaml and the cache file euronext v1; for the owner's own
+use
+
+**Why.** It is official, needs no key or account, and its terms put no restriction on use, only on distribution. A
+page asks for prices each time it opens: without the kept closes it would fetch several megabytes each time.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an import gives its own prices)
+- Leaves open: Frankfurt, Zurich, Copenhagen and the United States; whether Stooq's venue is removed
+
+**Revisit if.** Euronext changes its files or its terms, or refuses programs
