@@ -1,5 +1,6 @@
-- {id: wi-patrimoine-cost-kept, type: WorkItem, status: doing,
+- {id: wi-patrimoine-cost-kept, type: WorkItem, status: done,
    title: "A line changed from the page keeps what it cost: the merge dropped cost_basis",
    props: {priority: P1, priority_reason: "a loss of the owner's data, and Valeur contre cours reads the unit cost",
            theme: data, created: "2026-12-26", repo: patrimoine, size_reason: "the merge, one field and their tests",
-           size: S}}
+           size: S, pr: "patrimoine #28",
+           done: "2026-12-26 Kept with the quantity, reduced after a sale, asked for after a purchase; tried in a browser"}}
