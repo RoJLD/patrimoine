@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-33 work items: todo 4, blocked 1, done 26, dropped 2. Startable now: 4. Cannot proceed: 1.
+34 work items: doing 1, todo 4, blocked 1, done 26, dropped 2. Startable now: 4. Cannot proceed: 1.
 
 ## Startable now
 
@@ -13,6 +13,7 @@
 
 ## No milestone
 
+- [ ] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
