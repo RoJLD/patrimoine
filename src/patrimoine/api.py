@@ -17,6 +17,7 @@ from typing import IO
 from pydantic import ValidationError
 
 from .allocation import compute_drift
+from .collect import common_root, load_mode, read_feed, set_mode, status, write_wants
 from .consolidate import ConsolidatedReport, consolidate
 from .entries import (
     add_income,
@@ -29,7 +30,7 @@ from .entries import (
     set_loan,
 )
 from .income import load_goals, load_income, monthly, progress
-from .loader import load_fx, load_group, load_target
+from .loader import SourceRoutes, load_fx, load_group, load_sources, load_target
 from .loans import load_loans
 from .model import AssetClass, Group, Liability
 from .snapshots import Snapshot, capture, history, load_snapshots, save_snapshot, value
@@ -78,7 +79,7 @@ def _latest(data: Path, group: Group, root: str, offline: bool, today: dt.date) 
         g = group.model_copy(update={"liabilities": list(group.liabilities)
                                      + [ln.as_liability(today) for ln in loans if ln.id not in listed]})
     report = consolidate(g, root, source, load_fx(data / "fx.yaml"))
-    prov = ({k: {"source": v, "date": today.isoformat()} for k, v in source.provenance.items()}
+    prov = ({k: {"source": v, "date": source.dates.get(k, today).isoformat()} for k, v in source.provenance.items()}
             if isinstance(source, ProvenanceSource) else
             {p.instrument: {"source": "manuel", "date": today.isoformat()} for p in group.positions})
     return report, {"as_of": today.isoformat(), "from": "group.yaml", "provenance": prov}
@@ -211,6 +212,8 @@ def _snapshot_add(c: Ctx) -> dict:
     source = _source(c.data, c.offline) if needs_source else None
     snap = capture(c.group, day, source, rates, lines=lines, liabilities=_frozen_liabilities(c, body, base, loans))
     path = save_snapshot(c.data, snap)
+    if load_mode(c.data) == "delegated":
+        _tell_etl(c.data, "delegated")  # sources.yaml may name new instruments since
     r = value(c.group, snap, c.root, loans)
     return {"date": day.isoformat(), "file": path.relative_to(c.data).as_posix(), "lines": len(snap.lines),
             "merged_into": base.date.isoformat() if base else None,
@@ -265,13 +268,44 @@ def _loan_set(c: Ctx) -> dict:
     return {**set_loan(c.data, c.group, _body(c)), "note": NOTE}
 
 
+def _routes(data: Path) -> SourceRoutes:
+    path = data / "sources.yaml"
+    return load_sources(path) if path.exists() else SourceRoutes(securities={}, crypto={})
+
+
+def _tell_etl(data: Path, mode: str) -> bool:
+    """What to collect, written for the ETL; False when the common folder is not there or refuses it: Patrimoine
+    then prices by itself, so nothing else fails."""
+    root = common_root()
+    if root is None:
+        return False
+    try:
+        write_wants(root, _routes(data) if mode == "delegated" else SourceRoutes(securities={}, crypto={}))
+    except OSError:
+        return False
+    return True
+
+
+def _collect(c: Ctx) -> dict:
+    """Who collects the prices, and what the ETL's file holds of them. Calls no price source."""
+    mode = load_mode(c.data)
+    return {**status(mode, _routes(c.data), read_feed(common_root()) if mode == "delegated" else None), "note": NOTE}
+
+
+def _collect_set(c: Ctx) -> dict:
+    """The setting written, and what to collect told to the ETL (nothing left to collect once it is ``own``)."""
+    told = _tell_etl(c.data, set_mode(c.data, _body(c)))
+    return {**_collect(c), "told": told}
+
+
 HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "loans": _loans,
-            "income": _income, "goals": _goals, "accounts": _accounts, "snapshot-add": _snapshot_add,
-            "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set,
+            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect, "snapshot-add": _snapshot_add,
+            "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set, "collect-set": _collect_set,
             "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
             "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
             "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
-WRITES = ("snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove")
+WRITES = ("snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove",
+          "collect-set")
 VERBS = tuple(HANDLERS)
 
 

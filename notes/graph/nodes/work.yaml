@@ -155,11 +155,11 @@
    props: {priority: P2, theme: data, created: "2026-12-09",
            external_blocker: "VCC does not publish its retained portfolio state on the bus yet (its kit has no bus): an item of VCC's backlog",
            size_reason: "a bus subscriber and its mapping to accounts", size: M}}
-- {id: wi-patrimoine-etl-prices, type: WorkItem, status: blocked,
-   title: "The grand ETL's etl/prix/titre as the first price source, the mapped live sources as the fallback (PA-2 follow-up)",
-   props: {priority: P3, theme: prices, created: "2026-12-09",
-           external_blocker: "the grand ETL does not publish etl/prix/titre yet (its unification item is blocked)",
-           size_reason: "a subscriber as the first price source", size: M}}
+- {id: wi-patrimoine-etl-prices, type: WorkItem, status: doing,
+   title: "The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)",
+   props: {priority: P1, theme: prices, created: "2026-12-09", size_reason: "a subscriber as the first price source",
+           size: M, priority_reason: "the first app to read the grand ETL (the owner, 2026-12-26)",
+           left: "the merge; the ETL's own writer of the prices is not this repo's"}}
 - {id: spec-patrimoine-consolidation, type: Spec, status: active,
    title: "Consolidation walking skeleton: multi-entity model, valuation, consolidated balance",
    anchor: "docs/specs/2026-08-10-patrimoine-consolidation-walking-skeleton-design.md#patrimoine-tranche-1-consolidation-le-squelette-qui-marche"}

@@ -140,3 +140,29 @@ page.
 - `wi-patrimoine-imports`: compatible (an imported income record is removed the same way, by its content)
 
 **Revisit if.** income records need an id (a v2 of the format); the kit's server sets its own cache policy
+
+## 2026-12-26 — The prices come from Patrimoine's own sources or from the grand ETL's file, as a setting says
+
+**Context.** The grand ETL is to collect market prices for several apps, Patrimoine among them. Its owner decided on
+2026-12-26 that an app keeps its own collection and may hand it to the ETL by a setting, with an automatic return to
+its own.
+
+**Decision.** collect.yaml (format collect v1) says own, the default, or delegated. Delegated, the ETL's price comes
+first in the source sweep and the mapped live sources stay behind it, asked for each instrument the ETL lacks; a
+mapped instrument that nobody prices still fails loud. The ETL is read as a file of the common folder HUB_DATA names,
+in the hub kit's feed format 1, never as a service. A price keeps the ETL's source name and the day it is of.
+patrimoine api gains collect (a read) and collect-set (a write), and the app writes the public references of
+sources.yaml for the ETL, nothing of the positions.
+
+**Scope.** the format collect v1, the two verbs, the reading of the feed format 1 and the list of references
+
+**Why.** The figures must not depend on another program: the fallback is the code that ran before. A price given with
+its own day is honest over a weekend, where the day of asking would make it look fresh. The currency must match the
+one mapped, letter for letter, since GBp is a hundredth of GBP.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an import gives its own prices)
+- `wi-patrimoine-vcc-source`: compatible (positions, not prices)
+- Leaves open: the exchange rates, still fx.yaml; the bus topic etl/prix/titre, which may announce a file
+
+**Revisit if.** the ETL writes a price more often than once a day, or an instrument needs two sources compared

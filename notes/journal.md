@@ -93,3 +93,8 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - wi-patrimoine-alone done: kit.json names the kit's commit, setup.mjs takes it out of git and makes .venv,
   tools/app.mjs opens, updates, links and unlinks
 - Verified on Linux with invented data: a broken update put the code and the data home back; Windows not tried
+
+## 2026-12-26 — The prices from the grand ETL, by a setting
+
+- wi-patrimoine-etl-prices: collect.yaml, the feed read with the own sources behind it, the Comptes page's form;
+  nothing writes the feed yet, tried on invented data

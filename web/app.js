@@ -8,17 +8,17 @@ const host = document.getElementById("app");
 
 let handle = null;
 
-// The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans),
+// The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans, the collection's setting),
 // read through the runtime, so the panels reading the same verbs share the answers.
 // `done` ({verb}): the write just made, whose outcome is written again in its form's status line once the page is
 // built again (the old one, and its message, are gone).
 async function draw(rt, tab, done) {
   const read = (path) => rt.doc(path).catch((e) => ({ failed: e && e.message ? e.message : String(e) }));
-  const [accounts, income, goals, loans] = await Promise.all(["accounts", "income", "goals", "loans"].map(read));
+  const [accounts, income, goals, loans, collect] = await Promise.all(["accounts", "income", "goals", "loans", "collect"].map(read));
   const ok = (d) => (d && !d.failed ? d : null);
   const problem = accounts && accounts.failed ? accounts.failed : null;
   const y = globalThis.scrollY;
-  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans) }, { problem });
+  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect) }, { problem });
   handle = hubui.page(host, spec, { rt, tab });
   host.removeAttribute("aria-busy");
   if (y) handle.ready.then(() => globalThis.scrollTo(0, y));

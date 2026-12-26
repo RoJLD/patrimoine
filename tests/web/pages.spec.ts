@@ -50,8 +50,10 @@ const INCOME = { verb: "income", months: [{ month: "2026-03", total_eur: 645, by
 const GOALS = { verb: "goals", goals: [{ id: "g1", label: "Cible", target_net_worth_eur: 200000, by: "2027-06-30", net_worth_eur: 151000, gap_eur: 49000,
   months_left: 12, reached: false, monthly_amount_eur: 4083.33, monthly_rate: 0.023777 }] };
 
+const COLLECT = { verb: "collect", mode: "delegated", mapped: 2, by_etl: ["AAPL"], by_app: ["BTC"], etl: { used: true, why: null, written_at: "2026-06-30T20:00:00Z" } };
+
 const API: Record<string, unknown> = {
-  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS,
+  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT,
 };
 
 interface Call { url: string; method: string; body?: unknown }
@@ -89,7 +91,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-line", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "property-value"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-line", "collect-set", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "property-value"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
@@ -223,6 +225,22 @@ describe("the runtime's writes", () => {
       { date: "2026-03-20", entite: "Alex", type: "Dividendes", montant: 45, devise: "EUR", libelle: "" },
       { date: "2026-03-05", entite: "SCI", type: "Loyers", montant: 1000, devise: "EUR", libelle: "Loyer" },
     ]);
+  });
+
+  it("say who collects the prices, and why Patrimoine took over", async () => {
+    const { fetch, calls } = api();
+    const rt = runtime({ fetch });
+    assert.deepEqual((await rt.call("comptes-collect")).out, [
+      { sujet: "Collecte", etat: "Le grand ETL, sinon Patrimoine" }, { sujet: "Fichier de l'ETL", etat: "écrit le 2026-06-30 à 20:00 UTC" },
+      { sujet: "Cours pris à l'ETL", etat: "AAPL" }, { sujet: "Cours pris par Patrimoine", etat: "BTC" },
+    ]);
+    const silent = shape.collect({ mode: "delegated", by_etl: [], by_app: ["AAPL"], etl: { used: false, why: "stale" } });
+    assert.equal(silent[1].etat, "le fichier de l'ETL est trop ancien");
+    assert.deepEqual(shape.collect({ mode: "own", by_etl: [], by_app: [] }).map((r: { etat: string }) => r.etat), ["Patrimoine", "aucun"]);
+    await rt.call("collect-set", { mode: "own" });
+    assert.deepEqual(calls.at(-1), { url: "/api/collect-set", method: "POST", body: { mode: "own" } });
+    const form = (docs: unknown) => (pageSpec(docs).panels as Record<string, { value: { mode: string } }>).collectEntry?.value.mode;
+    assert.deepEqual([form({ collect: COLLECT }), form(null)], ["delegated", "own"]);
   });
 
   it("say a refused write in the form's own words", async () => {

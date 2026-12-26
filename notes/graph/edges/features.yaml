@@ -3,6 +3,7 @@
 
 # 2026-12-10: feat-patrimoine-app-api (brain features)
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/api.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/collect.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/entries.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/cli.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/server/api.ts", type: implemented_by}

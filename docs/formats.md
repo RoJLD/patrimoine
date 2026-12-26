@@ -17,6 +17,7 @@ format, listed below with its version. The rule is tolerant readers, strict writ
 | loans | `<data>/loans.yaml` | `v: 1` (`patrimoine.loans.Loan`) | kept on read | refused |
 | income | `<data>/income.yaml` | `v: 1` (`patrimoine.income.IncomeRecord`) | kept on read | refused |
 | goals | `<data>/goals.yaml` | `v: 1` (`patrimoine.income.Goal`) | kept on read | refused |
+| collect | `<data>/collect.yaml` | `v: 1` (`patrimoine.collect`: `mode`, `own` or `delegated`) | kept on read and on write | refused, never overwritten |
 
 The snapshots, their history and the loans are `wi-patrimoine-history` and `wi-patrimoine-loans`; income and goals
 `wi-patrimoine-income-goals` (`spec-patrimoine-app-v1` §6), all four merged in #3. `<data>` is the data home (`patrimoine.datahome`): `--data`, else `PATRIMOINE_DATA`, else
@@ -34,3 +35,14 @@ id), `goal-remove` and `loan-remove` (by `id`). Each checks its entry
 against its format's model, writes `v: 1` and the whole file atomically, and keeps the other entries as they were
 written, their unknown keys included; the file's YAML comments are not kept. A file of a higher `v` is refused, never
 overwritten. No format changed: no field was added.
+
+Two more files are exchanged with the grand ETL, in the common folder `HUB_DATA` names, never in the data home
+(`patrimoine.collect`):
+
+- read, `grand-etl/shared/open/marche/cours.json` and `grand-etl/shared/personal/marche/cours.json`, the hub kit's feed
+  format 1: `v`, `topic`, `owner`, `written_at`, `usage`, `records`. A record used here has `ref`, `price` (a positive
+  number), `currency`, `source`, `event_time` and `available_time` (UTC), and the contract's ids; one that lacks a key, or
+  whose price is more than 7 days old, is left out alone. A file of a higher `v`, or written more than 48 hours ago, is
+  not used, and Patrimoine prices by itself;
+- written, `patrimoine/shared/wants/marche/cours.json`: `v`, `app`, `topic`, `written_at`, `data_class` (`private`) and
+  `refs`, the public references of `sources.yaml` (`stooq:AAPL.US`, `binance:BTC/USDT`), nothing else.

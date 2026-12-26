@@ -75,8 +75,8 @@ describe("the engine's runner, on a stand-in", () => {
     assert.equal((r as { kind: string }).kind, "unavailable");
   });
 
-  it("knows the engine's fourteen verbs, the reads then the writes", () => {
-    assert.deepEqual([...VERBS], ["summary", "history", "allocation", "loans", "income", "goals", "accounts", "snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove"]);
+  it("knows the engine's sixteen verbs, the reads then the writes", () => {
+    assert.deepEqual([...VERBS], ["summary", "history", "allocation", "loans", "income", "goals", "accounts", "collect", "snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set"]);
   });
 });
 

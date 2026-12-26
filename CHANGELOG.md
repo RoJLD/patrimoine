@@ -22,6 +22,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
 
 ### Added
+- The prices can come from the grand ETL (`wi-patrimoine-etl-prices`): a setting on the Comptes page, off by default. When the
+  ETL is silent or lacks an instrument, Patrimoine asks its own sources, and the page says why. The ETL is told public
+  symbols alone, never a quantity or an amount. Nothing writes that file yet: until then the setting changes nothing.
 - Installation without the hub: `setup.mjs` takes the kit `kit.json` names (`kit_commit`) and makes `.venv`, then
   `tools/app.mjs` opens, updates (the data home copied first, a failed update undone), links to the hub and unlinks,
   the data where it is. The engine's runner takes that `.venv` when `PATRIMOINE_PYTHON` is not set.

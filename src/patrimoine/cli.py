@@ -17,6 +17,7 @@ from .cfo import (
     observe_risk,
     observe_tax,
 )
+from .collect import FeedPriceSource, common_root, load_mode, read_feed, wanted
 from .consolidate import consolidate
 from .datahome import data_home
 from .loader import (
@@ -44,8 +45,13 @@ def _build_source(data: Path, offline: bool, *, securities_fetch=None, crypto_qu
         return prices
     routes = load_sources(data / "sources.yaml")
     children = []
+    spot = crypto_quote
+    if load_mode(data) == "delegated":
+        # Patrimoine's own crypto source is made ready only if the ETL lacks a price: its optional part may be absent
+        spot = spot or (lambda venue, symbol: build_qmd_spot_quote()(venue, symbol))
+        children.append(("etl", FeedPriceSource(wanted(routes), read_feed(common_root()))))
     if routes.crypto:
-        crypto = QuantMarketDataSpotSource(routes.crypto, crypto_quote or build_qmd_spot_quote())
+        crypto = QuantMarketDataSpotSource(routes.crypto, spot or build_qmd_spot_quote())
         children.append(("crypto", crypto))
     if routes.securities:
         securities = StooqSecuritiesSource(routes.securities, securities_fetch or stooq_fetch)

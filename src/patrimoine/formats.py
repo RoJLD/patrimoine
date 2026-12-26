@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-KNOWN = {"snapshot": 1, "loans": 1, "income": 1, "goals": 1}
+KNOWN = {"snapshot": 1, "loans": 1, "income": 1, "goals": 1, "collect": 1}
 
 
 class FormatTooNew(ValueError):
