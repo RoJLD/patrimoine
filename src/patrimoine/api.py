@@ -227,7 +227,7 @@ def _snapshot_add(c: Ctx) -> dict:
 
 def _line_row(ln, fx: StaticFx | None) -> dict:
     row = {"account_id": ln.account_id, "instrument": ln.instrument, "quantity": ln.quantity,
-           "asset_class": ln.asset_class.value, "price": None, "currency": None, "price_source": None,
+           "asset_class": ln.asset_class.value, "cost_basis": ln.cost_basis, "price": None, "currency": None, "price_source": None,
            "price_date": None, "value_eur": None}
     if fx is not None:
         row.update(price=ln.price, currency=ln.currency, price_source=ln.price_source,

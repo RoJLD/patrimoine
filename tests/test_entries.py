@@ -149,6 +149,25 @@ def test_a_merge_into_its_own_date_retakes_that_snapshot_and_a_zero_removes_a_li
     assert len(load_snapshots(data)) == 1
 
 
+def test_a_merge_keeps_what_the_line_cost_and_never_makes_it_up(data):
+    def pea(quantity, **kw):
+        line = {"account_id": "alex_pea", "instrument": "CW8", "quantity": quantity, "asset_class": "equity", "price": 21.0}
+        call("snapshot-add", data, {"merge": True, "lines": [{**line, **kw}]})
+        accounts = {a["id"]: a["lines"] for a in call("accounts", data)["accounts"]}
+        return accounts["alex_pea"][0]["cost_basis"]
+
+    assert pea(100.0) == 1500.0                       # a new price alone
+    assert pea(40.0) == 600.0                         # some sold: the average cost
+    with pytest.raises(ValueError, match="from 40.0 to 50.0.*600.00 before"):
+        pea(50.0)
+    assert pea(50.0, cost_basis=820.0) == 820.0
+    assert pea(60.0, cost_basis=None) is None         # said unknown
+    assert pea(70.0) is None                          # nothing known, nothing to lose
+    call("snapshot-add", data, {"merge": True, "lines": [bank(25000.0, price=1.0)]})   # a balance goes up freely
+    assert [ln["cost_basis"] for a in call("accounts", data)["accounts"] for ln in a["lines"]
+            if ln["instrument"] == "EUR"] == [25000.0]
+
+
 def test_a_merge_needs_its_lines_and_each_lines_quantity(data):
     with pytest.raises(ValueError, match="merge takes"):
         call("snapshot-add", data, {"merge": True})

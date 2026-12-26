@@ -217,9 +217,25 @@ def base_snapshot(snaps: list[Snapshot], day: dt.date) -> Snapshot | None:
     return max(before, key=lambda s: s.date) if before else None
 
 
+def _with_cost(old: dict, new: dict) -> dict:
+    """``new`` with what the line cost (``cost_basis``, the whole line's) when it does not say it: the same while the
+    quantity is, its share when some was sold (the average cost), its share too for cash. More of it was bought at a
+    price only the owner knows: refused rather than lost, or made up. A ``cost_basis`` given, null included, is taken."""
+    cost, before, after = old.get("cost_basis"), float(old["quantity"]), float(new["quantity"])
+    if "cost_basis" in new or cost is None:
+        return dict(new)
+    if after == before:
+        return {**new, "cost_basis": cost}
+    if before <= 0 or after < 0 or (after > before and new.get("asset_class") != "cash"):
+        raise ValueError(f"line {new['instrument']}: the quantity went from {before} to {after}, "
+                         f"give what the whole line cost (cost_basis; {cost:.2f} before)")
+    return {**new, "cost_basis": round(cost * after / before, 6)}
+
+
 def merge_lines(base: list[dict], given: list[dict]) -> list[dict]:
     """``base`` with each line of ``given`` in place of the line of the same account and instrument, a new one
-    appended; a given line of quantity 0 removes its line. The other lines are kept as they were, prices included."""
+    appended; a given line of quantity 0 removes its line. The other lines are kept as they were, prices included, and a replaced
+    line keeps what it cost (``_with_cost``)."""
     out = [dict(ln) for ln in base]
     for ln in given:
         if not isinstance(ln, dict) or "account_id" not in ln or "instrument" not in ln:
@@ -234,5 +250,5 @@ def merge_lines(base: list[dict], given: list[dict]) -> list[dict]:
         elif at is None:
             out.append(dict(ln))
         else:
-            out[at] = dict(ln)
+            out[at] = _with_cost(out[at], ln)
     return out

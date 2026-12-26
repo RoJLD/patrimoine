@@ -1,0 +1,5 @@
+- {id: wi-patrimoine-cost-kept, type: WorkItem, status: doing,
+   title: "A line changed from the page keeps what it cost: the merge dropped cost_basis",
+   props: {priority: P1, priority_reason: "a loss of the owner's data, and Valeur contre cours reads the unit cost",
+           theme: data, created: "2026-12-26", repo: patrimoine, size_reason: "the merge, one field and their tests",
+           size: S}}

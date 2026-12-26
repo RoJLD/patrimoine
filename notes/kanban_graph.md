@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-36 work items: todo 6, done 28, dropped 2. Startable now: 6. Cannot proceed: 0.
+37 work items: doing 1, todo 6, done 28, dropped 2. Startable now: 6. Cannot proceed: 0.
 
 ## Startable now
 
@@ -15,6 +15,7 @@
 
 ## No milestone
 
+- [ ] wi-patrimoine-cost-kept — A line changed from the page keeps what it cost: the merge dropped cost_basis  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
 - [ ] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack  ← startable

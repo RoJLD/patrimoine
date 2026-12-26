@@ -76,7 +76,10 @@ validation error names its fields), and exits 2: never a traceback.
 
 **A merge** (`snapshot-add` with `merge: true`, what an account's form sends) starts from the snapshot of the date
 itself, else the latest one before it, else the group's positions priced now. Each given line replaces the line of
-the same account and instrument (a new one is appended; a quantity of 0 removes it); every other line keeps its
+the same account and instrument (a new one is appended; a quantity of 0 removes it) and keeps what the line cost
+(`cost_basis`, the whole line's, in euros) when it does not give it: unchanged with the quantity, reduced in proportion after
+a sale. When more is held than before, the merge asks for the new cost instead of losing it; `null` says it is unknown, and a
+cash balance needs none. Every other line keeps its
 frozen price, source and price date, and the snapshot keeps its base's liabilities. So updating one account never
 re-prices the others: their price date says how old each figure is.
 
