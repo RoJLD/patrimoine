@@ -2,24 +2,18 @@
 
 # Work board (generated from the graph)
 
-37 work items: todo 6, done 29, dropped 2. Startable now: 6. Cannot proceed: 0.
+37 work items: todo 3, done 32, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
-- [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud
-- [ ] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
-- [ ] wi-patrimoine-missing-price — The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
-- [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
-- [ ] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
-- [ ] wi-patrimoine-missing-price — The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
@@ -30,12 +24,14 @@
 - [x] wi-patrimoine-ci-reports — CI writes the reports brain audit reads (ruff SARIF, pytest JUnit, coverage XML) and runs the brain's checks
 - [x] wi-patrimoine-consolidation — Consolidation walking skeleton: typed multi-entity model, injectable valuation, consolidated balance with inter-co elimination, CLI consolidate
 - [x] wi-patrimoine-cost-kept — A line changed from the page keeps what it cost: the merge dropped cost_basis
+- [x] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud
 - [x] wi-patrimoine-currency-allocation — Allocation by currency: the consolidated split by each line's price currency
 - [x] wi-patrimoine-data-home — The data home outside the repo: --data, else PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine (PA-4)
 - [x] wi-patrimoine-design — Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)
 - [x] wi-patrimoine-etl-prices — The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)
 - [x] wi-patrimoine-euronext-closes — Closing prices from Euronext's free trade files, by ISIN, without a key
 - [x] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab
+- [x] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack
 - [x] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation
 - [x] wi-patrimoine-history — Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series
 - [x] wi-patrimoine-income-goals — Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)
@@ -45,6 +41,7 @@
 - [x] wi-patrimoine-licence — LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)
 - [x] wi-patrimoine-live-prices — Live price routing with provenance: Stooq EOD close for securities, pinned spot venue for crypto, fail loud when a mapped source has no price
 - [x] wi-patrimoine-loans — Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)
+- [x] wi-patrimoine-missing-price — The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback
 - [x] wi-patrimoine-optimizer — Declarative risk-budget optimizer (inverse-vol diagonal, sensitivity band), CLI optimize
 - [x] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs
 - [x] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green

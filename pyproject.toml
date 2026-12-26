@@ -6,13 +6,11 @@ requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.6",
     "PyYAML>=6.0",
+    # The price readers carried by the app (no dependency of their own): cryptos, Euronext, the ECB's rates.
+    "aqueduc @ https://github.com/RoJLD/aqueduc/archive/refs/tags/v0.2.0.zip",
 ]
 
 [project.optional-dependencies]
-# Live crypto valuation (rung 2+): the quant-marketdata adapter is INJECTABLE, so
-# tranche 1 neither imports nor needs it — kept an optional extra so the skeleton
-# installs offline. The git-URL pin is still declared (honours the L0-pin constraint).
-live = ["quant-marketdata @ git+https://github.com/RoJLD/quant-marketdata.git@v0.2.0"]
 dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.5"]
 
 [project.scripts]

@@ -39,11 +39,14 @@ export const shape = {
   // Bilan: the net worth, the assets and the liabilities at the latest snapshot, the curve as the stat's trend.
   stats(summary, history) {
     const trend = (history.points || []).map((p) => p.net_worth_eur);
+    const lacking = (summary.unpriced || []).map((u) => u.name);
+    const part = (text) => (lacking.length ? `${text} (incomplet)` : text);
     return [
-      { label: "Patrimoine net", value: summary.net_worth_eur, unit: "€", trend, trendLabel: "Patrimoine net, instantané par instantané" },
-      { label: "Actifs bruts", value: summary.gross_assets_eur, unit: "€" },
-      { label: "Passifs", value: summary.liabilities_eur, unit: "€", good: "down" },
+      { label: part("Patrimoine net"), value: summary.net_worth_eur, unit: "€", trend, trendLabel: "Patrimoine net, instantané par instantané" },
+      { label: part("Actifs bruts"), value: summary.gross_assets_eur, unit: "€" },
+      { label: part("Passifs"), value: summary.liabilities_eur, unit: "€", good: "down" },
       { label: "Arrêté au", value: summary.as_of || "—", unit: label(LABELS.from, summary.from) },
+      ...(lacking.length ? [{ label: "Non compté, faute de cours ou de taux", value: lacking.join(", ") }] : []),
     ];
   },
   // The curve: one row per snapshot and series (net, assets, liabilities), never re-priced.
@@ -55,6 +58,14 @@ export const shape = {
       rows.push({ date: p.date, serie: "Passifs", eur: p.liabilities_eur });
     }
     return rows;
+  },
+  // Each price and rate the figures rest on, with its source and its day. « Absent » sorts first: it is not counted.
+  prices(summary) {
+    return [
+      ...(summary.unpriced || []).map((u) => ({ quoi: u.name, etat: "Absent", source: u.reason, date: null, taux: null })),
+      ...Object.entries(summary.rates || {}).map(([cur, r]) => ({ quoi: `1 ${cur} en euros`, etat: "Taux", source: r.source, date: r.date || "non datée", taux: r.rate })),
+      ...Object.entries(summary.provenance || {}).map(([k, p]) => ({ quoi: k, etat: "Cours", source: p.source, date: p.date, taux: null })),
+    ];
   },
   byClass(summary) {
     return Object.entries(summary.by_asset_class || {}).map(([k, v]) => ({ classe: label(LABELS.asset_class, k), eur: v }));
@@ -187,7 +198,7 @@ export const shape = {
   },
   goals(doc) {
     return (doc.goals || []).map((g) => ({
-      objectif: g.label,
+      objectif: doc.complete === false ? `${g.label} (bilan incomplet)` : g.label,
       cible: g.target_net_worth_eur,
       echeance: g.by,
       net: g.net_worth_eur,
@@ -276,6 +287,7 @@ const CONFIRM = {
 const READS = {
   "bilan-stats": [["summary", "history"], (s, h) => shape.stats(s, h)],
   "bilan-history": [["history"], (h) => shape.history(h)],
+  "bilan-prices": [["summary"], (s) => shape.prices(s)],
   "bilan-classes": [["summary"], (s) => shape.byClass(s)],
   "bilan-split": [["allocation", "summary"], (a, s) => shape.split(a, s)],
   "bilan-entities": [["summary"], (s) => shape.entities(s)],
@@ -469,6 +481,12 @@ export function pageSpec(docs, o = {}) {
     classes: {
       kind: "chart", title: "Par classe d'actif", preset: "bars", rows: { verb: "bilan-classes" },
       options: { x: "classe", y: "eur", valueTitle: "€" }, label: "Actifs par classe d'actif, en euros", wide: false,
+    },
+    prices: {
+      title: "Cours et taux utilisés", rows: { verb: "bilan-prices" }, search: true,
+      columns: [{ key: "etat", title: "État" }, { key: "quoi", title: "Quoi" }, { key: "source", title: "Source ou raison" }, { key: "date", title: "Date" }, { key: "taux", title: "Taux", num: true, digits: 4 }],
+      filters: { etat: ["Absent", "Cours", "Taux"] }, empty: "Aucune ligne pour l'instant.",
+      help: "Une ligne « Absent » n'a pas de cours ou pas de taux de change : elle manque au patrimoine net, aux actifs, à la répartition et aux objectifs.",
     },
     entities: { title: "Par entité", rows: { verb: "bilan-entities" }, columns: [{ key: "entite", title: "Entité" }, { key: "eur", title: "Net", ...EUR }], sorts: ["eur", "entite"], wide: false },
     split: {
@@ -668,7 +686,7 @@ export function pageSpec(docs, o = {}) {
     help: "Aqueduc reçoit seulement les symboles à suivre, jamais une quantité ni un montant. S'il ne répond pas, Patrimoine reprend sa propre collecte.",
   };
 
-  const bilan = ["net", "curve", "classes", "entities", "split", "drift"];
+  const bilan = ["net", "curve", "classes", "entities", "split", "drift", "prices"];
   if (o.problem) {
     panels.setup = {
       kind: "markdown", title: "Le moteur ne répond pas",

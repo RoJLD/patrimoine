@@ -5,11 +5,44 @@ as parameters, so that a test sets them: no test sleeps, reads the real time or 
 from __future__ import annotations
 
 import datetime as dt
+import json
 from pathlib import Path
 
+import aqueduc
 import pytest
 
 from patrimoine.model import synthetic_group as _synthetic_group
+
+
+class Web:
+    """The price sites, invented: ``answers`` holds an answer by a piece of its address. Nothing else is reachable."""
+
+    def __init__(self):
+        self.answers: dict[str, bytes] = {}
+        self.asked: list[str] = []
+
+    def __call__(self, url: str) -> bytes:
+        self.asked.append(url)
+        for piece, answer in self.answers.items():
+            if piece in url:
+                return answer
+        raise OSError("no network in a test")
+
+    def pair(self, symbol: str, price: float) -> None:
+        now = int(dt.datetime.now(dt.UTC).timestamp() * 1000)
+        self.answers[f"symbol={symbol}"] = json.dumps({"symbol": symbol, "lastPrice": str(price), "closeTime": now}).encode()
+
+    def ecb(self, day: dt.date, **per_euro: float) -> None:
+        rows = [f"{cur},{day.isoformat()},{rate}" for cur, rate in per_euro.items()]
+        self.answers["data-api.ecb.europa.eu"] = "\n".join(["CURRENCY,TIME_PERIOD,OBS_VALUE", *rows]).encode()
+
+
+@pytest.fixture(autouse=True)
+def web(monkeypatch) -> Web:
+    """No test reaches a price site: the readers get invented answers, or none."""
+    site = Web()
+    monkeypatch.setattr("patrimoine.sources.embedded.WEB", aqueduc.Direct(get=site, sleep=lambda _: None))
+    return site
 
 
 @pytest.fixture

@@ -225,3 +225,44 @@ change, never a first empty list, and only for the owner's own data home.
 - Leaves open: cash, crypto and property; the part of a holding its owner has; a bus message
 
 **Revisit if.** another app needs more than the shares, or the kit's feed format moves
+
+## 2026-12-26 — The app carries Aqueduc's price readers and the ECB's rates come before fx.yaml
+
+**Context.** Patrimoine had no crypto price at all, its own copy of the Euronext reader, and exchange rates typed by
+hand that went stale unseen. The owner wants each app to work alone, on 2026-12-26.
+
+**Decision.** Aqueduc's library is a dependency, pinned by its tag. It reads Binance, Euronext and the ECB from the
+owner's computer, for personal use, and keeps its answers in the data home's cache. Aqueduc's file stays first when
+collection is delegated. A rate is the ECB's; fx.yaml serves a currency it lacks, or while it does not answer. The
+extra live is removed.
+
+**Scope.** the dependency aqueduc, the rule between the ECB and fx.yaml, the optional field fx_from of a snapshot, the
+end of the extra live
+
+**Why.** One reader of each site for all the apps, corrected in one place. An official dated rate is better than an
+undated one, and the page shows which one was used.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an import gives its own prices)
+- Leaves open: a key for Stooq; a way for the owner to have fx.yaml win; a paid or shared use, which Binance's and
+  Euronext's terms do not allow
+
+**Revisit if.** Patrimoine is given to a company or sold, or Aqueduc's stable functions change
+
+## 2026-12-26 — A line without a price is left out and named, never hidden, never frozen
+
+**Context.** One line without a price or a rate made every figure fail: the page showed no balance at all.
+
+**Decision.** summary, allocation, goals, consolidate and allocate answer without that line, with complete false and
+unpriced naming it and why; the page marks the totals incomplete. A snapshot, tax, risk and propose refuse, naming the
+lines. The typed price of a mapped instrument is never used in place of its source.
+
+**Scope.** the fields complete, unpriced and rates of the engine's JSON API
+
+**Why.** A partial total said to be partial is useful today; kept in the history, it would look like a loss for good.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an import's lines have their price)
+- Leaves open: a snapshot that would keep lines without a price
+
+**Revisit if.** a source stays silent so often that no snapshot can be taken

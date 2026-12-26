@@ -10,6 +10,7 @@ liability unless the snapshot lists one of the same id.
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Mapping
 from pathlib import Path
 
 import yaml
@@ -20,7 +21,15 @@ from .datahome import write_atomic
 from .formats import KNOWN, check_version
 from .loans import Loan
 from .model import AssetClass, Group, Liability, Position
-from .valuation import DictPriceSource, Money, PriceSource, ProvenanceSource, StaticFx
+from .valuation import (
+    DictPriceSource,
+    FxConverter,
+    Money,
+    PriceSource,
+    PriceUnavailable,
+    ProvenanceSource,
+    StaticFx,
+)
 
 FOLDER = "snapshots"
 
@@ -45,6 +54,7 @@ class Snapshot(BaseModel):
     v: int = KNOWN["snapshot"]
     date: dt.date
     fx: dict[str, float] = Field(default_factory=dict)
+    fx_from: dict[str, dict] = Field(default_factory=dict)   # who gave each rate, and its day: {source, date?}
     lines: list[SnapshotLine] = Field(default_factory=list)
     liabilities: list[Liability] = Field(default_factory=list)
 
@@ -89,6 +99,8 @@ def save_snapshot(data: str | Path, snap: Snapshot) -> Path:
         check_version(yaml.safe_load(p.read_text(encoding="utf-8")) or {}, "snapshot", str(p))
     body = snap.model_dump(mode="json", exclude_none=True)
     body["v"] = KNOWN["snapshot"]
+    if not snap.fx_from:
+        del body["fx_from"]
     write_atomic(p, yaml.safe_dump(body, sort_keys=False, allow_unicode=True))
     return p
 
@@ -108,22 +120,33 @@ def _line(ln: dict, day: dt.date, source: PriceSource | None, accounts: set[str]
     return SnapshotLine(**pos.model_dump(), price=m.amount, currency=m.currency, price_source=src, price_date=of)
 
 
-def capture(group: Group, day: dt.date, source: PriceSource, rates: dict[str, float],
+def capture(group: Group, day: dt.date, source: PriceSource | None, rates: Mapping[str, float],
             lines: list[dict] | None = None, liabilities: list[Liability] | None = None) -> Snapshot:
     """A snapshot for ``day``: ``lines`` (dicts: a position, and a ``price`` with its ``currency`` when the owner gives
     it) or else the group's current positions; a line without a price is priced by ``source`` now, its source named
-    from the provenance when ``source`` keeps one. A price the source cannot give fails loud (no stale value).
+    from the provenance when ``source`` keeps one. Every line has its price or nothing is frozen: a total short of a line
+    would stay in the history for good. The refusal names all the lines without one.
     ``liabilities`` is what the snapshot freezes (``[]`` for none); without it, the group's current ones."""
     raw = lines if lines is not None else [p.model_dump(mode="json") for p in group.positions]
     accounts = {a.id for a in group.accounts}
-    out = [_line(ln, day, source, accounts) for ln in raw]
+    out, lacking = [], {}
+    for ln in raw:
+        try:
+            out.append(_line(ln, day, source, accounts))
+        except (KeyError, PriceUnavailable) as e:
+            lacking[ln["instrument"]] = str(e.args[0] if e.args else e)
+    if lacking:
+        raise PriceUnavailable("nothing saved, a price is missing (give it, or try again later): " + "; ".join(
+            f"{name}: {why}" for name, why in lacking.items()))
     used = {ln.currency for ln in out if ln.currency != "EUR"}
-    missing = sorted(used - set(rates))
+    missing = sorted(c for c in used if c not in rates)
     if missing:
         raise KeyError(f"no FX rate for {', '.join(missing)} on {day}")
     fx = {c: float(rates[c]) for c in sorted(used)}
+    said = {c: {k: v for k, v in of.items() if k != "rate" and v is not None}
+            for c, of in sorted(getattr(rates, "used", {}).items()) if c in fx}
     frozen = list(group.liabilities) if liabilities is None else list(liabilities)
-    return Snapshot(date=day, fx=fx, lines=out, liabilities=frozen)
+    return Snapshot(date=day, fx=fx, fx_from=said, lines=out, liabilities=frozen)
 
 
 def group_at(group: Group, snap: Snapshot, loans: list[Loan] = ()) -> Group:
@@ -136,9 +159,10 @@ def group_at(group: Group, snap: Snapshot, loans: list[Loan] = ()) -> Group:
                  positions=positions, liabilities=[x for x in liabilities if x.amount > 0.0])
 
 
-def value(group: Group, snap: Snapshot, root: str, loans: list[Loan] = ()) -> ConsolidatedReport:
+def value(group: Group, snap: Snapshot, root: str, loans: list[Loan] = (),
+          fx: FxConverter | None = None) -> ConsolidatedReport:
     """The consolidated report of ``snap`` at its own frozen prices and FX."""
-    return consolidate(group_at(group, snap, loans), root, snap.prices(), StaticFx(snap.fx))
+    return consolidate(group_at(group, snap, loans), root, snap.prices(), fx or StaticFx(snap.fx))
 
 
 def history(group: Group, snaps: list[Snapshot], root: str, loans: list[Loan] = ()) -> list[dict]:

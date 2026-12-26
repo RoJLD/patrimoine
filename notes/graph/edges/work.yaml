@@ -123,3 +123,6 @@
 
 # 2026-12-26: wi-patrimoine-vcc-source (brain adr new)
 - {from: wi-patrimoine-vcc-source, to: adr-2026-12-26-the-shares-held-are-told-to-the-other-apps-by-a, type: decided_by}
+
+# 2026-12-26: wi-patrimoine-crypto-live-path (brain adr new)
+- {from: wi-patrimoine-crypto-live-path, to: adr-2026-12-26-the-app-carries-aqueduc-s-price-readers-and-the, type: decided_by}

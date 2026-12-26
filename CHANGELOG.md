@@ -6,6 +6,11 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Changed
 
+- A currency's rate is now the ECB's reference rate, where `fx.yaml` was the only one: `fx.yaml` serves a currency the ECB lacks, or while
+  it does not answer (`wi-patrimoine-fx-auto`). Totals with lines in dollars move with it. Each rate shows its source and its day.
+- The Python extra `live` is gone, with quant-marketdata, numpy and pandas (about 100 MB): the readers come with the app and need nothing
+  more.
+- A read of prices may take four minutes, not one: the first file of a Euronext city is long to come. The page shows meanwhile.
 - The kit is 0.61.1 (0.59.0 before). The service worker also keeps the kit's new page scripts (`ui/words.js`, `ui/gestures.js`),
   which the pages do not use yet; nothing changes on the screen. On a computer already set up,
   `node tools/app.mjs update --apply` takes it.
@@ -21,12 +26,19 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 - `.github/dependabot.yml`: a weekly pull request for the Python libraries and the CI's actions.
 
 ### Fixed
+- One line without a price no longer hides the whole balance (`wi-patrimoine-missing-price`): the line is named with the reason and
+  the totals are marked incomplete. A snapshot is still refused, and names every line without a price.
+- Cryptos have a price (`wi-patrimoine-crypto-live-path`): the reader always answered nothing. It reads Binance, in the pair's
+  own currency (`BTC/EUR`).
+- `node setup.mjs --apply` run again on Windows after a new kit left the former kit's code in `node_modules`, and the server stopped at its
+  start: the installer looked at the lockfile alone. It now installs the dependencies each time.
 - Changing a line from the page no longer erases what it cost (`wi-patrimoine-cost-kept`): kept with the quantity, reduced in
   proportion after a sale, asked for after a purchase. The form has a field for it, and the lines show it.
 - The page loads the kit's `hubui-forms.js` (tables and forms, a file of their own since kit 0.34.0): with a current
   kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
 
 ### Added
+- The Bilan lists every price and rate it rests on, with its source and its day, the lines without one first.
 - The shares held in a CTO or a PEA are told to the owner's other apps in the common folder `HUB_DATA` names, for Valeur contre cours
   (`wi-patrimoine-vcc-source`): quantity and unit cost, no account name. The file stays on this computer; without the folder nothing changes.
 - A first start from the page: with nothing entered yet, it asks for a name and a first account, where every request failed on

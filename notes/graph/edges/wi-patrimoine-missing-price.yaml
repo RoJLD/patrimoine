@@ -1,0 +1,2 @@
+# 2026-12-26: wi-patrimoine-missing-price (brain adr new)
+- {from: wi-patrimoine-missing-price, to: adr-2026-12-26-a-line-without-a-price-is-left-out-and-named-nev, type: decided_by}

@@ -6,5 +6,5 @@
   "template": "web",
   "bucket": "data/bucket",
   "pieces": ["install", "claude", "bucket", "devkit", "runtime", "ui", "bus", "web", "launch", "pwa", "push", "alone"],
-  "alone": { "port": 8840, "name": "Patrimoine", "python": ["live"], "folder": { "env": "PATRIMOINE_DATA", "app_data": "patrimoine" } }
+  "alone": { "port": 8840, "name": "Patrimoine", "python": true, "folder": { "env": "PATRIMOINE_DATA", "app_data": "patrimoine" } }
 }
