@@ -43,11 +43,12 @@
    props: {priority: P1, theme: project, created: "2026-12-09",
            size_reason: "a template applied, a scrub, a registry PR and the backlog", size: M, pr: "patrimoine #1",
            done: "2026-12-10 Patrimoine's own brain in its public repo; nothing personal in the tree"}}
-- {id: wi-patrimoine-crypto-live-path, type: WorkItem, status: todo,
+- {id: wi-patrimoine-crypto-live-path, type: WorkItem, status: done,
    title: "Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud",
    anchor: "src/patrimoine/sources/embedded.py#EmbeddedPriceSource",
    props: {priority: P2, theme: prices, created: "2026-12-09", size: M,
-           size_reason: "one adapter call against the public market-data API, tests on an injected client"}}
+           size_reason: "one adapter call against the public market-data API, tests on an injected client",
+           pr: "patrimoine #29", done: "2026-12-26 Binance through Aqueduc's readers, checked once with real prices"}}
 - {id: wi-patrimoine-stooq-real-run, type: WorkItem, status: todo,
    title: "Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded",
    anchor: "src/patrimoine/sources/securities.py#StooqSecuritiesSource",
