@@ -40,6 +40,16 @@ describe("the pages, read by the kit", () => {
     expect(hubui.form.check(panels.goalEntry?.schema, { id: "-x", label: "x", target: 1, by: "2030-01-01" }).errors.id).toBeTruthy();
   });
 
+  it("start with a form the kit reads and checks", () => {
+    const spec = pageSpec({ accounts: { from: null, entities: [], accounts: [] } });
+    const page = hubui.page.read(spec);
+    expect(page.notes).toEqual([]);
+    expect(page.panels.every((p) => p.known)).toBe(true);
+    expect(hubui.form.check(spec.panels.start.schema, { owner: "Alex", label: "Livret", kind: "bank", currency: "EUR" })).toEqual({ valid: true, errors: {} });
+    expect(Object.keys(hubui.form.check(spec.panels.start.schema, {}).errors).sort()).toEqual(["kind", "label", "owner"]);
+    expect(hubui.form.check(spec.panels.start.schema, { owner: " ", label: "Livret", kind: "bank" }).valid).toBe(false);
+  });
+
   it("have removal forms that take one of the choices offered, and refuse an empty one", () => {
     const record = { date: "2026-03-05", entity_id: "alex", kind: "rent", amount: 10, currency: "EUR" };
     const docs = { accounts: ACCOUNTS, income: { records: [record] }, goals: { goals: [{ id: "g1", label: "Cible" }] } };

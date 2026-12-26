@@ -20,13 +20,20 @@ def load_group(path: str | Path) -> Group:
     return Group.model_validate(data)
 
 
+def _optional(path: str | Path) -> dict:
+    """The file's mapping; a file not made yet is an empty one (what it would have given is then refused by name)."""
+    p = Path(path)
+    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.exists() else {}
+
+
 def load_prices(path: str | Path) -> DictPriceSource:
-    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    return DictPriceSource({k: Money(**v) for k, v in raw.items()})
+    """The manual prices. A euro is worth one euro without being told so; the file may still say otherwise."""
+    raw = _optional(path)
+    return DictPriceSource({"EUR": Money(1.0, "EUR"), **{k: Money(**v) for k, v in raw.items()}})
 
 
 def load_fx(path: str | Path) -> StaticFx:
-    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    raw = _optional(path)
     return StaticFx({str(k): float(v) for k, v in raw.items()})
 
 

@@ -48,6 +48,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
 | `collect` | who collects the prices (`mode`), whether Aqueduc's file is used or why not, and the instruments each one serves; never calls a price source |
 | `snapshot-add` | reads `{date?, lines?, liabilities?, merge?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price; with `merge: true`, the lines are merged into the snapshot the date starts from (below) |
+| `account-add` | reads one account `{entity_id, label, kind, currency?}` and adds it to `group.yaml`; in a data folder where nothing was entered yet, `{owner, label, kind, currency?}` makes the file, with that person as its one entity. The engine gives the ids |
 | `income-add` | reads one income record `{date, entity_id, kind, amount, currency?, label?}` and appends it to `income.yaml` |
 | `goal-set` | reads one goal `{id, label, target_net_worth_eur, by}` and adds it to `goals.yaml`, or replaces the goal of the same id |
 | `loan-set` | reads one loan `{id, entity_id, label, principal, annual_rate, months, start, currency?}` and adds it to `loans.yaml`, or replaces the loan of the same id |
@@ -87,7 +88,7 @@ Each route runs `python -m patrimoine api <verb>` once and gives its JSON back a
 |---|---|
 | `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
 | `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect` | the verb of the same name |
-| `POST /api/snapshot-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
+| `POST /api/snapshot-add`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
 
 Every other GET answered without a `Cache-Control` (the page, `pages.js`, the kit's `ui/` files) is sent
 `no-cache` by `src/app.ts`: the browser asks again and gets the new file after an update, instead of a copy its
@@ -137,7 +138,7 @@ extension point); every other file of `web/` stays the kit's.
 | Tab | Panels |
 |---|---|
 | Bilan | the net worth, assets and liabilities at the latest snapshot (its trend, snapshot by snapshot); the curve of every snapshot (net, assets, liabilities), never re-priced; the assets by asset class; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target |
-| Comptes | the form for one account line (merged into the date's snapshot); each account's value; each line with its price, source and price date |
+| Comptes | the form for one account line (merged into the date's snapshot); each account's value; the form to add an account; each line with its price, source and price date |
 | Immobilier | the properties (the real-estate lines, with the date of their estimate); the loans (payment, payments made, principal left, end) and the principal left payment by payment; the forms to estimate a property, to add or change a loan and to remove one |
 | Revenus et objectifs | income by month and kind (the root's share); the month table; the income form; every record entered and the form to remove one; each goal's gap and the constant monthly amount or growth that would close it; the forms to set a goal and to remove one |
 
@@ -147,8 +148,9 @@ write the page is built again from the engine's answers, so the forms' choices (
 follow what was added or removed, and the form says what was done. A removal asks the browser's confirmation first;
 « no » sends nothing. It reshapes the engine's JSON into rows (French labels, a weight shown as a percentage, a rate in
 percent turned into the fraction the engine stores) and computes no figure. The tab is in the address
-(`/#comptes`). Without a readable `group.yaml`, the Bilan tab says what the engine answered and what the data folder
-needs.
+(`/#comptes`). The first time, with nothing entered yet, the page is one form: the owner's name and a first account. A holding, an
+SCI and who owns what are still written by hand in `group.yaml`. When `group.yaml` cannot be read, or is gone while other
+entries are there, the Bilan tab says what the engine answered and what the data folder needs: nothing is made over it.
 
 ## Install and test
 
@@ -187,7 +189,7 @@ Running any command without `--offline` prints per-instrument
 `Euronext`, `securities` for Stooq, or `manuel`). An instrument that is mapped in `sources.yaml`
 but whose live source cannot produce a price **fails loud** — it never
 falls back to a stale or substitute value. Only *unmapped* instruments
-fall through to the manual `prices.yaml`.
+fall through to the manual `prices.yaml` (a balance in euros, `EUR`, needs no line there).
 
 ## Backlog and decisions
 

@@ -27,7 +27,8 @@ read as they are, and the CLI writes `report.json` and the other `*.json` output
 server writes none of these files itself: its `POST /api/snapshot-add` passes the body to the engine's `snapshot-add`,
 which writes the snapshot (`wi-patrimoine-kit-adopt`, #5).
 
-The pages' forms (`wi-patrimoine-pages`) write through the engine too: `snapshot-add` (an account's lines merged into
+The pages' forms (`wi-patrimoine-pages`) write through the engine too: `account-add` (one account added to `group.yaml`,
+which the first one makes; the file still has no version), `snapshot-add` (an account's lines merged into
 a date's snapshot), `income-add` (one record appended to `income.yaml`), `goal-set` and `loan-set` (one entry added
 to `goals.yaml` or `loans.yaml`, or the one of the same `id` replaced; `patrimoine.entries`), and the removals
 `income-remove` (the first record with the same date, entity, kind, amount, currency and label: income v1 has no

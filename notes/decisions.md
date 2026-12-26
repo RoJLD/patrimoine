@@ -188,3 +188,21 @@ page asks for prices each time it opens: without the kept closes it would fetch 
 - Leaves open: Frankfurt, Zurich, Copenhagen and the United States; whether Stooq's venue is removed
 
 **Revisit if.** Euronext changes its files or its terms, or refuses programs
+
+## 2026-12-26 — The first account makes group.yaml
+
+**Context.** Nothing could make group.yaml: an app installed for a new person failed on every request.
+
+**Decision.** The engine's verb account-add adds an account to group.yaml. In a data folder where nothing was entered
+yet, it makes the file, with the person named as its one entity. Entries found without their group.yaml stay an error.
+
+**Scope.** the verb account-add of the engine's JSON API and its route; group.yaml keeps its form
+
+**Why.** A new person starts from the page. A file lost or a wrong folder is never hidden under a new group.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an import finds its accounts there)
+- Leaves open: making a holding, an SCI and who owns what from the page; renaming or removing an account; a version
+  for group.yaml
+
+**Revisit if.** group.yaml takes a version, or the page makes other entities

@@ -1,5 +1,6 @@
-"""The owner's entries from the app's forms (wi-patrimoine-pages): an account's lines merged into the snapshot of a
-date, an income record added or removed, a goal or a loan set or removed by its id.
+"""The owner's entries from the app's forms (wi-patrimoine-pages): an account added (the first one makes ``group.yaml``),
+an account's lines merged into the snapshot of a date, an income record added or removed, a goal or a loan set or
+removed by its id.
 
 Each entry is checked against its format's model (``snapshot``, ``income``, ``goals``, ``loans`` v1, docs/formats.md)
 before the whole file is written again, atomically. A file of a newer format is refused, never overwritten; the
@@ -11,6 +12,8 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+import re
+import unicodedata
 from pathlib import Path
 
 import yaml
@@ -19,8 +22,8 @@ from .datahome import write_atomic
 from .formats import KNOWN, check_version
 from .income import Goal, IncomeRecord
 from .loans import Loan
-from .model import Group
-from .snapshots import Snapshot
+from .model import Account, Entity, EntityKind, FiscalRegime, Group
+from .snapshots import FOLDER, Snapshot
 
 DATE_FIELDS = ("date", "by", "start", "price_date")
 
@@ -60,6 +63,61 @@ def _upsert(items: list, entry: dict) -> tuple[list, bool]:
         else:
             out.append(it)
     return (out, True) if replaced else ([*out, entry], False)
+
+
+# --- accounts --------------------------------------------------------------------------------------------------------
+
+def is_fresh(data: Path) -> bool:
+    """Whether nothing was entered in ``data`` yet. Entries without their ``group.yaml`` are a file lost or a wrong
+    folder, never a first start: a new group would hide them."""
+    if any((data / f"{n}.yaml").exists() for n in ("group", "loans", "income", "goals")):
+        return False
+    return not any((data / FOLDER).glob("*.yaml"))
+
+
+def _new_id(text: str, taken: set[str]) -> str:
+    """An id from what the owner typed: ASCII letters, digits and ``_``, a number after it when it is taken."""
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "_", plain).strip("_")[:40].strip("_") or "x"
+    found, n = base, 2
+    while found in taken:
+        found, n = f"{base}_{n}", n + 1
+    return found
+
+
+def _named(body: dict, key: str, what: str) -> str:
+    text = str(body.get(key) or "").strip()
+    if not text:
+        raise ValueError(f"{key}: {what}")
+    return text
+
+
+def add_account(data: Path, body: dict) -> dict:
+    """Add an account ``{label, kind, currency?}`` to ``group.yaml``: to the entity ``entity_id`` names, or, in a data
+    folder where nothing was entered yet, to the person ``owner`` names, and the file is made. The ids are given here.
+    What the file already says is kept (its unknown keys included), its comments are not."""
+    path = data / "group.yaml"
+    label = _named(body, "label", "an account has a name")
+    started = is_fresh(data)
+    if started:
+        name = _named(body, "owner", "the first account names its owner")
+        owner = Entity(id=_new_id(name, set()), name=name, kind=EntityKind.PERSONNE_PHYSIQUE,
+                       fiscal_regime=FiscalRegime.IR)
+        raw = {"entities": [owner.model_dump(mode="json")], "ownerships": [], "accounts": [], "positions": []}
+        entity_id = owner.id
+    else:
+        if body.get("owner"):
+            raise ValueError("owner: this folder already has its entities, name one with entity_id")
+        raw = dict(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
+        entity_id = str(body.get("entity_id") or "")
+        _entity(Group.model_validate(raw), entity_id, f"account {label}")
+    taken = {str(a["id"]) for a in raw["accounts"]}
+    account = Account(id=_new_id(f"{entity_id} {label}", taken), entity_id=entity_id, kind=body.get("kind"),
+                      label=label, currency=str(body.get("currency") or "EUR").upper())
+    raw["accounts"] = [*raw["accounts"], account.model_dump(mode="json")]
+    Group.model_validate(raw)
+    write_atomic(path, yaml.safe_dump(raw, sort_keys=False, allow_unicode=True))
+    return {"added": account.model_dump(mode="json"), "started": started, "count": len(raw["accounts"])}
 
 
 # --- income, goals, loans ----------------------------------------------------------------------------------------
