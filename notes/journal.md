@@ -102,3 +102,10 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - Shares can be priced at Euronext's close, by ISIN and without a key (wi-patrimoine-euronext-closes): three public
   titles read for real on 2026-12-26, one compared with a public page. Stooq's address reset the connection from a
   cloud machine: its closure is reported by others, not proved here.
+
+## 2026-12-26 — The articles behind the tax rates
+
+- wi-patrimoine-legal-texts: fiscal_fr moved from Vision as patrimoine.legal; the reader now knows numbers such as 150
+  VH bis and L. 136-6, which it cut short or missed
+- The default rate on securities and digital assets goes from 30 % to 31.4 %, read on public pages on 2026-12-26 (loi
+  n° 2025-1403), not in the consolidated codes: their site was not reachable from there

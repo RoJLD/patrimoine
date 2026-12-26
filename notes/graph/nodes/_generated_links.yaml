@@ -14,7 +14,7 @@
 - {id: "doc:patrimoine:README.md::patrimoine", type: Doc, status: active,
    title: "README.md § patrimoine",
    anchor: "README.md#patrimoine",
-   props: {paths: [src/patrimoine/datahome.py]}}
+   props: {paths: [src/patrimoine/datahome.py, tests/fixtures/tax_rules.yaml]}}
 - {id: "doc:patrimoine:README.md::public-repo-private-data", type: Doc, status: active,
    title: "README.md § Public repo, private data",
    anchor: "README.md#public-repo-private-data",
@@ -362,9 +362,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 28 test module(s), 230 test(s)",
+   title: "tests/: 29 test module(s), 245 test(s)",
    anchor: "tests#tests",
-   props: {modules: 28, cases: 230}}
+   props: {modules: 29, cases: 245}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -400,7 +400,7 @@
 - {id: "test:patrimoine:tests/test_cli.py", type: Test, status: active,
    title: tests/test_cli.py,
    anchor: "tests/test_cli.py#tests",
-   props: {framework: pytest, cases: 8, covers: [src/patrimoine/cli.py]}}
+   props: {framework: pytest, cases: 11, covers: [src/patrimoine/cli.py]}}
 - {id: "test:patrimoine:tests/test_collect.py", type: Test, status: active,
    title: "tests/test_collect.py: Prices collected by Patrimoine or by Aqueduc (wi-patrimoine-etl-prices). Inv…",
    anchor: "tests/test_collect.py#tests",
@@ -424,6 +424,10 @@
    title: "tests/test_harness.py: The harness's own tests (tests/conftest.py): they show how to use it, and ke…",
    anchor: "tests/test_harness.py#tests",
    props: {framework: pytest, cases: 3}}
+- {id: "test:patrimoine:tests/test_legal.py", type: Test, status: active,
+   title: tests/test_legal.py,
+   anchor: "tests/test_legal.py#tests",
+   props: {framework: pytest, cases: 8, covers: [src/patrimoine/legal/texts.py]}}
 - {id: "test:patrimoine:tests/test_loader_opt.py", type: Test, status: active,
    title: tests/test_loader_opt.py,
    anchor: "tests/test_loader_opt.py#tests",
@@ -477,7 +481,7 @@
 - {id: "test:patrimoine:tests/test_tax.py", type: Test, status: active,
    title: tests/test_tax.py,
    anchor: "tests/test_tax.py#tests",
-   props: {framework: pytest, cases: 6, covers: [src/patrimoine/tax.py]}}
+   props: {framework: pytest, cases: 10, covers: [src/patrimoine/legal/texts.py, src/patrimoine/tax.py]}}
 - {id: "test:patrimoine:tests/test_valuation.py", type: Test, status: active,
    title: tests/test_valuation.py,
    anchor: "tests/test_valuation.py#tests",

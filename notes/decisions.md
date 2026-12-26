@@ -304,3 +304,26 @@ again.
 - Leaves open: finding a title by its name; a version for sources.yaml
 
 **Revisit if.** another price source is added, or sources.yaml takes a version
+
+## 2026-12-26 — A default tax rate names its articles, and a legal text is read from the user's own file
+
+**Context.** The default rates of tax.py named no source, and the 30 % on securities and digital assets had been out
+of date since the social security act for 2026 (18.6 % of social levies, 31.4 % in all). Vision held two readers of
+tax texts, fiscal_fr, by the same author.
+
+**Decision.** The two readers move into patrimoine.legal, rewritten without their network loading. Each default rate
+of an individual or a company names the articles it rests on and the day they were last checked; tax and tax.json show
+them for the rates used, and a rate of the owner's own claims none. The command legal-text reads one file the user
+saved. No text ships with the app, and the day a version takes effect is never taken from a publication date.
+
+**Scope.** the legal-text command (file, --number, --since, JSON on stdout) and the rates list added to tax.json;
+indicative defaults for a French resident, one set of rates at a time
+
+**Why.** A figure without its source cannot be checked, and a stale rate stays unseen. A file the user saved needs no
+key, no scraping and no licence question.
+
+**Target compatibility.**
+- Leaves open: rates by year, reduced rates and holding-period reliefs, other countries
+
+**Revisit if.** a source of the consolidated texts can be read under its terms without a key, or the rates have to
+follow the year of each sale
