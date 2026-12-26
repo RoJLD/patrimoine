@@ -135,6 +135,19 @@ describe("the page document", () => {
 });
 
 describe("the runtime's reads", () => {
+  it("says that the figures are incomplete, and names each line left out before the prices used", () => {
+    const partial = { ...SUMMARY, complete: false, unpriced: [{ name: "BTC", reason: "binance:BTC/EUR: no answer" }],
+      rates: { USD: { rate: 0.8, source: "BCE", date: "2026-06-29" }, SEK: { rate: 0.1, source: "fx.yaml", date: null } }, provenance: { CW8: { source: "Euronext", date: "2026-06-29" } } };
+    assert.deepEqual(shape.stats(partial, HISTORY).slice(0, 3).map((s: { label: string }) => s.label), ["Patrimoine net (incomplet)", "Actifs bruts (incomplet)", "Passifs (incomplet)"]);
+    assert.equal(shape.stats(partial, HISTORY)[4].value, "BTC");
+    assert.equal(shape.stats(SUMMARY, HISTORY).length, 4);
+    assert.equal(shape.stats(SUMMARY, HISTORY)[0].label, "Patrimoine net");
+    assert.deepEqual(shape.prices(partial).map((r: { quoi: string; etat: string; date: string | null }) => [r.quoi, r.etat, r.date]),
+      [["BTC", "Absent", null], ["1 USD en euros", "Taux", "2026-06-29"], ["1 SEK en euros", "Taux", "non datée"], ["CW8", "Cours", "2026-06-29"]]);
+    assert.deepEqual(shape.prices(SUMMARY), []);
+    assert.match(shape.goals({ ...GOALS, complete: false })[0].objectif, /bilan incomplet/);
+  });
+
   it("give each panel its rows from the API's answers, one request per engine verb", async () => {
     const { fetch, calls } = api();
     const rt = runtime({ fetch });

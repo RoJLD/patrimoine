@@ -10,7 +10,7 @@
 - {id: "doc:patrimoine:README.md::live-price-routing", type: Doc, status: active,
    title: "README.md § Live price routing",
    anchor: "README.md#live-price-routing",
-   props: {paths: [tests/fixtures/prices.yaml, tests/fixtures/sources.yaml]}}
+   props: {paths: [tests/fixtures/fx.yaml, tests/fixtures/prices.yaml, tests/fixtures/sources.yaml]}}
 - {id: "doc:patrimoine:README.md::patrimoine", type: Doc, status: active,
    title: "README.md § patrimoine",
    anchor: "README.md#patrimoine",
@@ -362,9 +362,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 30 test module(s), 216 test(s)",
+   title: "tests/: 28 test module(s), 219 test(s)",
    anchor: "tests#tests",
-   props: {modules: 30, cases: 216}}
+   props: {modules: 28, cases: 219}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -374,9 +374,9 @@
    anchor: "tests/pages.test.ts#tests",
    props: {framework: js, cases: 4, covers: [web/pages.js]}}
 - {id: "test:patrimoine:tests/server", type: Test, status: active,
-   title: "tests/server/: 3 test module(s), 28 test(s)",
+   title: "tests/server/: 3 test module(s), 29 test(s)",
    anchor: "tests/server#tests",
-   props: {modules: 3, cases: 28}}
+   props: {modules: 3, cases: 29}}
 - {id: "test:patrimoine:tests/server/api.spec.ts", type: Test, status: active,
    title: tests/server/api.spec.ts,
    anchor: "tests/server/api.spec.ts#tests",
@@ -388,15 +388,11 @@
 - {id: "test:patrimoine:tests/server/setup.spec.ts", type: Test, status: active,
    title: tests/server/setup.spec.ts,
    anchor: "tests/server/setup.spec.ts#tests",
-   props: {framework: js, cases: 3}}
+   props: {framework: js, cases: 4}}
 - {id: "test:patrimoine:tests/test_allocation.py", type: Test, status: active,
    title: tests/test_allocation.py,
    anchor: "tests/test_allocation.py#tests",
    props: {framework: pytest, cases: 7, covers: [src/patrimoine/allocation.py]}}
-- {id: "test:patrimoine:tests/test_build_source.py", type: Test, status: active,
-   title: tests/test_build_source.py,
-   anchor: "tests/test_build_source.py#tests",
-   props: {framework: pytest, cases: 3}}
 - {id: "test:patrimoine:tests/test_cfo.py", type: Test, status: active,
    title: tests/test_cfo.py,
    anchor: "tests/test_cfo.py#tests",
@@ -408,16 +404,12 @@
 - {id: "test:patrimoine:tests/test_collect.py", type: Test, status: active,
    title: "tests/test_collect.py: Prices collected by Patrimoine or by Aqueduc (wi-patrimoine-etl-prices). Inv…",
    anchor: "tests/test_collect.py#tests",
-   props: {framework: pytest, cases: 19,
+   props: {framework: pytest, cases: 20,
            covers: [src/patrimoine/api.py, src/patrimoine/collect.py, src/patrimoine/formats.py, src/patrimoine/loader.py, src/patrimoine/snapshots.py]}}
 - {id: "test:patrimoine:tests/test_consolidate.py", type: Test, status: active,
    title: tests/test_consolidate.py,
    anchor: "tests/test_consolidate.py#tests",
    props: {framework: pytest, cases: 5, covers: [src/patrimoine/consolidate.py]}}
-- {id: "test:patrimoine:tests/test_crypto_spot.py", type: Test, status: active,
-   title: tests/test_crypto_spot.py,
-   anchor: "tests/test_crypto_spot.py#tests",
-   props: {framework: pytest, cases: 3, covers: [src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_engine_v1.py", type: Test, status: active,
    title: "tests/test_engine_v1.py: The v1 engine (spec-patrimoine-app-v1 §6): data home, snapshots and histor…",
    anchor: "tests/test_engine_v1.py#tests",
@@ -428,10 +420,6 @@
    anchor: "tests/test_entries.py#tests",
    props: {framework: pytest, cases: 20,
            covers: [src/patrimoine/api.py, src/patrimoine/entries.py, src/patrimoine/formats.py, src/patrimoine/income.py, src/patrimoine/loans.py, src/patrimoine/snapshots.py]}}
-- {id: "test:patrimoine:tests/test_euronext.py", type: Test, status: active,
-   title: tests/test_euronext.py,
-   anchor: "tests/test_euronext.py#tests",
-   props: {framework: pytest, cases: 7, covers: [src/patrimoine/loader.py, src/patrimoine/sources/euronext.py]}}
 - {id: "test:patrimoine:tests/test_harness.py", type: Test, status: active,
    title: "tests/test_harness.py: The harness's own tests (tests/conftest.py): they show how to use it, and ke…",
    anchor: "tests/test_harness.py#tests",
@@ -439,7 +427,7 @@
 - {id: "test:patrimoine:tests/test_loader_opt.py", type: Test, status: active,
    title: tests/test_loader_opt.py,
    anchor: "tests/test_loader_opt.py#tests",
-   props: {framework: pytest, cases: 1, covers: [src/patrimoine/loader.py]}}
+   props: {framework: pytest, cases: 1, covers: [src/patrimoine/loader.py, src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_loader_risk.py", type: Test, status: active,
    title: tests/test_loader_risk.py,
    anchor: "tests/test_loader_risk.py#tests",
@@ -447,7 +435,13 @@
 - {id: "test:patrimoine:tests/test_loader_tax.py", type: Test, status: active,
    title: tests/test_loader_tax.py,
    anchor: "tests/test_loader_tax.py#tests",
-   props: {framework: pytest, cases: 2, covers: [src/patrimoine/loader.py, src/patrimoine/tax.py]}}
+   props: {framework: pytest, cases: 2,
+           covers: [src/patrimoine/loader.py, src/patrimoine/sources/crypto.py, src/patrimoine/tax.py]}}
+- {id: "test:patrimoine:tests/test_market.py", type: Test, status: active,
+   title: "tests/test_market.py: The prices and rates Patrimoine reads by itself (Aqueduc's readers, embedded)…",
+   anchor: "tests/test_market.py#tests",
+   props: {framework: pytest, cases: 13,
+           covers: [src/patrimoine/api.py, src/patrimoine/loader.py, src/patrimoine/market.py, src/patrimoine/snapshots.py, src/patrimoine/sources/crypto.py, src/patrimoine/sources/embedded.py]}}
 - {id: "test:patrimoine:tests/test_model.py", type: Test, status: active,
    title: tests/test_model.py,
    anchor: "tests/test_model.py#tests",
@@ -475,7 +469,7 @@
 - {id: "test:patrimoine:tests/test_securities.py", type: Test, status: active,
    title: tests/test_securities.py,
    anchor: "tests/test_securities.py#tests",
-   props: {framework: pytest, cases: 3, covers: [src/patrimoine/sources/securities.py]}}
+   props: {framework: pytest, cases: 4, covers: [src/patrimoine/sources/securities.py]}}
 - {id: "test:patrimoine:tests/test_smoke.py", type: Test, status: active,
    title: tests/test_smoke.py,
    anchor: "tests/test_smoke.py#tests",
@@ -487,15 +481,15 @@
 - {id: "test:patrimoine:tests/test_valuation.py", type: Test, status: active,
    title: tests/test_valuation.py,
    anchor: "tests/test_valuation.py#tests",
-   props: {framework: pytest, cases: 5, covers: [src/patrimoine/sources/crypto.py, src/patrimoine/valuation.py]}}
+   props: {framework: pytest, cases: 4, covers: [src/patrimoine/valuation.py]}}
 - {id: "test:patrimoine:tests/web", type: Test, status: active,
-   title: "tests/web/: 1 test module(s), 17 test(s)",
+   title: "tests/web/: 1 test module(s), 18 test(s)",
    anchor: "tests/web#tests",
-   props: {modules: 1, cases: 17}}
+   props: {modules: 1, cases: 18}}
 - {id: "test:patrimoine:tests/web/pages.spec.ts", type: Test, status: active,
    title: tests/web/pages.spec.ts,
    anchor: "tests/web/pages.spec.ts#tests",
-   props: {framework: js, cases: 17, covers: [web/app.js, web/pages.js]}}
+   props: {framework: js, cases: 18, covers: [web/app.js, web/pages.js]}}
 - {id: "workflow:patrimoine:.github/workflows/ci.yml::test", type: Workflow, status: active,
    title: "ci: test",
    anchor: ".github/workflows/ci.yml#test",

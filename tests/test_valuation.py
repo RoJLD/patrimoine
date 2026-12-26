@@ -1,7 +1,6 @@
 import pytest
 
 from patrimoine.model import AssetClass, Position
-from patrimoine.sources.crypto import QuantMarketDataPriceSource
 from patrimoine.valuation import (
     CompositePriceSource,
     DictPriceSource,
@@ -38,13 +37,3 @@ def test_static_fx_raises_on_unknown_currency():
     fx = StaticFx({})
     with pytest.raises(KeyError):
         fx.to_eur(100.0, "USD")
-
-
-def test_crypto_adapter_uses_injected_quote_fn_no_network():
-    calls = []
-    def fake_quote(instrument):
-        calls.append(instrument)
-        return Money(60000.0, "USD")
-    src = QuantMarketDataPriceSource(fake_quote)
-    assert src.unit_price("BTC") == Money(60000.0, "USD")
-    assert calls == ["BTC"]

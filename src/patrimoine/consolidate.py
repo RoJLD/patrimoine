@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .model import AssetClass, Group, LiquidityTier
-from .valuation import FxConverter, Money, PriceSource, value_position
+from .valuation import FxConverter, Money, PriceSource, PriceUnavailable, value_position
 
 LIQUIDITY: dict[AssetClass, LiquidityTier] = {
     AssetClass.CRYPTO: LiquidityTier.LIQUID,
@@ -48,12 +48,26 @@ class _OncePerInstrument:
     every figure of the report uses the same price."""
 
     def __init__(self, source: PriceSource):
-        self.source, self.seen = source, {}
+        self.source, self.seen, self.failed = source, {}, {}
 
     def unit_price(self, instrument: str) -> Money:
+        if instrument in self.failed:
+            raise self.failed[instrument]
         if instrument not in self.seen:
-            self.seen[instrument] = self.source.unit_price(instrument)
+            try:
+                self.seen[instrument] = self.source.unit_price(instrument)
+            except (KeyError, PriceUnavailable) as e:
+                self.failed[instrument] = e
+                raise
         return self.seen[instrument]
+
+
+@dataclass(frozen=True)
+class Unpriced:
+    """A line left out of the figures: an instrument, or a liability in a currency without a rate, and why."""
+
+    name: str
+    reason: str
 
 
 @dataclass
@@ -66,9 +80,17 @@ class ConsolidatedReport:
     by_asset_class: dict[AssetClass, float]
     by_liquidity: dict[LiquidityTier, float]
     by_currency: dict[str, float] = field(default_factory=dict)   # by the currency of each line's price
+    unpriced: list[Unpriced] = field(default_factory=list)   # empty unless ``partial``: the figures lack these lines
+
+    @property
+    def complete(self) -> bool:
+        return not self.unpriced
 
 
-def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter) -> ConsolidatedReport:
+def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter,
+                partial: bool = False) -> ConsolidatedReport:
+    """The group's figures seen from ``root_id``. A line without a price or a rate fails; with ``partial``, it is left
+    out and named in ``unpriced``, for whoever shows the figures to say that they are incomplete."""
     by_entity: dict[str, float] = {}
     by_asset_class: dict[AssetClass, float] = {}
     by_liquidity: dict[LiquidityTier, float] = {}
@@ -76,14 +98,28 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
     gross_assets = 0.0
     source = _OncePerInstrument(source)
     liabilities_total = 0.0
+    unpriced: dict[str, Unpriced] = {}
+
+    def euros(name: str, amount) -> float | None:
+        try:
+            return amount()
+        except (KeyError, PriceUnavailable) as err:
+            if not partial:
+                raise
+            unpriced.setdefault(name, Unpriced(name, str(err.args[0] if err.args else err)))
+            return None
 
     for e in group.entities:
         w = effective_ownership(group, root_id, e.id)
         if w == 0.0:
             continue
-        by_entity[e.id] = w * standalone_net_worth(group, e.id, source, fx)
+        by_entity[e.id] = 0.0
         for p in group.positions_of(e.id):
-            v = w * value_position(p, source, fx)
+            full = euros(p.instrument, lambda p=p: value_position(p, source, fx))
+            if full is None:
+                continue
+            v = w * full
+            by_entity[e.id] += v
             gross_assets += v
             by_asset_class[p.asset_class] = by_asset_class.get(p.asset_class, 0.0) + v
             tier = LIQUIDITY[p.asset_class]
@@ -91,7 +127,10 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
             ccy = source.unit_price(p.instrument).currency
             by_currency[ccy] = by_currency.get(ccy, 0.0) + v
         for x in group.liabilities_of(e.id):
-            liabilities_total += w * fx.to_eur(x.amount, x.currency)
+            owed = euros(x.id, lambda x=x: fx.to_eur(x.amount, x.currency))
+            if owed is not None:
+                liabilities_total += w * owed
+                by_entity[e.id] -= w * owed
 
     net = sum(by_entity.values())
     return ConsolidatedReport(
@@ -103,4 +142,5 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
         by_asset_class=by_asset_class,
         by_liquidity=by_liquidity,
         by_currency=by_currency,
+        unpriced=list(unpriced.values()),
     )

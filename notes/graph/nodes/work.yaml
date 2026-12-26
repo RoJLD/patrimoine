@@ -45,7 +45,7 @@
            done: "2026-12-10 Patrimoine's own brain in its public repo; nothing personal in the tree"}}
 - {id: wi-patrimoine-crypto-live-path, type: WorkItem, status: todo,
    title: "Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud",
-   anchor: "src/patrimoine/sources/crypto.py#build_qmd_spot_quote",
+   anchor: "src/patrimoine/sources/embedded.py#EmbeddedPriceSource",
    props: {priority: P2, theme: prices, created: "2026-12-09", size: M,
            size_reason: "one adapter call against the public market-data API, tests on an injected client"}}
 - {id: wi-patrimoine-stooq-real-run, type: WorkItem, status: todo,

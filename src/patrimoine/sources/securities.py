@@ -58,4 +58,8 @@ class StooqSecuritiesSource:
         route = self._routes.get(instrument)
         if route is None:
             raise KeyError(instrument)  # unmapped -> composite falls through to manual
-        return Money(_parse_close(self._fetch_csv(route.symbol), route.symbol), route.currency)
+        try:
+            text = self._fetch_csv(route.symbol)
+        except OSError as exc:
+            raise PriceUnavailable(f"Stooq: no answer for {route.symbol!r} ({type(exc).__name__})") from exc
+        return Money(_parse_close(text, route.symbol), route.currency)

@@ -57,11 +57,15 @@ Two more files are exchanged with Aqueduc, in the common folder `HUB_DATA` names
   whose price is more than 7 days old, is left out alone. A file of a higher `v`, or written more than 48 hours ago, is
   not used, and Patrimoine prices by itself;
 - written, `patrimoine/shared/wants/marche/cours.json`: `v`, `app`, `topic`, `written_at`, `data_class` (`private`) and
-  `refs`, the public references of `sources.yaml` (`stooq:AAPL.US`, `euronext:PAR.<ISIN>`, `binance:BTC/USDT`),
+  `refs`, the public references of `sources.yaml` (`stooq:AAPL.US`, `euronext:PAR.<ISIN>`, `binance:BTC/EUR`),
   nothing else.
 
 A security of `sources.yaml` has `symbol`, and may have `venue` (`stooq` when it is not said, or `euronext`; another word is
 refused) and `currency` (`USD` for `stooq`, `EUR` for `euronext`). A file written before `venue` reads as it did.
 
-`<data>/cache/euronext-<city>-<kind>.json` (`v: 1`, `read_at`, `closes`) holds Euronext's public closes, nothing of the
-owner's. It may be deleted at any time: a file that cannot be read, or of another `v`, is asked again and replaced.
+`<data>/cache/` holds what the price readers read last: `aqueduc-prices.json`, Aqueduc's own format (another version's is not read),
+the prices, dates and references alone, and `aqueduc.lock`, empty, which keeps two processes from asking at once. The folder may be
+deleted at any time: the sites are asked again. The older `euronext-<city>-<kind>.json` are no longer read.
+
+A snapshot's `fx` may have beside it `fx_from` (optional): for each currency, the `source` of its rate and the `date` it is of,
+left out when it is not known (`fx.yaml`). An older snapshot has none and reads as it did.

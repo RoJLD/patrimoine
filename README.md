@@ -130,7 +130,7 @@ node tools/app.mjs open
 `open`, `stop`, `copy`, `update` (the data copied first; a failed one goes back, code and data), `link --hub <folder>`
 and `unlink`; the last three are plans until `--apply`. Linked or not, the data stays in its home above. The copies are in
 `data/backups/` (14 days), on the same disk: they undo a mistake, they do not replace a backup. The engine runs with
-`PATRIMOINE_PYTHON`, else the `.venv` `setup.mjs` made (with the `live` extra), else the system's Python.
+`PATRIMOINE_PYTHON`, else the `.venv` `setup.mjs` made (with the price readers), else the system's Python.
 
 Tests: `node --test "tests/server/*.spec.ts" "tests/web/*.spec.ts"` needs nothing but Node 24 and the engine's
 Python (GitHub's CI runs it); with the kit laid, `pnpm lint`, `pnpm typecheck` and `pnpm coverage` run the kit's
@@ -187,17 +187,26 @@ git-ignored `data/sources.yaml`:
   for the other cities. The price is the **last close**, with its day; a day still trading is not one.
   Its closes are kept in the data home's `cache/` until the next trading day is over.
 - Without a venue, a security routes to Stooq's keyless CSV endpoint (`{symbol: AAPL.US}`), which others report
-  closed since October 2026: such a title then fails loud, unless Aqueduc has it.
-- **Crypto** routes to a pinned spot venue+symbol (e.g. `binance:BTC/USDT`).
-  Live crypto quoting needs the optional `live` extra
-  (`pip install -e '.[live]'`); without it, a crypto-routed instrument
-  fails loud rather than silently falling back.
+  closed since October 2026: such a title then has no price, unless Aqueduc's file has it.
+- **Crypto** routes to a pinned spot pair of Binance: `{venue: binance, symbol: BTC/EUR}`. Ask for the pair in euros: a
+  price in `USDT` needs a rate for `USDT`, which the ECB does not give (`fx.yaml` may).
+- **Exchange rates** are the ECB's reference rates (CHF, DKK, GBP, JPY, USD), with their day, as soon as a line is not in euros.
+  `fx.yaml` serves a currency it lacks, or while it does not answer. `sources.yaml` is not needed for them.
+
+The app reads Euronext, Binance and the ECB by itself, with [Aqueduc](https://github.com/RoJLD/aqueduc)'s readers, a library
+installed with it: no other app, key or account. Once Aqueduc itself collects (the setting on the Comptes page), its file comes
+first, and these readers serve what it lacks. They ask from this computer, for the personal use of the person who runs the app:
+Binance's and Euronext's prices are not to be passed on, nor used commercially. The sites see the references asked for (`BTC/EUR`;
+for Euronext, the city alone), never a quantity or an amount. What was read is kept in the data home's `cache/`: five
+minutes for a crypto, one hour for a rate. When a site is silent, its last price serves for a week, with its own date.
 
 Running any command without `--offline` prints per-instrument
-**provenance** (which source actually priced each instrument: `crypto`,
+**provenance** (which source actually priced each instrument: `Binance`,
 `Euronext`, `securities` for Stooq, or `manuel`). An instrument that is mapped in `sources.yaml`
-but whose live source cannot produce a price **fails loud** — it never
-falls back to a stale or substitute value. Only *unmapped* instruments
+but whose live source cannot produce a price has none: it never
+falls back to the typed value. The balance still shows, without that line: the line is named with the reason, and the totals are
+marked incomplete (`consolidate`, `allocate`, and the page's Bilan, which lists every price and rate used with its source and
+date). A snapshot, `tax`, `risk` and `propose` refuse instead, naming the lines: a total short of a line is never kept. Only *unmapped* instruments
 fall through to the manual `prices.yaml` (a balance in euros, `EUR`, needs no line there).
 
 ## Backlog and decisions

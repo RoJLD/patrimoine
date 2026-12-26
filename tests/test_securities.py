@@ -23,3 +23,10 @@ def test_bad_body_fails_loud():
         src = StooqSecuritiesSource({"AAPL": SecurityRoute("AAPL.US", "USD")}, fetch_csv=lambda s, b=body: b)
         with pytest.raises(PriceUnavailable):
             src.unit_price("AAPL")
+
+
+def test_a_site_that_does_not_answer_is_a_missing_price():
+    def down(_):
+        raise TimeoutError
+    with pytest.raises(PriceUnavailable, match="no answer"):
+        StooqSecuritiesSource({"AAPL": SecurityRoute("AAPL.US", "USD")}, fetch_csv=down).unit_price("AAPL")

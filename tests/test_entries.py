@@ -17,6 +17,7 @@ from patrimoine.formats import FormatTooNew
 from patrimoine.income import load_goals, load_income
 from patrimoine.loans import load_loans
 from patrimoine.snapshots import load_snapshot, load_snapshots
+from patrimoine.valuation import PriceUnavailable
 
 FIXTURES = Path(__file__).parent / "fixtures"
 DAY = dt.date(2026, 6, 30)
@@ -53,7 +54,7 @@ def test_a_first_start_from_an_empty_folder_to_a_net_worth(tmp_path):
     assert call("summary", home)["net_worth_eur"] == 0.0
     line = {"account_id": out["added"]["id"], "instrument": "EUR", "quantity": 1200.0, "asset_class": "cash"}
     assert call("snapshot-add", home, {"merge": True, "lines": [line]})["net_worth_eur"] == 1200.0
-    with pytest.raises(KeyError, match="no price for instrument 'XYZ'"):   # a missing price still fails by name
+    with pytest.raises(PriceUnavailable, match="no price for instrument 'XYZ'"):   # a missing price still fails by name
         call("snapshot-add", home, {"merge": True, "lines": [{**line, "instrument": "XYZ"}]})
 
 

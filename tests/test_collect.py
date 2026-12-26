@@ -12,10 +12,10 @@ import yaml
 from conftest import old_formats
 from patrimoine import collect
 from patrimoine.api import run
-from patrimoine.cli import _build_source
 from patrimoine.collect import FeedPriceSource, common_root, load_mode, read_feed, set_mode, wanted
 from patrimoine.formats import FormatTooNew
 from patrimoine.loader import load_sources
+from patrimoine.market import price_source, rates
 from patrimoine.snapshots import load_snapshots
 from patrimoine.valuation import Money, PriceUnavailable
 
@@ -93,12 +93,12 @@ def test_the_common_folder(tmp_path):
 def source(data, **kw):
     def never(*_):
         raise AssertionError("Patrimoine's own source was called")
-    return _build_source(data, False, securities_fetch=kw.get("stooq", never), crypto_quote=kw.get("spot", never))
+    return price_source(data, False, stooq=kw.get("stooq", never))
 
 
 def test_own_never_reads_the_feed(data, root, monkeypatch):
     put(root, [record()])
-    monkeypatch.setattr("patrimoine.cli.read_feed", lambda _: pytest.fail("read"))
+    monkeypatch.setattr("patrimoine.market.read_feed", lambda _: pytest.fail("read"))
     src = source(data, stooq=lambda _: "Symbol,Close\nAAPL.US,180.5\n")
     assert src.unit_price("AAPL") == Money(180.5, "USD")
 
@@ -112,13 +112,14 @@ def test_delegated_takes_the_etls_price_its_name_and_its_day(data, root):
     assert src.dates["AAPL"] == (NOW - dt.timedelta(hours=20)).date()
 
 
-def test_delegated_collects_by_itself_what_the_feed_lacks(data, root):
+def test_delegated_collects_by_itself_what_the_feed_lacks(data, root, web):
     set_mode(data, {"mode": "delegated"})
     put(root, [record()])
-    src = source(data, spot=lambda venue, symbol: Money(60000.0, "USDT"))
+    web.pair("BTCUSDT", 60000.0)
+    src = source(data)
     assert src.unit_price("AAPL").amount == 210.0
     assert src.unit_price("BTC") == Money(60000.0, "USDT")
-    assert src.provenance["BTC"] == "crypto"
+    assert src.provenance["BTC"] == "Binance"
     assert src.unit_price("CW8") and src.provenance["CW8"] == "manuel"
 
 
@@ -128,7 +129,20 @@ def test_delegated_with_the_etl_stopped_works_as_before(data, root):
     assert src.unit_price("AAPL") == Money(180.5, "USD")
     assert src.provenance["AAPL"] == "securities"
     with pytest.raises(PriceUnavailable):
-        source(data, spot=lambda *_: None).unit_price("BTC")
+        source(data).unit_price("BTC")
+
+
+def test_aqueduc_stays_in_front_for_the_prices_and_the_rates(data, root, web):
+    set_mode(data, {"mode": "delegated"})
+    put(root, [record(), record("binance:BTC/USDT", price=61000.0, currency="USDT")])
+    put(root, [record("ecb:EUR/USD", price=1.25, source="BCE")], usage="open")
+    web.pair("BTCUSDT", 1.0)
+    web.ecb(DAY, USD=9.0)
+    src, fx = source(data), rates(data, offline=False)
+    assert src.unit_price("BTC").amount == 61000.0 and src.provenance["BTC"] == "Aqueduc (Exemple)"
+    assert fx.to_eur(100.0, "USD") == pytest.approx(80.0)
+    assert fx.used["USD"]["source"] == "Aqueduc (BCE)"
+    assert web.asked == []
 
 
 @pytest.mark.parametrize(("body", "why"), [

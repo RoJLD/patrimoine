@@ -4,6 +4,7 @@ import argparse
 import dataclasses
 import datetime as dt
 import json
+import sys
 from pathlib import Path
 
 from .allocation import compute_drift
@@ -17,51 +18,21 @@ from .cfo import (
     observe_risk,
     observe_tax,
 )
-from .collect import FeedPriceSource, common_root, load_mode, read_feed, wanted
 from .consolidate import consolidate
 from .datahome import data_home
 from .loader import (
-    load_fx,
     load_group,
     load_limits,
-    load_prices,
     load_risk_model,
-    load_sources,
     load_target,
     load_tax_rules,
 )
+from .market import Rates, price_source, rates
 from .optimizer import optimize_risk_budget
 from .proposal import compute_proposal
 from .risk import compute_risk
-from .sources.crypto import QuantMarketDataSpotSource, build_qmd_spot_quote
-from .sources.euronext import EuronextSecuritiesSource, euronext_fetch
-from .sources.securities import VENUES, StooqSecuritiesSource, stooq_fetch
 from .tax import compute_latent_tax
-from .valuation import ProvenanceSource
-
-
-def _build_source(data: Path, offline: bool, *, securities_fetch=None, crypto_quote=None, euronext=None):
-    prices = load_prices(data / "prices.yaml")
-    if offline or not (data / "sources.yaml").exists():
-        return prices
-    routes = load_sources(data / "sources.yaml")
-    children = []
-    spot = crypto_quote
-    if load_mode(data) == "delegated":
-        # Patrimoine's own crypto source is made ready only if the ETL lacks a price: its optional part may be absent
-        spot = spot or (lambda venue, symbol: build_qmd_spot_quote()(venue, symbol))
-        children.append(("etl", FeedPriceSource(wanted(routes), read_feed(common_root()))))
-    if routes.crypto:
-        crypto = QuantMarketDataSpotSource(routes.crypto, spot or build_qmd_spot_quote())
-        children.append(("crypto", crypto))
-    by_venue = {v: {k: r for k, r in routes.securities.items() if r.venue == v} for v in VENUES}
-    if by_venue["euronext"]:
-        closes = EuronextSecuritiesSource(by_venue["euronext"], data / "cache", euronext or euronext_fetch)
-        children.append(("euronext", closes))
-    if by_venue["stooq"]:
-        children.append(("securities", StooqSecuritiesSource(by_venue["stooq"], securities_fetch or stooq_fetch)))
-    children.append(("manuel", prices))
-    return ProvenanceSource(children)
+from .valuation import PriceUnavailable, ProvenanceSource
 
 
 def _report_dict(report, observation) -> dict:
@@ -73,21 +44,40 @@ def _report_dict(report, observation) -> dict:
         "by_entity": report.by_entity,
         "by_asset_class": {k.value: v for k, v in report.by_asset_class.items()},
         "by_liquidity": {k.value: v for k, v in report.by_liquidity.items()},
+        "complete": report.complete,
+        "unpriced": [dataclasses.asdict(x) for x in report.unpriced],
         "observation": dataclasses.asdict(observation),
     }
+
+
+def _print_unpriced(unpriced: list[dict]) -> None:
+    if unpriced:
+        print("  INCOMPLET, sans cours ou sans taux de change, donc non comptés :")
+    for x in unpriced:
+        print(f"    {x['name']} : {x['reason']}")
+
+
+def _print_origins(source, fx: Rates) -> None:
+    if isinstance(source, ProvenanceSource) and source.provenance:
+        print("  provenance :", source.provenance)
+    for currency, r in fx.used.items():
+        print(f"  1 {currency} = {r['rate']:.6g} EUR : {r['source']}" + (f", {r['date']}" if r["date"] else ""))
 
 
 def _print_text(d: dict) -> None:
     print(f"Patrimoine consolidé (root={d['root_id']}) : {d['net_worth_eur']:,.0f} EUR")
     print(f"  actifs bruts {d['gross_assets_eur']:,.0f}  |  passifs {d['liabilities_eur']:,.0f}")
+    _print_unpriced(d["unpriced"])
     print("  par entité :", {k: round(v) for k, v in d["by_entity"].items()})
     print("  par classe :", {k: round(v) for k, v in d["by_asset_class"].items()})
     print("  observation :", d["observation"]["message"])
 
 
-def _drift_dict(drift, observation) -> dict:
+def _drift_dict(drift, observation, report) -> dict:
     return {
         "base_eur": drift.base_eur,
+        "complete": report.complete,
+        "unpriced": [dataclasses.asdict(x) for x in report.unpriced],
         "drifts": [
             {
                 "asset_class": d.asset_class.value,
@@ -104,6 +94,7 @@ def _drift_dict(drift, observation) -> dict:
 
 def _print_drift(d: dict) -> None:
     print(f"Dérive d'allocation (base actifs bruts {d['base_eur']:,.0f} EUR) :")
+    _print_unpriced(d["unpriced"])
     for cd in d["drifts"]:
         print(f"  {cd['asset_class']:<12} réel {cd['actual_weight']:6.1%}  "
               f"cible {cd['target_weight']:6.1%}  dérive {cd['drift_pp']:+5.1f}pp  "
@@ -205,6 +196,14 @@ DATA_HELP = ("Dossier des données, hors du dépôt (défaut : $PATRIMOINE_DATA,
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _main(argv)
+    except PriceUnavailable as e:  # tax, risk and propose compute on every line, or not at all
+        print(f"patrimoine: no price, nothing computed: {e}", file=sys.stderr)
+        return 2
+
+
+def _main(argv: list[str] | None) -> int:
     parser = argparse.ArgumentParser(prog="patrimoine")
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("consolidate", help="Bilan consolidé du groupe")
@@ -256,13 +255,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     args.data = str(data_home(args.data))
     if args.command == "api":
-        import sys
-
         at = dt.date.fromisoformat(args.at) if args.at else None
         try:
             doc = run_api(args.verb, Path(args.data), root=args.root, offline=args.offline, today=at,
                           stdin=sys.stdin, schedule=args.schedule)
-        except (ValueError, TypeError, KeyError, OSError) as e:
+        except (ValueError, TypeError, KeyError, OSError, PriceUnavailable) as e:
             # one line on stderr, the last the app's server shows: never a traceback, nothing silent
             print(f"patrimoine api {args.verb}: {api_error(e)}", file=sys.stderr)
             return 2
@@ -274,65 +271,61 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "consolidate":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        fx = load_fx(data / "fx.yaml")
+        fx = rates(data, args.offline)
 
-        source = _build_source(data, args.offline)
+        source = price_source(data, args.offline)
 
-        report = consolidate(group, args.root, source, fx)
+        report = consolidate(group, args.root, source, fx, partial=True)
         observation = observe(report)
         d = _report_dict(report, observation)
         (data / "report.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_text(d)
-        if isinstance(source, ProvenanceSource) and source.provenance:
-            print("  provenance :", source.provenance)
+        _print_origins(source, fx)
         return 0
 
     if args.command == "allocate":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        fx = load_fx(data / "fx.yaml")
+        fx = rates(data, args.offline)
         target = load_target(data / "target.yaml")
-        source = _build_source(data, args.offline)
-        report = consolidate(group, args.root, source, fx)
+        source = price_source(data, args.offline)
+        report = consolidate(group, args.root, source, fx, partial=True)
         drift = compute_drift(report, target)
         observation = observe_drift(drift)
-        d = _drift_dict(drift, observation)
+        d = _drift_dict(drift, observation, report)
         (data / "drift.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_drift(d)
-        if isinstance(source, ProvenanceSource) and source.provenance:
-            print("  provenance :", source.provenance)
+        _print_origins(source, fx)
         return 0
 
     if args.command == "tax":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        fx = load_fx(data / "fx.yaml")
+        fx = rates(data, args.offline)
         rules = load_tax_rules(data / "tax_rules.yaml")
-        source = _build_source(data, args.offline)
+        source = price_source(data, args.offline)
         report = consolidate(group, args.root, source, fx)
         tax = compute_latent_tax(group, args.root, source, fx, rules, report.net_worth_eur)
         observation = observe_tax(tax)
         d = _tax_dict(tax, observation)
         (data / "tax.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_tax(d)
-        if isinstance(source, ProvenanceSource) and source.provenance:
-            print("  provenance :", source.provenance)
+        _print_origins(source, fx)
         return 0
 
     if args.command == "risk":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        fx = load_fx(data / "fx.yaml")
+        fx = rates(data, args.offline)
         limits = load_limits(data / "limits.yaml")
-        source = _build_source(data, args.offline)
+        source = price_source(data, args.offline)
         report = consolidate(group, args.root, source, fx)
         risk_report = compute_risk(report, limits)
         observation = observe_risk(risk_report)
         d = _risk_dict(risk_report, observation)
         (data / "risk.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_risk(d)
-        if isinstance(source, ProvenanceSource) and source.provenance:
-            print("  provenance :", source.provenance)
+        _print_origins(source, fx)
         return 0
 
     if args.command == "optimize":
@@ -350,10 +343,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "propose":
         data = Path(args.data)
         group = load_group(data / "group.yaml")
-        fx = load_fx(data / "fx.yaml")
+        fx = rates(data, args.offline)
         target = load_target(data / "target.yaml")
         rules = load_tax_rules(data / "tax_rules.yaml")
-        source = _build_source(data, args.offline)
+        source = price_source(data, args.offline)
         report = consolidate(group, args.root, source, fx)
         drift = compute_drift(report, target)
         tax = compute_latent_tax(group, args.root, source, fx, rules, report.net_worth_eur)
@@ -362,8 +355,7 @@ def main(argv: list[str] | None = None) -> int:
         d = _proposal_dict(proposal, observation)
         (data / "cfo_proposal.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_proposal(d)
-        if isinstance(source, ProvenanceSource) and source.provenance:
-            print("  provenance :", source.provenance)
+        _print_origins(source, fx)
         return 0
 
     return 0

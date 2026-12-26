@@ -37,7 +37,7 @@ export interface EngineOptions {
   repo?: string;
   /** --data for every call; without it, the engine's own data home (PATRIMOINE_DATA, else <BRAIN_HOME>/app-data). */
   dataDir?: string;
-  /** How long a call may run, 60 s by default: a live price source can be slow, never silent. */
+  /** How long a call may run, four minutes by default: the first reading of a price source can be slow, never silent. */
   timeoutMs?: number;
   /** The largest answer read, 16 MiB by default. */
   maxOutput?: number;
@@ -68,7 +68,7 @@ export function createEngine(opts: EngineOptions = {}): Engine {
   const repo = opts.repo ?? findRepo(dirname(fileURLToPath(import.meta.url)));
   const command = opts.command ?? env.PATRIMOINE_PYTHON ?? venvPython(repo) ?? (process.platform === "win32" ? "python" : "python3");
   const prefix = opts.prefix ?? ["-m", "patrimoine", "api"];
-  const timeoutMs = opts.timeoutMs ?? 60_000;
+  const timeoutMs = opts.timeoutMs ?? 240_000;
   const maxOutput = opts.maxOutput ?? 16 * 1024 * 1024;
   const src = join(repo, "src");
   const childEnv = {

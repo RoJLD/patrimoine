@@ -38,7 +38,7 @@
       ]
     },
     "public_names": {
-      "quant-marketdata": "a public repo (RoJLD/quant-marketdata): the optional live extra's market-data adapter, pinned by tag"
+      "aqueduc": "a public repo (RoJLD/aqueduc): the price readers the app carries, pinned by tag"
     }
   },
   "classes": {

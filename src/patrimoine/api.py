@@ -33,24 +33,13 @@ from .entries import (
     set_loan,
 )
 from .income import load_goals, load_income, monthly, progress
-from .loader import SourceRoutes, load_fx, load_group, load_sources, load_target
+from .loader import SourceRoutes, load_group, load_sources, load_target
 from .loans import load_loans
+from .market import Rates, frozen, price_source, rates
 from .model import AssetClass, Group, Liability
 from .positions import share
 from .snapshots import Snapshot, capture, history, load_snapshots, save_snapshot, value
-from .valuation import ProvenanceSource, StaticFx
-
-
-def _source(data: Path, offline: bool):
-    # the CLI's source sweep (live routing, provenance), imported late to avoid a cycle
-    from .cli import _build_source
-
-    return _build_source(data, offline)
-
-
-def _rates(data: Path) -> dict[str, float]:
-    p = data / "fx.yaml"
-    return load_fx(p).rates if p.exists() else {}
+from .valuation import ProvenanceSource
 
 
 def _report_json(r: ConsolidatedReport, group: Group) -> dict:
@@ -68,25 +57,36 @@ def _report_json(r: ConsolidatedReport, group: Group) -> dict:
 
 
 def _latest(data: Path, group: Group, root: str, offline: bool, today: dt.date) -> tuple[ConsolidatedReport, dict]:
-    """The latest snapshot at its frozen prices; without any, today's group.yaml positions priced now."""
+    """The latest snapshot at its frozen prices; without any, today's group.yaml positions priced now. A line without a
+    price or a rate is then left out and named (``unpriced``), and the figures say that they are not ``complete``."""
     snaps = load_snapshots(data)
     loans = load_loans(data / "loans.yaml")
     if snaps:
         s = snaps[-1]
         prov = {ln.instrument: {"source": ln.price_source, "date": (ln.price_date or s.date).isoformat()}
                 for ln in s.lines}
-        return value(group, s, root, loans), {"as_of": s.date.isoformat(), "from": "snapshot", "provenance": prov}
-    source = _source(data, offline)
+        fx = Rates(frozen(s.fx, s.fx_from, s.date))
+        return (value(group, s, root, loans, fx),
+                {"as_of": s.date.isoformat(), "from": "snapshot", "provenance": prov, **_state(None, fx)})
+    source, fx = price_source(data, offline), rates(data, offline)
     g = group
     if loans:
         listed = {x.id for x in group.liabilities}
         g = group.model_copy(update={"liabilities": list(group.liabilities)
                                      + [ln.as_liability(today) for ln in loans if ln.id not in listed]})
-    report = consolidate(g, root, source, load_fx(data / "fx.yaml"))
+    report = consolidate(g, root, source, fx, partial=True)
     prov = ({k: {"source": v, "date": source.dates.get(k, today).isoformat()} for k, v in source.provenance.items()}
             if isinstance(source, ProvenanceSource) else
             {p.instrument: {"source": "manuel", "date": today.isoformat()} for p in group.positions})
-    return report, {"as_of": today.isoformat(), "from": "group.yaml", "provenance": prov}
+    for line in report.unpriced:
+        prov.pop(line.name, None)
+    return report, {"as_of": today.isoformat(), "from": "group.yaml", "provenance": prov, **_state(report, fx)}
+
+
+def _state(report: ConsolidatedReport | None, fx: Rates) -> dict:
+    """What the figures rest on: the lines left out of them (none in a snapshot), and each rate with its origin."""
+    unpriced = [{"name": x.name, "reason": x.reason} for x in report.unpriced] if report else []
+    return {"complete": not unpriced, "unpriced": unpriced, "rates": fx.used}
 
 
 NOTE = "Calcul indicatif à partir de tes données : pas un conseil, aucun ordre."
@@ -158,7 +158,7 @@ def _loans(c: Ctx) -> dict:
 def _income(c: Ctx) -> dict:
     """The monthly totals, and every record as entered (file order): what the page lists and removes."""
     records = load_income(c.data / "income.yaml")
-    months = monthly(records, c.group, c.root, load_fx(c.data / "fx.yaml"))
+    months = monthly(records, c.group, c.root, rates(c.data, c.offline))
     return {"root_id": c.root, "months": months,
             "records": [r.model_dump(mode="json", exclude_none=True) for r in records], "note": NOTE}
 
@@ -166,7 +166,7 @@ def _income(c: Ctx) -> dict:
 def _goals(c: Ctx) -> dict:
     report, meta = c.latest()
     goals = [progress(g, report.net_worth_eur, c.today) for g in load_goals(c.data / "goals.yaml")]
-    return {"as_of": meta["as_of"], "goals": goals,
+    return {"as_of": meta["as_of"], "complete": meta["complete"], "unpriced": meta["unpriced"], "goals": goals,
             "note": "Arithmétique sur tes chiffres : pas une prévision, pas un conseil."}
 
 
@@ -177,18 +177,18 @@ def _body(c: Ctx) -> dict:
     return body
 
 
-def _merged(c: Ctx, day: dt.date, given: list | None) -> tuple[list[dict], dict[str, float], Snapshot | None]:
+def _merged(c: Ctx, day: dt.date, given: list | None) -> tuple[list[dict], Rates, Snapshot | None]:
     """The lines of a merge, its FX rates and its base snapshot (none: the group's positions, priced now)."""
     if not given:
         raise ValueError("merge takes the lines to merge")
-    rates = _rates(c.data)
+    fx = rates(c.data, c.offline)
     base = base_snapshot(load_snapshots(c.data), day)
     if base is None:
-        return merge_lines([p.model_dump(mode="json") for p in c.group.positions], given), rates, None
+        return merge_lines([p.model_dump(mode="json") for p in c.group.positions], given), fx, None
     start = [ln.model_dump(mode="json", exclude_none=True) for ln in base.lines]
-    # the base's own rates for its date, today's file for another date; each fills the other's gaps
-    rates = {**rates, **base.fx} if base.date == day else {**base.fx, **rates}
-    return merge_lines(start, given), rates, base
+    # the base's own rates for its date, today's for another date; each fills the other's gaps
+    of_base = frozen(base.fx, base.fx_from, base.date)
+    return merge_lines(start, given), fx.after(of_base) if base.date == day else fx.before(of_base), base
 
 
 def _frozen_liabilities(c: Ctx, body: dict, base: Snapshot | None, loans: list) -> list[Liability]:
@@ -210,11 +210,11 @@ def _snapshot_add(c: Ctx) -> dict:
     body = _body(c)
     day = dt.date.fromisoformat(body["date"]) if body.get("date") else c.today
     loans = c.loans()
-    lines, rates, base = (_merged(c, day, body.get("lines")) if body.get("merge")
-                          else (body.get("lines"), _rates(c.data), None))
+    lines, fx, base = (_merged(c, day, body.get("lines")) if body.get("merge")
+                          else (body.get("lines"), rates(c.data, c.offline), None))
     needs_source = lines is None or any(ln.get("price") is None for ln in lines)
-    source = _source(c.data, c.offline) if needs_source else None
-    snap = capture(c.group, day, source, rates, lines=lines, liabilities=_frozen_liabilities(c, body, base, loans))
+    source = price_source(c.data, c.offline) if needs_source else None
+    snap = capture(c.group, day, source, fx, lines=lines, liabilities=_frozen_liabilities(c, body, base, loans))
     path = save_snapshot(c.data, snap)
     if load_mode(c.data) == "delegated":
         _tell_etl(c.data, "delegated")  # sources.yaml may name new instruments since
@@ -225,7 +225,7 @@ def _snapshot_add(c: Ctx) -> dict:
             "net_worth_eur": round(r.net_worth_eur, 2), "note": NOTE}
 
 
-def _line_row(ln, fx: StaticFx | None) -> dict:
+def _line_row(ln, fx: Rates | None) -> dict:
     row = {"account_id": ln.account_id, "instrument": ln.instrument, "quantity": ln.quantity,
            "asset_class": ln.asset_class.value, "cost_basis": ln.cost_basis, "price": None, "currency": None, "price_source": None,
            "price_date": None, "value_eur": None}
@@ -246,7 +246,7 @@ def _accounts(c: Ctx) -> dict:
     names = {e.id: e.name for e in c.group.entities}
     if snaps:
         s = snaps[-1]
-        fx, lines, meta = StaticFx(s.fx), s.lines, {"as_of": s.date.isoformat(), "from": "snapshot"}
+        fx, lines, meta = Rates(frozen(s.fx, s.fx_from, s.date)), s.lines, {"as_of": s.date.isoformat(), "from": "snapshot"}
     else:
         fx, lines, meta = None, c.group.positions, {"as_of": None, "from": "group.yaml"}
     rows = [_line_row(ln, fx) for ln in lines]
