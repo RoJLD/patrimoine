@@ -62,6 +62,12 @@ the variable `HUB_DATA` names, and asks its own sources for each instrument the 
 missing, too old or unreadable. A price from the ETL is named « ETL (its source) » and keeps the day it is of. The files:
 `docs/formats.md`. Nothing is sent to anyone, and `--offline` keeps the manual prices alone, as before.
 
+**The shares told to the other apps** (`wi-patrimoine-vcc-source`): when `HUB_DATA` names a common folder, `snapshot-add` and
+`accounts` keep `patrimoine/shared/personal/patrimoine/positions.json` up to date there: each share held in a CTO or a PEA, its
+quantity and what one cost, for Valeur contre cours. No account name, no owner, no amount in the bank. The file stays on
+this computer, readable by its owner alone (`docs/formats.md`). Without the folder nothing is written and nothing changes,
+and a folder tried with `--data` is never told.
+
 Options: `--data`, `--root`, `--offline`, `--at YYYY-MM-DD` (the day of the computation). The files it reads and
 writes are versioned formats (`docs/formats.md`). A write checks its body against its format's model (an unknown
 entity, a rate given in percent, a zero amount are refused) and writes the whole file atomically; a file of a newer

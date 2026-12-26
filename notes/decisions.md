@@ -206,3 +206,22 @@ yet, it makes the file, with the person named as its one entity. Entries found w
   for group.yaml
 
 **Revisit if.** group.yaml takes a version, or the page makes other entities
+
+## 2026-12-26 — The shares held are told to the other apps by a file in the common folder
+
+**Context.** The backlog had Patrimoine read the positions of Valeur contre cours. The owner decided the other way on
+2026-12-26: Valeur contre cours takes positions typed by hand only while Patrimoine is not there.
+
+**Decision.** Patrimoine writes patrimoine/shared/personal/patrimoine/positions.json in HUB_DATA, in the kit's feed
+format 1: the shares of the securities accounts, their quantity and unit cost, no account name. It writes at each
+change, never a first empty list, and only for the owner's own data home.
+
+**Scope.** the file positions.json v1, one writer (Patrimoine), read by Valeur contre cours
+
+**Why.** One app owns what is held. A file needs no service running, and each app still works without the other.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an import ends in a snapshot, which the file follows)
+- Leaves open: cash, crypto and property; the part of a holding its owner has; a bus message
+
+**Revisit if.** another app needs more than the shares, or the kit's feed format moves

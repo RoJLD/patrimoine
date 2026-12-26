@@ -103,6 +103,7 @@
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_loader_opt.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_loader_risk.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_loader_tax.py", type: tested_by}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_positions.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_securities.py", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/app.test.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/pages.test.ts", type: tested_by}
@@ -132,6 +133,7 @@
 - {from: "test:patrimoine:tests/test_loader_tax.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_model.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_optimizer.py", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/test_positions.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_proposal.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_provenance.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_risk.py", to: "test:patrimoine:tests", type: part_of}
@@ -163,4 +165,5 @@
 - {from: wi-patrimoine-pages, to: "doc:patrimoine:README.md::the-app-v1-in-progress", type: documented_in}
 - {from: wi-patrimoine-pages, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-pages, to: "doc:patrimoine:docs/formats.md::formats-and-versions", type: documented_in}
+- {from: wi-patrimoine-vcc-source, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: "workflow:patrimoine:.github/workflows/ci.yml::test", to: "test:patrimoine:tests", type: runs}

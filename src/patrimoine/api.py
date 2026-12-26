@@ -3,7 +3,8 @@
 ``patrimoine api <verb> [--data DIR] [--root ID] [--offline] [--at DATE]`` prints one JSON document on stdout;
 a write verb (``WRITES``) reads its JSON on stdin. Every figure is computed here, never in the app. Read only, except
 the writes: ``snapshot-add`` writes one snapshot file, ``account-add``, ``income-add``, ``goal-set``, ``loan-set`` and the three
-``*-remove`` their file (``entries``), all in the data folder.
+``*-remove`` their file (``entries``), all in the data folder. ``snapshot-add`` and ``accounts`` also keep the shares told
+to the owner's other apps up to date in the common folder, when there is one (``positions``).
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ from .income import load_goals, load_income, monthly, progress
 from .loader import SourceRoutes, load_fx, load_group, load_sources, load_target
 from .loans import load_loans
 from .model import AssetClass, Group, Liability
+from .positions import share
 from .snapshots import Snapshot, capture, history, load_snapshots, save_snapshot, value
 from .valuation import ProvenanceSource, StaticFx
 
@@ -216,6 +218,7 @@ def _snapshot_add(c: Ctx) -> dict:
     path = save_snapshot(c.data, snap)
     if load_mode(c.data) == "delegated":
         _tell_etl(c.data, "delegated")  # sources.yaml may name new instruments since
+    share(c.data, c.group)
     r = value(c.group, snap, c.root, loans)
     return {"date": day.isoformat(), "file": path.relative_to(c.data).as_posix(), "lines": len(snap.lines),
             "merged_into": base.date.isoformat() if base else None,
@@ -236,7 +239,9 @@ def _line_row(ln, fx: StaticFx | None) -> dict:
 def _accounts(c: Ctx) -> dict:
     """The group's entities and accounts, and each account's lines in the latest snapshot at their frozen prices,
     valued in EUR at 100 % (not weighted by ownership). Without a snapshot, the group's positions with no price:
-    this verb never calls a price source, so the forms always have their accounts."""
+    this verb never calls a price source, so the forms always have their accounts. The page reads it at each opening:
+    the shares told to the other apps are brought up to date with it (a file edited by hand, a first ``HUB_DATA``)."""
+    share(c.data, c.group)
     snaps = load_snapshots(c.data)
     names = {e.id: e.name for e in c.group.entities}
     if snaps:
