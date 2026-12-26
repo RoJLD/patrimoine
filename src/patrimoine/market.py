@@ -22,12 +22,14 @@ def _feed(data: Path) -> Feed | None:
     return read_feed(common_root()) if load_mode(data) == "delegated" else None
 
 
-def price_source(data: Path, offline: bool, *, stooq: Callable[[str], str] | None = None) -> PriceSource:
+def price_source(data: Path, offline: bool, *, stooq: Callable[[str], str] | None = None,
+                 only: str | None = None) -> PriceSource:
+    """The prices, the first source that has one. ``only``: a single instrument, for which nothing else is asked."""
     typed = load_prices(data / "prices.yaml")
     if offline or not (data / "sources.yaml").exists():
         return typed
     routes = load_sources(data / "sources.yaml")
-    refs = wanted(routes)
+    refs = {k: v for k, v in wanted(routes).items() if only in (None, k)}
     children: list[tuple[str, PriceSource]] = []
     feed = _feed(data)
     if feed is not None:

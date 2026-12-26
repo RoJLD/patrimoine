@@ -62,6 +62,8 @@ Two more files are exchanged with Aqueduc, in the common folder `HUB_DATA` names
 
 A security of `sources.yaml` has `symbol`, and may have `venue` (`stooq` when it is not said, or `euronext`; another word is
 refused) and `currency` (`USD` for `stooq`, `EUR` for `euronext`). A file written before `venue` reads as it did.
+The page (`source-set`) sets or removes one instrument's entry, in one section only, and writes the whole file again atomically: the
+other entries and unknown keys stay as they were, the comments do not.
 
 `<data>/cache/` holds what the price readers read last: `aqueduc-prices.json`, Aqueduc's own format (another version's is not read),
 the prices, dates and references alone, and `aqueduc.lock`, empty, which keeps two processes from asking at once. The folder may be

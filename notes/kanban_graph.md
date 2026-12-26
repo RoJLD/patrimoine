@@ -2,18 +2,20 @@
 
 # Work board (generated from the graph)
 
-38 work items: todo 3, done 33, dropped 2. Startable now: 3. Cannot proceed: 0.
+39 work items: todo 4, done 33, dropped 2. Startable now: 4. Cannot proceed: 0.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
+- [ ] wi-patrimoine-source-choice — An instrument's price source chosen on the Comptes page, its price shown at once, sources.yaml written by the app
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved  ← startable
+- [ ] wi-patrimoine-source-choice — An instrument's price source chosen on the Comptes page, its price shown at once, sources.yaml written by the app  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
