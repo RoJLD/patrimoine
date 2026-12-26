@@ -1,0 +1,9 @@
+- {id: wi-patrimoine-legal-texts, type: WorkItem, status: done,
+   title: "French tax texts read by the app (fiscal_fr moved from Vision): an article or a BOFiP document, the articles it cites, and the articles behind each default rate of tax.py",
+   props: {priority: P3, priority_reason: "the default rates named no article and one was out of date",
+           theme: engine,
+           idea: "the owner, 2026-12-10: fiscal_fr goes into Patrimoine; information only, never advice",
+           created: "2026-12-26",
+           size_reason: "two readers rewritten with their tests, the rates' articles, a command, the docs", size: M,
+           pr: "patrimoine #32",
+           done: "2026-12-26 readers moved and corrected, each default rate names its articles, 31.4 % on securities and digital assets; 232 tests"}}

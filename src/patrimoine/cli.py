@@ -20,6 +20,7 @@ from .cfo import (
 )
 from .consolidate import consolidate
 from .datahome import data_home
+from .legal import parse_article, parse_doctrine
 from .loader import (
     load_group,
     load_limits,
@@ -31,7 +32,7 @@ from .market import Rates, price_source, rates
 from .optimizer import optimize_risk_budget
 from .proposal import compute_proposal
 from .risk import compute_risk
-from .tax import compute_latent_tax
+from .tax import RATE_BASIS, RATES_CHECKED, compute_latent_tax
 from .valuation import PriceUnavailable, ProvenanceSource
 
 
@@ -102,7 +103,16 @@ def _print_drift(d: dict) -> None:
     print("  observation :", d["observation"]["message"])
 
 
-def _tax_dict(tax, observation) -> dict:
+def _rate_dict(asset_class, regime, rules) -> dict:
+    basis = rules.basis(asset_class, regime)
+    return {
+        "asset_class": asset_class.value, "regime": regime.value, "rate": rules.rate(asset_class, regime),
+        "basis": None if basis is None else {
+            "text": basis.text, "articles": list(basis.articles), "checked": RATES_CHECKED.isoformat()},
+    }
+
+
+def _tax_dict(tax, observation, rules) -> dict:
     return {
         "gross_value_eur": tax.gross_value_eur,
         "latent_gain_eur": tax.latent_gain_eur,
@@ -111,7 +121,26 @@ def _tax_dict(tax, observation) -> dict:
         "by_entity": tax.by_entity,
         "by_asset_class": {k.value: v for k, v in tax.by_asset_class.items()},
         "unknown_cost_basis": tax.unknown_cost_basis,
+        "rates": [_rate_dict(ac, regime, rules) for ac, regime in tax.rates_used],
         "observation": dataclasses.asdict(observation),
+    }
+
+
+def _legal_text(args) -> dict:
+    """A legal text as read, and the default rates that rest on an article it holds or cites."""
+    raw = args.file.read_text(encoding="utf-8")
+    if args.file.suffix.lower() in (".html", ".htm"):
+        text = parse_doctrine(raw, id=args.number, in_force_since=args.since)
+        numbers = set(text.cites)
+    else:
+        text = parse_article(raw, number=args.number, in_force_since=args.since)
+        numbers = {text.number}
+    since = text.in_force_since
+    return {
+        **dataclasses.asdict(text), "in_force_since": since and since.isoformat(),
+        "rates": [{"asset_class": ac.value, "regime": regime.value, "basis": basis.text, "articles": list(basis.articles)}
+                  for (ac, regime), basis in RATE_BASIS.items()
+                  if any(a.split(" ", 1)[1] in numbers for a in basis.articles)],
     }
 
 
@@ -121,6 +150,14 @@ def _print_tax(d: dict) -> None:
     print("  par entité :", {k: round(v) for k, v in d["by_entity"].items()})
     if d["unknown_cost_basis"]:
         print("  sans prix d'acquisition (exclues) :", d["unknown_cost_basis"])
+    for r in d["rates"]:
+        if r["rate"] == 0.0:
+            continue
+        b = r["basis"]
+        why = "taux différent du taux par défaut" if b is None else b["text"]
+        if b and b["articles"]:
+            why += f" ({', '.join(b['articles'])} ; vérifié le {b['checked']})"
+        print(f"  taux {r['asset_class']} {r['regime']} {r['rate']:.1%} : {why}")
     print("  observation :", d["observation"]["message"])
 
 
@@ -225,6 +262,13 @@ def _main(argv: list[str] | None) -> int:
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     x.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
+    lt = sub.add_parser("legal-text", help="Lit un texte fiscal que vous avez enregistré (article de code en texte, "
+                                           "ou document BOFiP en HTML) ; information, jamais un conseil")
+    lt.add_argument("file", type=Path, help="Fichier .txt (article) ou .html (BOFiP), en UTF-8")
+    lt.add_argument("--number", default=None, help="Numéro de l'article ou identifiant BOFiP, si le fichier ne le dit pas")
+    lt.add_argument("--since", type=dt.date.fromisoformat, default=None,
+                    help="Jour où cette version prend effet (AAAA-MM-JJ), pas sa date de publication")
+
     k = sub.add_parser("risk", help="Garde-fous de risque vs des limites déclarées")
     k.add_argument("--data", default=None, help=DATA_HELP)
     k.add_argument("--root", default=None,
@@ -253,6 +297,14 @@ def _main(argv: list[str] | None) -> int:
     ap.add_argument("--schedule", action="store_true", help="loans : avec l'échéancier complet")
 
     args = parser.parse_args(argv)
+    if args.command == "legal-text":
+        try:
+            print(json.dumps(_legal_text(args), indent=2, ensure_ascii=False))
+        except (OSError, ValueError) as e:
+            print(f"patrimoine: {args.file}: {e}", file=sys.stderr)
+            return 2
+        return 0
+
     args.data = str(data_home(args.data))
     if args.command == "api":
         at = dt.date.fromisoformat(args.at) if args.at else None
@@ -307,7 +359,7 @@ def _main(argv: list[str] | None) -> int:
         report = consolidate(group, args.root, source, fx)
         tax = compute_latent_tax(group, args.root, source, fx, rules, report.net_worth_eur)
         observation = observe_tax(tax)
-        d = _tax_dict(tax, observation)
+        d = _tax_dict(tax, observation, rules)
         (data / "tax.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_tax(d)
         _print_origins(source, fx)

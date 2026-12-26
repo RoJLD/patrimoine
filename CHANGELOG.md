@@ -4,8 +4,17 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ## Unreleased
 
+### Added
+
+- `patrimoine legal-text <file>` reads a saved article of a tax code or BOFiP document: its number, the articles it cites and the
+  default rates that rest on them (`patrimoine.legal`, moved from Vision's `fiscal_fr`). Information, never advice.
+- `patrimoine tax` names the articles behind each rate it used, in the terminal and in `tax.json` (`rates`).
+
 ### Changed
 
+- The default rate of an individual on securities, digital assets and other assets is 31.4 %, where it was 30 %: the social levies
+  went to 18.6 % with the social security act for 2026. The latent tax of `tax` and `propose` rises with it. Real estate stays at
+  36.2 %. A rate in `tax_rules.yaml` is kept.
 - A currency's rate is now the ECB's reference rate, where `fx.yaml` was the only one: `fx.yaml` serves a currency the ECB lacks, or while
   it does not answer (`wi-patrimoine-fx-auto`). Totals with lines in dollars move with it. Each rate shows its source and its day.
 - The Python extra `live` is gone, with quant-marketdata, numpy and pandas (about 100 MB): the readers come with the app and need nothing

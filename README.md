@@ -21,6 +21,16 @@ is used, and a group with several roots fails loud. The other commands (`allocat
 is a computation from the data and the targets you declare: Patrimoine never trades, never moves money and gives no
 investment advice.
 
+`tax` names, for each rate it used, the articles it rests on (`rates` in `tax.json`) and the day the default rates were
+last compared with the law; a rate of your own (`tax_rules.yaml`) claims none. The default rates are orders of magnitude,
+dated 2026-12-26: 31.4 % on securities and digital assets (12.8 % of tax and, since the social security act for 2026,
+18.6 % of social levies), 36.2 % on real estate (the levies there stay at 17.2 %), 25 % for a company.
+
+`patrimoine legal-text <file>` reads a tax text you saved yourself, the text of an article (`.txt`) or a document of the
+administration's doctrine, BOFiP (`.html`): its number, its paragraphs, the articles it cites, and the default rates that
+rest on them. `--since` gives the day that version takes effect, which is never guessed from a publication date. It reads
+no network, ships no text and says nothing about your own case.
+
 ## The app (v1, in progress)
 
 The engine side of v1 is merged (snapshots and history, the split by currency, loans, income and goals, the

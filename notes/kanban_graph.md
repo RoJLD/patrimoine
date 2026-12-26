@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-39 work items: todo 3, done 34, dropped 2. Startable now: 3. Cannot proceed: 0.
+40 work items: todo 3, done 35, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
@@ -38,6 +38,7 @@
 - [x] wi-patrimoine-kit-adopt — The hub kit's web template adopted into this repo, its files installed from the kit's local checkout and git-ignored (PA-4), the hub's manifest, the server calling the engine
 - [x] wi-patrimoine-kit-catch-up — The kit's catch-up: the page's own tests in tests/pwa.test.ts expect the template's page and fail on Patrimoine's; lint skips .venv
 - [x] wi-patrimoine-latent-tax — Indicative latent tax: per-position gain x order-of-magnitude rate, after-tax net worth, CLI tax
+- [x] wi-patrimoine-legal-texts — French tax texts read by the app (fiscal_fr moved from Vision): an article or a BOFiP document, the articles it cites, and the articles behind each default rate of tax.py
 - [x] wi-patrimoine-licence — LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)
 - [x] wi-patrimoine-live-prices — Live price routing with provenance: Stooq EOD close for securities, pinned spot venue for crypto, fail loud when a mapped source has no price
 - [x] wi-patrimoine-loans — Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)
