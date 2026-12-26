@@ -126,3 +126,6 @@
 
 # 2026-12-26: wi-patrimoine-crypto-live-path (brain adr new)
 - {from: wi-patrimoine-crypto-live-path, to: adr-2026-12-26-the-app-carries-aqueduc-s-price-readers-and-the, type: decided_by}
+
+# 2026-12-26: wi-patrimoine-imports (brain adr new)
+- {from: wi-patrimoine-imports, to: adr-2026-12-26-an-imported-file-is-read-by-its-own-rules-review, type: decided_by}

@@ -250,5 +250,6 @@ def merge_lines(base: list[dict], given: list[dict]) -> list[dict]:
         elif at is None:
             out.append(dict(ln))
         else:
-            out[at] = _with_cost(out[at], ln)
+            code = {"isin": out[at]["isin"]} if out[at].get("isin") else {}
+            out[at] = {**code, **_with_cost(out[at], ln)}
     return out

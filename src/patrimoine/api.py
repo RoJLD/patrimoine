@@ -1,8 +1,8 @@
 """The engine's JSON verbs, which the app's server calls (spec-patrimoine-app-v1 §4, §6).
 
 ``patrimoine api <verb> [--data DIR] [--root ID] [--offline] [--at DATE]`` prints one JSON document on stdout;
-a write verb (``WRITES``) reads its JSON on stdin. Every figure is computed here, never in the app. Read only, except
-the writes: ``snapshot-add`` and ``snapshot-refresh`` write one snapshot file, ``account-add``, ``income-add``, ``goal-set``, ``loan-set`` and the three
+a write verb (``WRITES``) reads its JSON on stdin. Every figure is computed here, never in the app. ``import-read`` reads
+a file on stdin too, and writes nothing. Read only, except the writes: ``snapshot-add`` and ``snapshot-refresh`` write one snapshot file, ``account-add``, ``income-add``, ``goal-set``, ``loan-set`` and the three
 ``*-remove`` their file (``entries``), all in the data folder. ``snapshot-add`` and ``accounts`` also keep the shares told
 to the owner's other apps up to date in the common folder, when there is one (``positions``).
 """
@@ -32,6 +32,7 @@ from .entries import (
     set_goal,
     set_loan,
 )
+from .imports import preview
 from .income import load_goals, load_income, monthly, progress
 from .loader import SourceRoutes, load_group, load_sources, load_target
 from .loans import load_loans
@@ -39,7 +40,7 @@ from .market import Rates, frozen, price_source, prices_now, rates
 from .model import AssetClass, Group, Liability
 from .positions import share
 from .routes import set_route
-from .snapshots import Snapshot, capture, history, load_snapshots, save_snapshot, value
+from .snapshots import Snapshot, capture, history, load_snapshots, one_price, save_snapshot, value
 from .valuation import PriceUnavailable, ProvenanceSource
 
 
@@ -216,11 +217,14 @@ def _snapshot_add(c: Ctx) -> dict:
     needs_source = lines is None or any(ln.get("price") is None for ln in lines)
     source = price_source(c.data, c.offline) if needs_source else None
     snap = capture(c.group, day, source, fx, lines=lines, liabilities=_frozen_liabilities(c, body, base, loans))
+    if body.get("merge"):
+        snap = one_price(snap, body["lines"])
     return _saved(c, snap, base, loans)
 
 
 def _saved(c: Ctx, snap: Snapshot, base: Snapshot | None, loans: list) -> dict:
     """The snapshot written, the other apps told, and what the caller shows of it."""
+    snap.prices()   # an instrument at two prices is refused before the file is written: the pages could not read it
     path = save_snapshot(c.data, snap)
     if load_mode(c.data) == "delegated":
         _tell_etl(c.data, "delegated")  # sources.yaml may name new instruments since
@@ -229,6 +233,14 @@ def _saved(c: Ctx, snap: Snapshot, base: Snapshot | None, loans: list) -> dict:
     return {"date": snap.date.isoformat(), "file": path.relative_to(c.data).as_posix(), "lines": len(snap.lines),
             "merged_into": base.date.isoformat() if base else None,
             "net_worth_eur": round(r.net_worth_eur, 2), "note": NOTE}
+
+
+def _import_read(c: Ctx) -> dict:
+    """What a bank's or a broker's file would change in an account, for the owner to review. Nothing is written: what the
+    owner keeps goes to ``snapshot-add``, as a line typed by hand does."""
+    routes = _routes(c.data)
+    codes = {k: r.symbol.split(".", 1)[1] for k, r in routes.securities.items() if r.venue == "euronext"}
+    return {**preview(c.group, load_snapshots(c.data), codes, _body(c), c.today), "note": NOTE}
 
 
 def _snapshot_refresh(c: Ctx) -> dict:
@@ -374,14 +386,14 @@ def _collect_set(c: Ctx) -> dict:
 
 HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "loans": _loans,
             "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect,
-            "snapshot-add": _snapshot_add, "snapshot-refresh": _snapshot_refresh,
+            "import-read": _import_read, "snapshot-add": _snapshot_add, "snapshot-refresh": _snapshot_refresh,
             "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},
             "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set, "collect-set": _collect_set,
             "source-set": _source_set,
             "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
             "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
             "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
-WRITES = ("snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove",
+WRITES = ("import-read", "snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove",
           "goal-remove", "loan-remove", "collect-set", "source-set")
 VERBS = tuple(HANDLERS)
 

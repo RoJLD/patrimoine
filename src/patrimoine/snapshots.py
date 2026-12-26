@@ -46,6 +46,7 @@ class SnapshotLine(BaseModel):
     currency: str = "EUR"
     price_source: str = "manuel"
     price_date: dt.date | None = None
+    isin: str | None = None   # the title's own code, when a statement gave it: the next one finds the line by it
 
 
 class Snapshot(BaseModel):
@@ -113,11 +114,12 @@ def _line(ln: dict, day: dt.date, source: PriceSource | None, accounts: set[str]
     if ln.get("price") is not None:
         pday = dt.date.fromisoformat(str(ln["price_date"])) if ln.get("price_date") else day
         return SnapshotLine(**pos.model_dump(), price=float(ln["price"]), currency=ln.get("currency", "EUR"),
-                            price_source=ln.get("price_source", "manuel"), price_date=pday)
+                            price_source=ln.get("price_source", "manuel"), price_date=pday, isin=ln.get("isin"))
     m = source.unit_price(pos.instrument)
     src = source.provenance.get(pos.instrument, "manuel") if isinstance(source, ProvenanceSource) else "manuel"
     of = source.dates.get(pos.instrument, day) if isinstance(source, ProvenanceSource) else day
-    return SnapshotLine(**pos.model_dump(), price=m.amount, currency=m.currency, price_source=src, price_date=of)
+    return SnapshotLine(**pos.model_dump(), price=m.amount, currency=m.currency, price_source=src, price_date=of,
+                        isin=ln.get("isin"))
 
 
 def capture(group: Group, day: dt.date, source: PriceSource | None, rates: Mapping[str, float],
@@ -147,6 +149,26 @@ def capture(group: Group, day: dt.date, source: PriceSource | None, rates: Mappi
             for c, of in sorted(getattr(rates, "used", {}).items()) if c in fx}
     frozen = list(group.liabilities) if liabilities is None else list(liabilities)
     return Snapshot(date=day, fx=fx, fx_from=said, lines=out, liabilities=frozen)
+
+
+def one_price(snap: Snapshot, given: list[dict]) -> Snapshot:
+    """``snap`` with one price for each instrument of ``given``, as its valuation needs: held in several accounts, it takes
+    the latest of its prices in all of them, the given one on the same day. No quantity moves."""
+    keys = {(str(ln["account_id"]), str(ln["instrument"])) for ln in given}
+    best: dict[str, SnapshotLine] = {}
+    for ln in sorted(snap.lines, key=lambda x: (x.price_date or dt.date.min, (x.account_id, x.instrument) in keys)):
+        best[ln.instrument] = ln
+    named = {name for _, name in keys}
+    same = ("price", "currency", "price_source", "price_date")
+
+    def aligned(ln: SnapshotLine) -> SnapshotLine:
+        last = best[ln.instrument]
+        if ln.instrument not in named or (ln.price, ln.currency) == (last.price, last.currency):
+            return ln   # two balances in euros each keep their own source and day
+        return ln.model_copy(update={k: getattr(last, k) for k in same})
+
+    lines = [aligned(ln) for ln in snap.lines]
+    return snap.model_copy(update={"lines": lines})
 
 
 def group_at(group: Group, snap: Snapshot, loans: list[Loan] = ()) -> Group:

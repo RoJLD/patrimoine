@@ -92,7 +92,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "prices-refresh", "property-value", "source-set"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "prices-refresh", "property-value", "source-set"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {

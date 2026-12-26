@@ -327,3 +327,25 @@ key, no scraping and no licence question.
 
 **Revisit if.** a source of the consolidated texts can be read under its terms without a key, or the rates have to
 follow the year of each sale
+
+## 2026-12-26 — An imported file is read by its own rules, reviewed line by line, and never kept
+
+**Context.** Every line was typed by hand. Banks and brokers give OFX or CSV files, each bank its own columns, and no
+real file may enter this public repo to test one.
+
+**Decision.** The verb import-read takes a file and an account, and answers what would change; it writes nothing and
+names no institution: OFX by its tags, CSV by its column titles. The owner corrects or unticks lines, and snapshot-add
+merges the ticked ones. A title absent from the file stays unless ticked. A balance the file does not say is asked,
+never added up. A snapshot's line may hold its isin, optional, which finds it at the next import.
+
+**Scope.** the verb import-read of the engine's JSON API and its route; the optional field isin of a snapshot's line
+(format snapshot v1, a patch)
+
+**Why.** A wrong reading must be seen before it counts. A reader by bank would need real files, and break at each
+change of theirs.
+
+**Target compatibility.**
+- Leaves open: Excel workbooks; naming a file's columns by hand; income read from the operations; rules of one bank's
+  own
+
+**Revisit if.** a bank's file is often misread, or its titles are not known

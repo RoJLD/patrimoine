@@ -2,7 +2,8 @@
 // their panels reading and writing the app's API through the runtime pages.js gives. It also registers the service
 // worker (/sw.js, the kit's PWA piece: the shell offline, the install by the browser) and offers the app's
 // notifications (the kit's push helper, /kit/push.js, the hub's ADR-038) when the browser and the server can.
-import { doneText, pageSpec, runtime, TABS } from "/pages.js";
+import { mountImport } from "/import.js";
+import { doneText, IMPORT_PANEL, pageSpec, runtime, TABS } from "/pages.js";
 
 const host = document.getElementById("app");
 
@@ -22,8 +23,12 @@ async function draw(rt, tab, done) {
   const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect) }, { problem });
   handle = hubui.page(host, spec, { rt, tab });
   host.removeAttribute("aria-busy");
+  const importHost = spec.panels[IMPORT_PANEL] ? host.querySelector(`[data-panel="${IMPORT_PANEL}"] .ui-page-body`) : null;
+  const importer = importHost ? mountImport(importHost, rt, accounts) : null;
   if (y) handle.ready.then(() => globalThis.scrollTo(0, y));
-  if (done) {
+  if (done && done.verb === "import-save") {
+    if (importer) importer.say(doneText(done.verb, done.out));
+  } else if (done) {
     const name = Object.keys(spec.panels).find((n) => {
       const p = spec.panels[n];
       return (p.submit && p.submit.verb === done.verb) || (p.actions || []).some((a) => a.verb === done.verb);
