@@ -40,6 +40,50 @@ def bank(qty, **kw):
     return {"account_id": "alex_bank", "instrument": "EUR", "quantity": qty, "asset_class": "cash", **kw}
 
 
+# --- the first start, and the accounts added -----------------------------------------------------------------------
+
+def test_a_first_start_from_an_empty_folder_to_a_net_worth(tmp_path):
+    home = tmp_path / "not" / "made"
+    view = call("accounts", home)
+    assert view["from"] is None and view["accounts"] == [] and "real_estate" in view["asset_classes"]
+    out = call("account-add", home, {"owner": " Zoé Martin ", "label": "Livret d'épargne", "kind": "bank"})
+    assert out["started"] is True and out["added"]["id"] == "zoe_martin_livret_d_epargne"
+    for verb in ("summary", "history", "allocation", "loans", "income", "goals", "accounts", "collect"):
+        call(verb, home)
+    assert call("summary", home)["net_worth_eur"] == 0.0
+    line = {"account_id": out["added"]["id"], "instrument": "EUR", "quantity": 1200.0, "asset_class": "cash"}
+    assert call("snapshot-add", home, {"merge": True, "lines": [line]})["net_worth_eur"] == 1200.0
+    with pytest.raises(KeyError, match="no price for instrument 'XYZ'"):   # a missing price still fails by name
+        call("snapshot-add", home, {"merge": True, "lines": [{**line, "instrument": "XYZ"}]})
+
+
+def test_account_add_keeps_the_group_as_written_and_gives_a_free_id(data):
+    raw = yaml.safe_load((data / "group.yaml").read_text(encoding="utf-8"))
+    raw["accounts"][0]["memo"] = "kept"
+    (data / "group.yaml").write_text(yaml.safe_dump(raw), encoding="utf-8")
+    body = {"entity_id": "alex", "label": "PEA", "kind": "pea", "currency": "eur"}
+    out = call("account-add", data, body)
+    assert out["added"] == {"id": "alex_pea_2", "entity_id": "alex", "kind": "pea", "label": "PEA", "currency": "EUR"}
+    assert out["started"] is False and out["count"] == 6
+    after = yaml.safe_load((data / "group.yaml").read_text(encoding="utf-8"))
+    assert after == {**raw, "accounts": [*raw["accounts"], out["added"]]}
+    for bad, why in (({**body, "entity_id": "ghost"}, "unknown entity"), ({**body, "label": " "}, "a name"),
+                     ({**body, "owner": "Zoé"}, "already has"), ({**body, "kind": "piggy"}, "kind")):
+        with pytest.raises(ValueError, match=why):
+            call("account-add", data, bad)
+    assert yaml.safe_load((data / "group.yaml").read_text(encoding="utf-8")) == after
+
+
+@pytest.mark.parametrize("left", ["snapshots/2026-05-31.yaml", "loans.yaml", "income.yaml", "goals.yaml"])
+def test_entries_without_their_group_are_never_a_first_start(tmp_path, left):
+    (tmp_path / left).parent.mkdir(exist_ok=True)
+    (tmp_path / left).write_text("v: 1\n", encoding="utf-8")
+    for verb, body in (("accounts", None), ("account-add", {"owner": "Zoé", "label": "A", "kind": "bank"})):
+        with pytest.raises(FileNotFoundError):
+            call(verb, tmp_path, body)
+    assert not (tmp_path / "group.yaml").exists()
+
+
 # --- the accounts view ---------------------------------------------------------------------------------------------
 
 def test_accounts_without_a_snapshot_lists_the_groups_positions_unpriced(data):
@@ -213,7 +257,7 @@ def test_goal_and_loan_remove_by_id_and_refuse_an_unknown_one(data):
 
 
 def test_a_write_verbs_body_is_a_json_object(data):
-    assert set(WRITES) == {"snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove",
+    assert set(WRITES) == {"snapshot-add", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove",
                            "loan-remove", "collect-set"}
     with pytest.raises(TypeError, match="JSON object"):
         run("goal-set", data, today=DAY, stdin=io.StringIO("[]"))

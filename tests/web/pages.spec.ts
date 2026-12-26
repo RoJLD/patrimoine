@@ -91,7 +91,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-line", "collect-set", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "property-value"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "property-value"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
@@ -112,6 +112,17 @@ describe("the page document", () => {
     assert.deepEqual(p.loanRemove?.schema.properties.id?.enum, ["l1"]);
     const empty = pageSpec({ accounts: ACCOUNTS }).panels as typeof p;
     assert.equal(empty.goalRemove?.schema.properties.id?.type, "string");
+  });
+
+  it("starts with one form when nothing was entered yet, then posts the owner and the first account", async () => {
+    const start = pageSpec({ accounts: { verb: "accounts", from: null, entities: [], accounts: [] } });
+    assert.deepEqual(start.tabs.map((t: { id: string }) => t.id), ["bilan"]);
+    assert.deepEqual(Object.keys(start.panels), ["start"]);
+    const { fetch, calls } = api();
+    const sent = await runtime({ fetch }).call(start.panels.start.submit.verb, { owner: " Zoé ", label: "Livret ", kind: "bank", currency: "eur" });
+    assert.ok(sent.ok);
+    assert.deepEqual(calls[0], { url: "/api/account-add", method: "POST", body: { owner: "Zoé", label: "Livret", kind: "bank", currency: "EUR" } });
+    assert.deepEqual(body.account({ entity_id: "alex", label: "PEA", kind: "pea" }), { entity_id: "alex", label: "PEA", kind: "pea" });
   });
 
   it("says when the engine could not be read, and keeps its panels", () => {

@@ -34,7 +34,8 @@ async function boot() {
   // After a write, the page is built again from the engine's answers (the runtime forgot what it had read): the
   // figures and the forms' choices are the engine's, never patched here. A removal asks first.
   const rt = runtime({
-    onWrite: (verb) => draw(rt, handle ? handle.tab : undefined, { verb }),
+    // the first account made: on to the tab where its content is entered
+    onWrite: (verb) => draw(rt, verb === "account-start" ? "comptes" : handle ? handle.tab : undefined, { verb }),
     confirm: (message) => globalThis.confirm(message),
   });
   const wanted = location.hash.slice(1);

@@ -19,6 +19,8 @@ export const LABELS = {
   from: { snapshot: "instantané", "group.yaml": "positions du groupe, prix du jour" },
 };
 
+// The accounts the forms add (a loan has a form of its own).
+const ACCOUNT_KINDS = ["bank", "pea", "cto", "crypto_wallet", "real_estate"];
 const INCOME_KINDS = ["dividend", "rent", "interest", "other"];
 const EUR = { num: true, unit: "€", digits: 0 };
 const PCT = { num: true, unit: "%", digits: 1 };
@@ -212,6 +214,14 @@ export const body = {
     if (d.currency) line.currency = String(d.currency).toUpperCase();
     return { ...(d.date ? { date: d.date } : {}), merge: true, lines: [line] };
   },
+  // An account: its owner's name for the first one, its entity's id for the next ones. The engine gives the ids.
+  account(d) {
+    const out = { label: String(d.label).trim(), kind: d.kind };
+    if (d.owner !== undefined) out.owner = String(d.owner).trim();
+    if (d.entity_id) out.entity_id = d.entity_id;
+    if (d.currency) out.currency = String(d.currency).toUpperCase();
+    return out;
+  },
   // A property's value on a date: a real-estate line of quantity 1 priced at that value.
   propertyValue(d) {
     const line = { account_id: d.account_id, instrument: String(d.instrument).trim(), quantity: 1, asset_class: "real_estate", price: money(d.value) };
@@ -283,6 +293,8 @@ const READS = {
 // What each write verb posts: the engine's verb and the body built from the form's data.
 const WRITES = {
   "account-line": ["snapshot-add", body.accountLine],
+  "account-add": ["account-add", body.account],
+  "account-start": ["account-add", body.account],
   "property-value": ["snapshot-add", body.propertyValue],
   "loan-set": ["loan-set", body.loan],
   "income-add": ["income-add", body.income],
@@ -368,6 +380,46 @@ function control(name, options) {
 
 const CURRENCY = { type: "string", title: "Devise", pattern: "^[A-Za-z]{3}$", default: "EUR", description: "Code à trois lettres (EUR, USD…)." };
 
+const ABOUT = "Votre patrimoine consolidé, ses comptes, son immobilier, ses revenus et vos objectifs. Calcul indicatif à partir de vos données : pas un conseil, aucun ordre.";
+
+function accountForm(title, who, whoField, whoLabels, verb, submitLabel, more) {
+  return {
+    kind: "form", title, submit: { verb }, submitLabel,
+    schema: {
+      type: "object",
+      required: [who, "label", "kind"],
+      properties: {
+        [who]: whoField,
+        label: { type: "string", title: "Nom du compte", minLength: 1, maxLength: 80, pattern: ".*\\S.*" },
+        kind: { enum: ACCOUNT_KINDS, title: "Type" },
+        currency: CURRENCY,
+      },
+    },
+    ui: { type: "VerticalLayout", elements: [
+      { type: "HorizontalLayout", elements: [control(who, whoLabels ? { labels: whoLabels } : undefined), control("label")] },
+      { type: "HorizontalLayout", elements: [control("kind", { labels: LABELS.account_kind }), control("currency")] },
+    ] },
+    value: { currency: "EUR" },
+    ...more,
+  };
+}
+
+// The first start, nothing entered yet: one form, the owner and a first account, then the four tabs.
+function startSpec() {
+  return {
+    v: 1,
+    title: "Patrimoine",
+    about: ABOUT,
+    panels: {
+      start: accountForm("Votre premier compte", "owner", { type: "string", title: "Votre nom", minLength: 1, maxLength: 80, pattern: ".*\\S.*" }, null, "account-start", "Commencer", {
+        help: "Vous ajouterez ensuite vos autres comptes et leurs montants dans l'onglet Comptes. Tout reste sur cet ordinateur. Si vous aviez déjà des données, ne commencez pas ici : l'app lit un autre dossier (PATRIMOINE_DATA).",
+      }),
+    },
+    tabs: [{ id: "bilan", label: "Commencer", question: "Par quel compte commencer ?", panels: ["start"] }],
+    status: { health: "/api/health" },
+  };
+}
+
 // The page from the engine's answers the forms choose from: docs.accounts (the entities and accounts), docs.income
 // (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), each null when it could not be read. `problem` is the
 // engine's failure when the accounts could not be read: the page then says so and keeps its panels. The page is
@@ -375,6 +427,7 @@ const CURRENCY = { type: "string", title: "Devise", pattern: "^[A-Za-z]{3}$", de
 export function pageSpec(docs, o = {}) {
   const today = o.today || new Date().toISOString().slice(0, 10);
   const accounts = docs && docs.accounts ? docs.accounts : null;
+  if (accounts && accounts.from === null) return startSpec();
   const records = docs && docs.income && Array.isArray(docs.income.records) ? docs.income.records : [];
   const goalIds = docs && docs.goals && Array.isArray(docs.goals.goals) ? docs.goals.goals : [];
   const loanIds = docs && docs.loans && Array.isArray(docs.loans.loans) ? docs.loans.loans : [];
@@ -594,6 +647,11 @@ export function pageSpec(docs, o = {}) {
     "Retire le prêt de loans.yaml. Les instantanés qui ont figé ce passif le gardent ; les autres ne le comptent plus.");
   panels.goalRemove = removal("Supprimer un objectif", "id", goalEnum, "goal-remove", "Retire l'objectif de goals.yaml.");
 
+  panels.accountEntry = accountForm("Ajouter un compte", "entity_id", entityField, entities.labels, "account-add", "Ajouter le compte", {
+    wide: false,
+    help: "Pour saisir ce qu'il contient, choisissez-le ensuite dans « Saisir une ligne de compte ».",
+  });
+
   panels.collect = {
     title: "Collecte des cours", rows: { verb: "comptes-collect" }, columns: [{ key: "sujet", title: "Quoi" }, { key: "etat", title: "État" }], wide: false,
     help: "Pour les instruments rattachés à une source (sources.yaml). Les autres gardent leur prix manuel.",
@@ -618,11 +676,11 @@ export function pageSpec(docs, o = {}) {
   return {
     v: 1,
     title: "Patrimoine",
-    about: "Votre patrimoine consolidé, ses comptes, son immobilier, ses revenus et vos objectifs. Calcul indicatif à partir de vos données : pas un conseil, aucun ordre.",
+    about: ABOUT,
     panels,
     tabs: [
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
-      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", "accounts", "lines", "collect", "collectEntry"] },
+      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", "accounts", "accountEntry", "lines", "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
     ],

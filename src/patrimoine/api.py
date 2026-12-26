@@ -2,7 +2,7 @@
 
 ``patrimoine api <verb> [--data DIR] [--root ID] [--offline] [--at DATE]`` prints one JSON document on stdout;
 a write verb (``WRITES``) reads its JSON on stdin. Every figure is computed here, never in the app. Read only, except
-the writes: ``snapshot-add`` writes one snapshot file, ``income-add``, ``goal-set``, ``loan-set`` and the three
+the writes: ``snapshot-add`` writes one snapshot file, ``account-add``, ``income-add``, ``goal-set``, ``loan-set`` and the three
 ``*-remove`` their file (``entries``), all in the data folder.
 """
 
@@ -20,8 +20,10 @@ from .allocation import compute_drift
 from .collect import common_root, load_mode, read_feed, set_mode, status, write_wants
 from .consolidate import ConsolidatedReport, consolidate
 from .entries import (
+    add_account,
     add_income,
     base_snapshot,
+    is_fresh,
     merge_lines,
     remove_goal,
     remove_income,
@@ -256,6 +258,12 @@ def _accounts(c: Ctx) -> dict:
             "asset_classes": [k.value for k in AssetClass], "note": NOTE}
 
 
+def _no_accounts() -> dict:
+    """The accounts view of a data folder where nothing was entered yet: ``from`` null, the page's cue to start."""
+    return {"as_of": None, "from": None, "root_id": None, "entities": [], "accounts": [],
+            "asset_classes": [k.value for k in AssetClass], "note": NOTE}
+
+
 def _income_add(c: Ctx) -> dict:
     return {**add_income(c.data, c.group, _body(c)), "note": NOTE}
 
@@ -299,13 +307,14 @@ def _collect_set(c: Ctx) -> dict:
 
 
 HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "loans": _loans,
-            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect, "snapshot-add": _snapshot_add,
+            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect,
+            "snapshot-add": _snapshot_add, "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},
             "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set, "collect-set": _collect_set,
             "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
             "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
             "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
-WRITES = ("snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove",
-          "collect-set")
+WRITES = ("snapshot-add", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove",
+          "loan-remove", "collect-set")
 VERBS = tuple(HANDLERS)
 
 
@@ -325,7 +334,14 @@ def run(verb: str, data: Path, root: str | None = None, offline: bool = False, t
     """The JSON document of ``verb``."""
     if verb not in HANDLERS:
         raise ValueError(f"unknown verb {verb!r}: one of {', '.join(VERBS)}")
-    group = load_group(data / "group.yaml")
-    ctx = Ctx(data=data, group=group, root=root or group.default_root(), today=today or dt.date.today(),
+    if verb == "accounts" and is_fresh(data):
+        return {"verb": verb, **_no_accounts()}
+    if verb == "account-add" and is_fresh(data):   # the one write that needs no group: it makes it
+        group = Group(entities=[], ownerships=[], accounts=[], positions=[])
+        root = ""
+    else:
+        group = load_group(data / "group.yaml")
+        root = root or group.default_root()
+    ctx = Ctx(data=data, group=group, root=root, today=today or dt.date.today(),
               offline=offline, stdin=stdin, schedule=schedule)
     return {"verb": verb, **HANDLERS[verb](ctx)}

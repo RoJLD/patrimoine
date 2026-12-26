@@ -25,7 +25,7 @@ const get = (query = "") => ({ method: "GET", query: new URLSearchParams(query) 
 describe("the routes", () => {
   it("are the health route and one per engine verb, the writes the POSTs", () => {
     assert.deepEqual(ROUTES.map((r) => r.path), ["/api/health", ...VERBS.map((v) => `/api/${v}`)]);
-    const writes = ["snapshot-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set"];
+    const writes = ["snapshot-add", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set"];
     assert.deepEqual(ROUTES.filter((r) => r.method === "POST").map((r) => r.verb), writes);
     assert.deepEqual([...WRITES], writes);
   });

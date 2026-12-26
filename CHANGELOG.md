@@ -25,6 +25,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
 
 ### Added
+- A first start from the page: with nothing entered yet, it asks for a name and a first account, where every request failed on
+  a missing `group.yaml`. The Comptes tab adds the next accounts (engine verb `account-add`, `POST /api/account-add`).
+  `prices.yaml` and `fx.yaml` may be missing, and a balance in euros needs no price. Entries found without their `group.yaml`
+  are still an error, never a first start.
 - Closing prices from Euronext without a key (`wi-patrimoine-euronext-closes`): Paris, Amsterdam, Brussels and Lisbon, by ISIN
   (`venue: euronext` in `sources.yaml`), read by Patrimoine itself or taken from Aqueduc. Stooq stays the default venue.
 - The prices can come from Aqueduc, the grand ETL (`wi-patrimoine-etl-prices`): a setting on the Comptes page, off by default. When the
