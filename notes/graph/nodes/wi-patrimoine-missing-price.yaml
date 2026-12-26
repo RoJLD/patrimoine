@@ -1,0 +1,7 @@
+- {id: wi-patrimoine-missing-price, type: WorkItem, status: todo,
+   title: "The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback",
+   props: {priority: P1,
+           priority_reason: "one line without a price hides the whole balance, also when the common folder's file disappears (tried alone on 2026-12-26, invented data)",
+           theme: prices, created: "2026-12-26",
+           idea: "the owner, 2026-12-26: what an app lacks when it runs alone is taken as an improvement",
+           size_reason: "the valuation, the API's answer and the Bilan page, their tests", size: M}}

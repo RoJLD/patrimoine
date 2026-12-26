@@ -1,0 +1,8 @@
+- {id: wi-patrimoine-fx-auto, type: WorkItem, status: todo,
+   title: "Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack",
+   props: {priority: P2, priority_reason: "fx.yaml is typed by hand: a rate goes stale without anyone seeing it",
+           theme: prices, created: "2026-12-26",
+           needs: "Aqueduc's version with the embedded readers (aqueduc PR 3) merged and tagged",
+           idea: "the owner, 2026-12-26: what an app lacks when it runs alone is taken as an improvement",
+           size_reason: "one reader embedded, its cache, the rate's date shown, fx.yaml kept as the owner's own rate, tests",
+           size: M}}
