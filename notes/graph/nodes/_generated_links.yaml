@@ -362,9 +362,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 28 test module(s), 197 test(s)",
+   title: "tests/: 29 test module(s), 204 test(s)",
    anchor: "tests#tests",
-   props: {modules: 28, cases: 197}}
+   props: {modules: 29, cases: 204}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -428,6 +428,10 @@
    anchor: "tests/test_entries.py#tests",
    props: {framework: pytest, cases: 16,
            covers: [src/patrimoine/api.py, src/patrimoine/entries.py, src/patrimoine/formats.py, src/patrimoine/income.py, src/patrimoine/loans.py, src/patrimoine/snapshots.py]}}
+- {id: "test:patrimoine:tests/test_euronext.py", type: Test, status: active,
+   title: tests/test_euronext.py,
+   anchor: "tests/test_euronext.py#tests",
+   props: {framework: pytest, cases: 7, covers: [src/patrimoine/loader.py, src/patrimoine/sources/euronext.py]}}
 - {id: "test:patrimoine:tests/test_harness.py", type: Test, status: active,
    title: "tests/test_harness.py: The harness's own tests (tests/conftest.py): they show how to use it, and ke…",
    anchor: "tests/test_harness.py#tests",

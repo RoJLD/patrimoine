@@ -114,3 +114,6 @@
 
 # 2026-12-26: adr-2026-12-26-the-prices-come-from-patrimoine-s-own-sources-or (brain adr new)
 - {from: wi-patrimoine-etl-prices, to: adr-2026-12-26-the-prices-come-from-patrimoine-s-own-sources-or, type: decided_by}
+
+# 2026-12-26: wi-patrimoine-euronext-closes (brain adr new)
+- {from: wi-patrimoine-euronext-closes, to: adr-2026-12-26-a-security-may-be-priced-at-euronext-s-close-rea, type: decided_by}

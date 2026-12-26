@@ -34,12 +34,13 @@ from .optimizer import optimize_risk_budget
 from .proposal import compute_proposal
 from .risk import compute_risk
 from .sources.crypto import QuantMarketDataSpotSource, build_qmd_spot_quote
-from .sources.securities import StooqSecuritiesSource, stooq_fetch
+from .sources.euronext import EuronextSecuritiesSource, euronext_fetch
+from .sources.securities import VENUES, StooqSecuritiesSource, stooq_fetch
 from .tax import compute_latent_tax
 from .valuation import ProvenanceSource
 
 
-def _build_source(data: Path, offline: bool, *, securities_fetch=None, crypto_quote=None):
+def _build_source(data: Path, offline: bool, *, securities_fetch=None, crypto_quote=None, euronext=None):
     prices = load_prices(data / "prices.yaml")
     if offline or not (data / "sources.yaml").exists():
         return prices
@@ -53,9 +54,12 @@ def _build_source(data: Path, offline: bool, *, securities_fetch=None, crypto_qu
     if routes.crypto:
         crypto = QuantMarketDataSpotSource(routes.crypto, spot or build_qmd_spot_quote())
         children.append(("crypto", crypto))
-    if routes.securities:
-        securities = StooqSecuritiesSource(routes.securities, securities_fetch or stooq_fetch)
-        children.append(("securities", securities))
+    by_venue = {v: {k: r for k, r in routes.securities.items() if r.venue == v} for v in VENUES}
+    if by_venue["euronext"]:
+        closes = EuronextSecuritiesSource(by_venue["euronext"], data / "cache", euronext or euronext_fetch)
+        children.append(("euronext", closes))
+    if by_venue["stooq"]:
+        children.append(("securities", StooqSecuritiesSource(by_venue["stooq"], securities_fetch or stooq_fetch)))
     children.append(("manuel", prices))
     return ProvenanceSource(children)
 

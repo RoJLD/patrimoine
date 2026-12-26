@@ -10,7 +10,7 @@ from .model import AssetClass, FiscalRegime, Group
 from .optimizer import RiskModel
 from .risk import LimitSet
 from .sources.crypto import SpotRoute
-from .sources.securities import StooqRoute
+from .sources.securities import SecurityRoute
 from .tax import TaxRuleSet
 from .valuation import DictPriceSource, Money, StaticFx
 
@@ -60,12 +60,12 @@ def load_risk_model(path: str | Path) -> RiskModel:
 
 @dataclass
 class SourceRoutes:
-    securities: dict[str, StooqRoute]
+    securities: dict[str, SecurityRoute]
     crypto: dict[str, SpotRoute]
 
 
 def load_sources(path: str | Path) -> SourceRoutes:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
-    securities = {k: StooqRoute(**v) for k, v in (raw.get("securities") or {}).items()}
+    securities = {k: SecurityRoute(**v) for k, v in (raw.get("securities") or {}).items()}
     crypto = {k: SpotRoute(**v) for k, v in (raw.get("crypto") or {}).items()}
     return SourceRoutes(securities=securities, crypto=crypto)

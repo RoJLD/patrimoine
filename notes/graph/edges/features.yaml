@@ -19,3 +19,12 @@
 - {from: feat-patrimoine-app-pages, to: spec-patrimoine-app-v1, type: specified_by}
 - {from: feat-patrimoine-app-pages, to: adr-2026-12-10-patrimoine-s-pages-one-hubui-page-document-over, type: decided_by}
 - {from: wi-patrimoine-pages, to: feat-patrimoine-app-pages, type: delivers}
+
+# 2026-12-26: feat-patrimoine-app-api (brain features)
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/sources/euronext.py", type: implemented_by}
+
+# 2026-12-26: feat-patrimoine-app-api (brain features)
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/sources/securities.py", type: implemented_by}
+
+# 2026-12-26: feat-patrimoine-app-api (brain features)
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/loader.py", type: implemented_by}
