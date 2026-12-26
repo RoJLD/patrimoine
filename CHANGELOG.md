@@ -6,6 +6,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Changed
 
+- The kit is 0.61.1 (0.59.0 before). The service worker also keeps the kit's new page scripts (`ui/words.js`, `ui/gestures.js`),
+  which the pages do not use yet; nothing changes on the screen. On a computer already set up,
+  `node tools/app.mjs update --apply` takes it.
 - The kit is 0.59.0: on a phone, tabs wrap onto a second line, where the last ones could be hidden past the edge. On a computer
   already set up, `node tools/app.mjs update --apply` takes it.
 - With the kit 0.54.1, after an update, the page is all new, where the browser could keep part of the old one for hours. The
