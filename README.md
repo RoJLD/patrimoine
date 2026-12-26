@@ -36,7 +36,7 @@ no network, ships no text and says nothing about your own case.
 The engine side of v1 is merged (snapshots and history, the split by currency, loans, income and goals, the
 JSON API below). The hub kit's web app is adopted (`wi-patrimoine-kit-adopt`, merged in #5): its Node server answers one route per
 verb and calls the engine (« The app's server » below). The four pages are in (`wi-patrimoine-pages`, « The pages »
-below); file imports, VCC over the bus and Aqueduc's prices come next.
+below), and so are the file imports (« Importing a file »).
 
 Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,
 real estate with its loans, income and goals, on a hub kit web app that calls this engine. The design is
@@ -57,6 +57,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast |
 | `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
 | `collect` | who collects the prices (`mode`), whether Aqueduc's file is used or why not, the instruments each one serves, and each instrument's source (`instruments`); never calls a price source |
+| `import-read` | reads `{account_id, content, statement?, date?}`, a bank's or a broker's file in base64, and says what it would change in that account: `rows`, or `why` it is not read. It writes nothing (« Importing a file » below) |
 | `snapshot-add` | reads `{date?, lines?, liabilities?, merge?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price; with `merge: true`, the lines are merged into the snapshot the date starts from (below) |
 | `snapshot-refresh` | writes today's snapshot from the latest one: each line with a price source at the price of now (`refreshed`), and today's rates. A typed price stays, with its date; so does the last price of a source that is silent, named in `kept`. Nothing is written when no source answers |
 | `account-add` | reads one account `{entity_id, label, kind, currency?}` and adds it to `group.yaml`; in a data folder where nothing was entered yet, `{owner, label, kind, currency?}` makes the file, with that person as its one entity. The engine gives the ids |
@@ -95,6 +96,22 @@ cash balance needs none. Every other line keeps its
 frozen price, source and price date, and the snapshot keeps its base's liabilities. So updating one account never
 re-prices the others: their price date says how old each figure is.
 
+## Importing a file
+
+On the Comptes page, « Importer un relevé » reads a file downloaded from a bank or a broker (`wi-patrimoine-imports`). The
+file goes to the engine on this computer, which keeps no copy of it. Each line is shown beside the account's own, with what
+changes; the owner corrects or unticks it, and only the ticked ones are saved, merged into the day's snapshot as above.
+
+- **OFX** (1.x and 2.x): each bank account's ledger balance; an investment account's positions and cash.
+- **CSV**, by its column titles in French or English, whatever the separator and the decimal sign. With a quantity per title: what is
+  held (name, ISIN or ticker, price, currency, unit cost). With dated operations: the balance after the latest one, or
+  the one written above them. The operations themselves are not kept, and a balance the file does not say is asked, never added up.
+- **Not read**: a PDF, an Excel workbook (save it as CSV), a list of orders. The panel says why, and shows the titles it saw.
+
+A title is the owner's line of the same ISIN (kept on the line, or in its price source), else of the same code, else of the
+same name. One the file no longer has is shown and stays unless ticked. A purchase whose cost the file does not say asks for
+it. The reading rests on the formats' own rules, tried on invented files: no bank's real file has been tested here.
+
 ## The app's server
 
 The hub kit's web template is adopted into this repo, its files **installed, never committed** (the hub's ADR-099):
@@ -109,7 +126,7 @@ Each route runs `python -m patrimoine api <verb>` once and gives its JSON back a
 |---|---|
 | `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
 | `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect` | the verb of the same name |
-| `POST /api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
+| `POST /api/import-read`, `/api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
 
 Every other GET answered without a `Cache-Control` (the page, `pages.js`, the kit's `ui/` files) is sent
 `no-cache` by `src/app.ts`: the browser asks again and gets the new file after an update, instead of a copy its
@@ -153,13 +170,14 @@ checks, `tests/app.test.ts` and `tests/pages.test.ts`, which the hub's local CI 
 
 The page (`web/index.html`, `web/app.js`) is one document of the hub kit's declarative page (`hubui.page`,
 `ui/page.js`), written in `web/pages.js`: four tabs whose panels are the kit's tables, charts, stat tiles and forms.
-These three files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
+`web/import.js` draws the import's panel, which the kit's forms cannot: a file, then its lines to review.
+These four files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
 extension point); every other file of `web/` stays the kit's.
 
 | Tab | Panels |
 |---|---|
 | Bilan | the net worth, assets and liabilities at the latest snapshot (its trend, snapshot by snapshot); the curve of every snapshot (net, assets, liabilities), never re-priced; the assets by asset class; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target |
-| Comptes | the form for one account line (merged into the date's snapshot); each account's value; the form to add an account; each line with its price, source and price date |
+| Comptes | the form for one account line (merged into the date's snapshot); the import of a bank's or a broker's file, reviewed line by line; each account's value; the form to add an account; each line with its price, source and price date |
 | Immobilier | the properties (the real-estate lines, with the date of their estimate); the loans (payment, payments made, principal left, end) and the principal left payment by payment; the forms to estimate a property, to add or change a loan and to remove one |
 | Revenus et objectifs | income by month and kind (the root's share); the month table; the income form; every record entered and the form to remove one; each goal's gap and the constant monthly amount or growth that would close it; the forms to set a goal and to remove one |
 

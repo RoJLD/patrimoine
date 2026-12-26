@@ -6,6 +6,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- « Importer un relevé » on the Comptes page (`wi-patrimoine-imports`, engine verb `import-read`, `POST /api/import-read`): a bank's or a
+  broker's OFX or CSV file, reviewed line by line, then merged into the day's snapshot. Nothing is written before that, and the
+  file is not kept. A snapshot's line may now hold the title's `isin`. Tried on invented files alone.
 - `patrimoine legal-text <file>` reads a saved article of a tax code or BOFiP document: its number, the articles it cites and the
   default rates that rest on them (`patrimoine.legal`, moved from Vision's `fiscal_fr`). Information, never advice.
 - `patrimoine tax` names the articles behind each rate it used, in the terminal and in `tax.json` (`rates`).
@@ -35,6 +38,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 - `.github/dependabot.yml`: a weekly pull request for the Python libraries and the CI's actions.
 
 ### Fixed
+- A price typed for an instrument held in two accounts no longer writes a snapshot the pages cannot read (one instrument at two
+  prices): both accounts take the latest price, and a snapshot that would still have two is refused before it is written.
 - One line without a price no longer hides the whole balance (`wi-patrimoine-missing-price`): the line is named with the reason and
   the totals are marked incomplete. A snapshot is still refused, and names every line without a price.
 - Cryptos have a price (`wi-patrimoine-crypto-live-path`): the reader always answered nothing. It reads Binance, in the pair's

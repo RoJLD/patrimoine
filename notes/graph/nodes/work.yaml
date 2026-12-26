@@ -147,10 +147,11 @@
            progress_2026_12_11: "the public check green with brain 0.11.0 and the cleanup (PR #8); the pages pushed after it",
            pr: "patrimoine #9",
            done: "2026-12-11 Bilan, Comptes, Immobilier, Revenus et objectifs on the kit's hubui.page over the API; engine verbs accounts, income-add, goal-set, loan-set and their removals, snapshot-add merge; static files no-cache; pytest 127, node 52, vitest 29, hub CI and GitHub CI green; merged 2026-12-11"}}
-- {id: wi-patrimoine-imports, type: WorkItem, status: todo,
+- {id: wi-patrimoine-imports, type: WorkItem, status: done,
    title: "File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved",
    props: {priority: P2, theme: data, created: "2026-12-09",
-           size_reason: "CSV and OFX parsers into a reviewed snapshot", size: L}}
+           size_reason: "CSV and OFX parsers into a reviewed snapshot", size: L, pr: "patrimoine #33",
+           done: "2026-12-26 OFX and CSV read by their own rules and reviewed on the Comptes page, checked in a browser on invented files"}}
 - {id: wi-patrimoine-vcc-source, type: WorkItem, status: done,
    title: "Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there",
    props: {priority: P2, theme: data, created: "2026-12-09",

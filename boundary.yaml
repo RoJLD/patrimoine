@@ -36,6 +36,7 @@ rules:
   - {glob: "setup.mjs", side: engine, target: "setup.mjs", why: "the installation without the hub: it brings the kit kit.json names, out of git"}
   - {glob: "web/index.html", side: engine, target: "web/", why: "the app's page, taken from the kit's template as its own (git add -f)"}
   - {glob: "web/app.js", side: engine, target: "web/", why: "the page's boot, taken from the kit's template as its own (git add -f)"}
+  - {glob: "web/import.js", side: engine, target: "web/", why: "the panel that reviews a bank's or a broker's file (wi-patrimoine-imports)"}
   - {glob: "web/pages.js", side: engine, target: "web/", why: "the four pages' document and runtime (wi-patrimoine-pages)"}
   # --- the repo existed before its brain (brain project new, 2026-12-09); public by its owner's choice ---
   - {glob: "LICENSE", side: personal, why: "the licence, its owner's choice"}

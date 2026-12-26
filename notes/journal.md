@@ -109,3 +109,9 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   VH bis and L. 136-6, which it cut short or missed
 - The default rate on securities and digital assets goes from 30 % to 31.4 %, read on public pages on 2026-12-26 (loi
   n° 2025-1403), not in the consolidated codes: their site was not reachable from there
+
+## 2026-12-26 — Files imported from a bank or a broker
+
+- wi-patrimoine-imports: OFX and CSV read by the engine (import-read), reviewed on the Comptes page, merged by
+  snapshot-add; one instrument held in two accounts now keeps one price
+- Tried in a browser on Linux with invented files; no bank's real file tested, Windows not tried

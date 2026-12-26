@@ -270,6 +270,10 @@ export const body = {
     if (d.label) out.label = String(d.label).trim();
     return out;
   },
+  // The lines kept from a file (web/import.js), merged into a day's snapshot as the ones typed by hand are.
+  importLines(d) {
+    return { date: d.date, merge: true, lines: d.lines };
+  },
   goal(d) {
     return { id: String(d.id).trim(), label: String(d.label).trim(), target_net_worth_eur: money(d.target), by: d.by };
   },
@@ -344,6 +348,7 @@ const READS = {
 // What each write verb posts: the engine's verb and the body built from the form's data.
 const WRITES = {
   "account-line": ["snapshot-add", body.accountLine],
+  "import-save": ["snapshot-add", body.importLines],
   "account-add": ["account-add", body.account],
   "account-start": ["account-add", body.account],
   "prices-refresh": ["snapshot-refresh", () => ({})],
@@ -357,6 +362,9 @@ const WRITES = {
   "goal-remove": ["goal-remove", body.byId],
   "loan-remove": ["loan-remove", body.byId],
 };
+
+// What reads a body and writes nothing: the page is not built again after it.
+const CHECKS = ["import-read"];
 
 export const VERBS = { reads: Object.keys(READS), writes: Object.keys(WRITES) };
 
@@ -397,8 +405,8 @@ export function runtime(o = {}) {
           const docs = await Promise.all(paths.map(read));
           return { ok: true, out: fn(...docs) };
         }
-        if (WRITES[verb]) {
-          const [engineVerb, build] = WRITES[verb];
+        if (WRITES[verb] || CHECKS.includes(verb)) {
+          const [engineVerb, build] = WRITES[verb] || [verb, (d) => d];
           if (CONFIRM[verb] && o.confirm && !(await o.confirm(CONFIRM[verb](args)))) return { ok: false, err: "Annulé : rien n'a été supprimé." };
           const res = await f(base + engineVerb, {
             method: "POST",
@@ -406,6 +414,7 @@ export function runtime(o = {}) {
             body: JSON.stringify(build(args)),
           });
           const out = await answer(res);
+          if (!WRITES[verb]) return { ok: true, out };
           seen.clear();
           if (rt.onWrite) await rt.onWrite(verb, out);
           return { ok: true, out };
@@ -432,6 +441,8 @@ function control(name, options) {
 }
 
 const CURRENCY = { type: "string", title: "Devise", pattern: "^[A-Za-z]{3}$", default: "EUR", description: "Code à trois lettres (EUR, USD…)." };
+
+export const IMPORT_PANEL = "importFile";
 
 const ABOUT = "Votre patrimoine consolidé, ses comptes, son immobilier, ses revenus et vos objectifs. Calcul indicatif à partir de vos données : pas un conseil, aucun ordre.";
 
@@ -756,6 +767,15 @@ export function pageSpec(docs, o = {}) {
     help: "Aqueduc reçoit seulement les symboles à suivre, jamais une quantité ni un montant. S'il ne répond pas, Patrimoine reprend sa propre collecte.",
   };
 
+  // Its content is web/import.js's: the kit's forms have no file field.
+  const canImport = acc.some((a) => a.kind !== "real_estate" && a.kind !== "loan");
+  if (canImport) {
+    panels[IMPORT_PANEL] = {
+      kind: "markdown", title: "Importer un relevé", wide: true, text: "",
+      help: "Un fichier OFX ou CSV, téléchargé depuis le site de votre banque ou de votre courtier. Vous relisez chaque ligne avant de l'enregistrer. Le fichier reste sur cet ordinateur et n'est pas gardé.",
+    };
+  }
+
   const bilan = ["net", "curve", "classes", "entities", "split", "drift", "prices"];
   if (o.problem) {
     panels.setup = {
@@ -772,7 +792,7 @@ export function pageSpec(docs, o = {}) {
     panels,
     tabs: [
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
-      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", "accounts", "accountEntry", "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
+      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
     ],

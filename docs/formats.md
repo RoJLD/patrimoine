@@ -69,5 +69,11 @@ other entries and unknown keys stay as they were, the comments do not.
 the prices, dates and references alone, and `aqueduc.lock`, empty, which keeps two processes from asking at once. The folder may be
 deleted at any time: the sites are asked again. The older `euronext-<city>-<kind>.json` are no longer read.
 
+A snapshot's line may have `isin` (optional): the title's own code, given by a statement whose check digit is right. The next
+import finds the line by it. An older snapshot has none and reads as it did.
+
+A file imported (`import-read`: OFX 1.x or 2.x, CSV) is another's format, read and never written: it has no version here, and no
+copy of it is kept.
+
 A snapshot's `fx` may have beside it `fx_from` (optional): for each currency, the `source` of its rate and the `date` it is of,
 left out when it is not known (`fx.yaml`). An older snapshot has none and reads as it did.
