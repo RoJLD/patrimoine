@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-36 work items: doing 1, todo 6, done 27, dropped 2. Startable now: 6. Cannot proceed: 0.
+36 work items: todo 6, done 28, dropped 2. Startable now: 6. Cannot proceed: 0.
 
 ## Startable now
 
@@ -15,7 +15,6 @@
 
 ## No milestone
 
-- [ ] wi-patrimoine-vcc-source — Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-crypto-live-path — Crypto live path not wired: build_qmd_spot_quote's spot_quote always returns None, so any crypto-routed instrument fails loud  ← startable
 - [ ] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack  ← startable
@@ -49,5 +48,6 @@
 - [x] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs
 - [x] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green
 - [x] wi-patrimoine-risk-guardrails — Declared risk guardrails: allocation limits vs consolidated allocation, worst breach, CLI risk
+- [x] wi-patrimoine-vcc-source — Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there
 - [ ] ~~wi-patrimoine-debt — The scout's deferred debt: what brain audit --diff lists that a PR could not fix~~
 - [ ] ~~wi-patrimoine-history-scrub — The public git history still holds the owner's e-mail, home folder and the note that the example group was real (scrubbed from the tree on 2026-12-09); rewriting it needs a force push~~

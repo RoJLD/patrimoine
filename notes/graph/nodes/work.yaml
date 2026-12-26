@@ -150,10 +150,11 @@
    title: "File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved",
    props: {priority: P2, theme: data, created: "2026-12-09",
            size_reason: "CSV and OFX parsers into a reviewed snapshot", size: L}}
-- {id: wi-patrimoine-vcc-source, type: WorkItem, status: doing,
+- {id: wi-patrimoine-vcc-source, type: WorkItem, status: done,
    title: "Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there",
    props: {priority: P2, theme: data, created: "2026-12-09",
-           size_reason: "one file, its reader is in VCC's own change", size: M}}
+           size_reason: "one file, its reader is in VCC's own change", size: M, pr: "patrimoine #27",
+           done: "2026-12-26 The shares of the CTO and PEA accounts written to the common folder at each change; read by VCC's own reader on invented data"}}
 - {id: wi-patrimoine-etl-prices, type: WorkItem, status: done,
    title: "The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)",
    props: {priority: P1, theme: prices, created: "2026-12-09", size_reason: "a subscriber as the first price source",
