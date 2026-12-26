@@ -6,7 +6,7 @@
 // The kit is not in this repo: this file brings the commit kit.json names (kit_commit) into data/kit, out of git, and
 // hands over to the kit's own code there. Then tools/app.mjs opens, updates and links the app.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -42,5 +42,8 @@ if (!git("fetch", "--quiet", "--depth", "1", "--", source, commit) || !git("chec
   console.error(`error: the kit at ${commit} could not be taken from ${source}`);
   process.exit(1);
 }
+// The kit's install.ps1 looks at the lockfile alone, which a new kit may leave as it was: without its mark it installs
+// again, where the server would start on the former kit pnpm copied into node_modules.
+rmSync(join(root, "node_modules", ".hub-lock.sha256"), { force: true });
 const { runSetup } = await import(pathToFileURL(join(clone, "kit", "web", "src", "alone", "setup.ts")).href);
 process.exitCode = await runSetup(root, source);
