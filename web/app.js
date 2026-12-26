@@ -2,7 +2,7 @@
 // their panels reading and writing the app's API through the runtime pages.js gives. It also registers the service
 // worker (/sw.js, the kit's PWA piece: the shell offline, the install by the browser) and offers the app's
 // notifications (the kit's push helper, /kit/push.js, the hub's ADR-038) when the browser and the server can.
-import { pageSpec, runtime, TABS } from "/pages.js";
+import { doneText, pageSpec, runtime, TABS } from "/pages.js";
 
 const host = document.getElementById("app");
 
@@ -11,7 +11,7 @@ let handle = null;
 // The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans, the collection's setting),
 // read through the runtime, so the panels reading the same verbs share the answers. The goals only for their names
 // (offline): the page is there at once, whatever time the prices take.
-// `done` ({verb}): the write just made, whose outcome is written again in its form's status line once the page is
+// `done` ({verb, out}): the write just made, whose outcome is written again beside its form or its button once the page is
 // built again (the old one, and its message, are gone).
 async function draw(rt, tab, done) {
   const read = (path) => rt.doc(path).catch((e) => ({ failed: e && e.message ? e.message : String(e) }));
@@ -24,9 +24,12 @@ async function draw(rt, tab, done) {
   host.removeAttribute("aria-busy");
   if (y) handle.ready.then(() => globalThis.scrollTo(0, y));
   if (done) {
-    const name = Object.keys(spec.panels).find((n) => spec.panels[n].submit && spec.panels[n].submit.verb === done.verb);
-    const status = name ? host.querySelector(`[data-panel="${name}"] .ui-page-form-status`) : null;
-    if (status) status.textContent = done.verb.endsWith("-remove") ? "✓ Supprimé." : "✓ Enregistré.";
+    const name = Object.keys(spec.panels).find((n) => {
+      const p = spec.panels[n];
+      return (p.submit && p.submit.verb === done.verb) || (p.actions || []).some((a) => a.verb === done.verb);
+    });
+    const status = name ? host.querySelector(`[data-panel="${name}"] .ui-page-form-status, [data-panel="${name}"] .ui-page-actions .ui-feedback`) : null;
+    if (status) status.textContent = doneText(done.verb, done.out);
   }
   if (handle.notes.length) console.warn("patrimoine: page notes", handle.notes);
 }
@@ -36,7 +39,7 @@ async function boot() {
   // figures and the forms' choices are the engine's, never patched here. A removal asks first.
   const rt = runtime({
     // the first account made: on to the tab where its content is entered
-    onWrite: (verb) => draw(rt, verb === "account-start" ? "comptes" : handle ? handle.tab : undefined, { verb }),
+    onWrite: (verb, out) => draw(rt, verb === "account-start" ? "comptes" : handle ? handle.tab : undefined, { verb, out }),
     confirm: (message) => globalThis.confirm(message),
   });
   const wanted = location.hash.slice(1);

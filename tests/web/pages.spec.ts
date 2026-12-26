@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 
 // web/ is the browser's plain JavaScript, out of tsconfig's include (as the kit's own web/app.js): imported by its URL,
 // so the type check stays on src/ and tests/, and eslint checks web/.
-const { body, LABELS, pageSpec, runtime, shape, TABS, VERBS } = await import(new URL("../../web/pages.js", import.meta.url).href);
+const { body, doneText, LABELS, pageSpec, runtime, shape, TABS, VERBS } = await import(new URL("../../web/pages.js", import.meta.url).href);
 
 describe("the page's scripts", () => {
   it("loads the kit's forms and tables after hubui.js and before the page (a file of their own since kit 0.34.0)", () => {
@@ -91,7 +91,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "property-value"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "income-add", "income-remove", "loan-remove", "loan-set", "prices-refresh", "property-value"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
@@ -101,6 +101,18 @@ describe("the page document", () => {
     assert.deepEqual(p.loanEntry?.schema.properties.entity_id?.enum, ["alex", "sci"]);
     assert.deepEqual(p.incomeEntry?.schema.properties.kind?.enum, ["dividend", "rent", "interest", "other"]);
     assert.equal(p.entry?.value?.date, "2026-07-01");
+  });
+
+  it("offers today's prices once a line is there, and says which ones a silent source left", async () => {
+    const net = (d: unknown) => (pageSpec({ accounts: d }).panels as unknown as Record<string, { actions?: { verb: string }[] }>).net?.actions;
+    assert.deepEqual(net(ACCOUNTS)?.map((a) => a.verb), ["prices-refresh"]);
+    assert.equal(net({ ...ACCOUNTS, accounts: ACCOUNTS.accounts.map((a) => ({ ...a, lines: [] })) }), undefined);
+    const { fetch, calls } = api();
+    assert.ok((await runtime({ fetch }).call("prices-refresh")).ok);
+    assert.deepEqual(calls[0], { url: "/api/snapshot-refresh", method: "POST", body: {} });
+    assert.equal(doneText("prices-refresh", { kept: [] }), "✓ Actualisé.");
+    assert.match(doneText("prices-refresh", { kept: [{ name: "BTC" }, { name: "ACME" }] }), /sauf BTC, ACME/);
+    assert.equal(doneText("goal-remove"), "✓ Supprimé.");
   });
 
   it("offers each income record, goal and loan to remove, the record carried as JSON", () => {

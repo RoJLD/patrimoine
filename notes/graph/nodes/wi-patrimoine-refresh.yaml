@@ -1,0 +1,5 @@
+- {id: wi-patrimoine-refresh, type: WorkItem, status: todo,
+   title: "Refresh to today's prices: a button on the Bilan retakes the latest snapshot with the prices and rates of now",
+   props: {priority: P2, priority_reason: "after the first snapshot the balance stayed at its frozen prices",
+           theme: prices, idea: "the owner, 2026-12-26: yes to the button", created: "2026-12-26",
+           size_reason: "one engine verb, its route, a button, their tests", size: M}}

@@ -12,7 +12,7 @@ from .collect import Feed, FeedPriceSource, common_root, load_mode, read_feed, w
 from .loader import load_fx, load_prices, load_sources
 from .sources.embedded import VENUES, EmbeddedPriceSource, ask
 from .sources.securities import StooqSecuritiesSource, stooq_fetch
-from .valuation import PriceSource, ProvenanceSource
+from .valuation import PriceSource, PriceUnavailable, ProvenanceSource
 
 Rate = tuple[float, str, str | None]  # euros for one unit, who says it, the day it is of (None: not known)
 Layer = Callable[[str], Rate | None]
@@ -41,6 +41,23 @@ def price_source(data: Path, offline: bool, *, stooq: Callable[[str], str] | Non
     children.append(("securities", StooqSecuritiesSource(by_stooq, stooq or stooq_fetch)))
     children.append(("manuel", typed))
     return ProvenanceSource(children)
+
+
+def prices_now(instruments: list[str], source: PriceSource, fx: Rates, today: dt.date) -> tuple[dict[str, dict], list[dict]]:
+    """Each instrument's price as a snapshot's line holds it, and the ones without a price or a rate, with the reason."""
+    now: dict[str, dict] = {}
+    lacking = []
+    for name in instruments:
+        try:
+            m = source.unit_price(name)
+            fx.to_eur(m.amount, m.currency)
+        except (KeyError, PriceUnavailable) as e:
+            lacking.append({"name": name, "reason": str(e.args[0] if e.args else e)})
+            continue
+        said = source if isinstance(source, ProvenanceSource) else ProvenanceSource([])
+        now[name] = {"price": m.amount, "currency": m.currency, "price_source": said.provenance.get(name, "manuel"),
+                     "price_date": said.dates.get(name, today).isoformat()}
+    return now, lacking
 
 
 class Rates:

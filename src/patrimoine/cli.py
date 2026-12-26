@@ -242,7 +242,7 @@ def _main(argv: list[str] | None) -> int:
     pr.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     ap = sub.add_parser("api", help="JSON pour le serveur de l'app (lecture : summary, history, allocation, loans, income, goals, "
-                                           "accounts ; écriture, JSON sur stdin : snapshot-add, income-add, goal-set, "
+                                           "accounts ; écriture, JSON sur stdin : snapshot-add, snapshot-refresh, income-add, goal-set, "
                                            "loan-set, income-remove, goal-remove, loan-remove)")
     ap.add_argument("verb", choices=VERBS)
     ap.add_argument("--data", default=None, help=DATA_HELP)

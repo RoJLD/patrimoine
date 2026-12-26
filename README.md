@@ -48,6 +48,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
 | `collect` | who collects the prices (`mode`), whether Aqueduc's file is used or why not, and the instruments each one serves; never calls a price source |
 | `snapshot-add` | reads `{date?, lines?, liabilities?, merge?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price; with `merge: true`, the lines are merged into the snapshot the date starts from (below) |
+| `snapshot-refresh` | writes today's snapshot from the latest one: each line with a price source at the price of now (`refreshed`), and today's rates. A typed price stays, with its date; so does the last price of a source that is silent, named in `kept`. Nothing is written when no source answers |
 | `account-add` | reads one account `{entity_id, label, kind, currency?}` and adds it to `group.yaml`; in a data folder where nothing was entered yet, `{owner, label, kind, currency?}` makes the file, with that person as its one entity. The engine gives the ids |
 | `income-add` | reads one income record `{date, entity_id, kind, amount, currency?, label?}` and appends it to `income.yaml` |
 | `goal-set` | reads one goal `{id, label, target_net_worth_eur, by}` and adds it to `goals.yaml`, or replaces the goal of the same id |
@@ -97,7 +98,7 @@ Each route runs `python -m patrimoine api <verb>` once and gives its JSON back a
 |---|---|
 | `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
 | `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect` | the verb of the same name |
-| `POST /api/snapshot-add`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
+| `POST /api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
 
 Every other GET answered without a `Cache-Control` (the page, `pages.js`, the kit's `ui/` files) is sent
 `no-cache` by `src/app.ts`: the browser asks again and gets the new file after an update, instead of a copy its

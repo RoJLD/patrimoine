@@ -38,6 +38,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
 
 ### Added
+- « Actualiser aux cours du jour » on the Bilan (`wi-patrimoine-refresh`, engine verb `snapshot-refresh`, `POST /api/snapshot-refresh`): today's
+  snapshot, from the latest one, with the prices and rates of now. The typed prices stay, and a silent source's last price too, named.
 - The Bilan lists every price and rate it rests on, with its source and its day, the lines without one first.
 - The shares held in a CTO or a PEA are told to the owner's other apps in the common folder `HUB_DATA` names, for Valeur contre cours
   (`wi-patrimoine-vcc-source`): quantity and unit cost, no account name. The file stays on this computer; without the folder nothing changes.
