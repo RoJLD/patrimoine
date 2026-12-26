@@ -109,6 +109,7 @@ export const shape = {
           source: l.price_source,
           date_prix: l.price_date,
           eur: l.value_eur,
+          revient: l.cost_basis === undefined ? null : l.cost_basis,
         });
       }
     }
@@ -212,6 +213,7 @@ export const body = {
     const line = { account_id: d.account_id, instrument: String(d.instrument).trim(), quantity: money(d.quantity), asset_class: d.asset_class };
     if (d.price !== undefined && d.price !== null && d.price !== "") line.price = money(d.price);
     if (d.currency) line.currency = String(d.currency).toUpperCase();
+    if (d.cost !== undefined && d.cost !== null && d.cost !== "") line.cost_basis = money(d.cost);
     return { ...(d.date ? { date: d.date } : {}), merge: true, lines: [line] };
   },
   // An account: its owner's name for the first one, its entity's id for the next ones. The engine gives the ids.
@@ -491,7 +493,7 @@ export function pageSpec(docs, o = {}) {
       title: "Lignes", rows: { verb: "comptes-lines" }, search: true,
       columns: [{ key: "compte", title: "Compte" }, { key: "instrument", title: "Instrument" }, { key: "quantite", title: "Quantité", num: true, digits: 4 },
         { key: "classe", title: "Classe" }, { key: "prix", title: "Prix", num: true, digits: 2 }, { key: "devise", title: "Devise" },
-        { key: "source", title: "Source" }, { key: "date_prix", title: "Date du prix" }, { key: "eur", title: "Valeur", ...EUR }],
+        { key: "source", title: "Source" }, { key: "date_prix", title: "Date du prix" }, { key: "eur", title: "Valeur", ...EUR }, { key: "revient", title: "Prix de revient", ...EUR }],
       sorts: ["compte", "instrument", "eur", "date_prix"],
       help: "Chaque ligne garde le prix, la source et la date de sa saisie.",
     },
@@ -508,12 +510,14 @@ export function pageSpec(docs, o = {}) {
           asset_class: { enum: classes, title: "Classe d'actif" },
           price: { type: "number", title: "Prix unitaire", minimum: 0, description: "Vide : le prix manuel (prices.yaml) ou la source rattachée à l'instrument." },
           currency: CURRENCY,
+          cost: { type: "number", title: "Prix de revient total (€)", minimum: 0, description: "Ce que toute la ligne a coûté. Vide : gardé tel quel, ou réduit d'autant après une vente. À redonner si vous en avez acheté de plus." },
         },
       },
       ui: { type: "VerticalLayout", elements: [
         { type: "HorizontalLayout", elements: [control("date"), control("account_id", { labels: allAcc.labels })] },
         { type: "HorizontalLayout", elements: [control("instrument"), control("asset_class", { labels: LABELS.asset_class })] },
         { type: "HorizontalLayout", elements: [control("quantity"), control("price"), control("currency")] },
+        control("cost"),
       ] },
       value: { date: today, currency: "EUR" },
       help: "La ligne remplace celle du même compte et du même instrument dans l'instantané de cette date (créé depuis le dernier s'il n'existe pas) ; les autres lignes gardent leur prix figé.",

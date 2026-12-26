@@ -63,8 +63,8 @@ def test_the_shares_of_the_securities_accounts_and_nothing_else(data, hub):
 
 
 def test_the_file_follows_each_change_and_is_left_alone_without_one(data, hub):
-    merge(data, "alex_pea", "CW8", 120.0)
-    assert [r["quantity"] for r in records(hub)] == [120.0, 50.0]
+    merge(data, "alex_pea", "CW8", 120.0, cost_basis=1800.0)
+    assert [(r["quantity"], r["unit_cost"]) for r in records(hub)] == [(120.0, 15.0), (50.0, 120.0)]
     before = (hub / FILE).stat().st_mtime_ns
     call("accounts", data)
     assert (hub / FILE).stat().st_mtime_ns == before

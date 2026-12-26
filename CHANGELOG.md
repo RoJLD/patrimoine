@@ -21,6 +21,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 - `.github/dependabot.yml`: a weekly pull request for the Python libraries and the CI's actions.
 
 ### Fixed
+- Changing a line from the page no longer erases what it cost (`wi-patrimoine-cost-kept`): kept with the quantity, reduced in
+  proportion after a sale, asked for after a purchase. The form has a field for it, and the lines show it.
 - The page loads the kit's `hubui-forms.js` (tables and forms, a file of their own since kit 0.34.0): with a current
   kit, the page stopped at « La page n'a pas pu se construire ». Checked by `tests/web/pages.spec.ts`.
 

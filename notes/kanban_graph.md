@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-36 work items: todo 6, done 28, dropped 2. Startable now: 6. Cannot proceed: 0.
+37 work items: todo 6, done 29, dropped 2. Startable now: 6. Cannot proceed: 0.
 
 ## Startable now
 
@@ -29,6 +29,7 @@
 - [x] wi-patrimoine-cfo-proposal — Rebalancing proposal from the declared target: drift-ranked legs, latent tax as annotation, illiquidity caveat, CLI propose
 - [x] wi-patrimoine-ci-reports — CI writes the reports brain audit reads (ruff SARIF, pytest JUnit, coverage XML) and runs the brain's checks
 - [x] wi-patrimoine-consolidation — Consolidation walking skeleton: typed multi-entity model, injectable valuation, consolidated balance with inter-co elimination, CLI consolidate
+- [x] wi-patrimoine-cost-kept — A line changed from the page keeps what it cost: the merge dropped cost_basis
 - [x] wi-patrimoine-currency-allocation — Allocation by currency: the consolidated split by each line's price currency
 - [x] wi-patrimoine-data-home — The data home outside the repo: --data, else PATRIMOINE_DATA, else BRAIN_HOME app-data/patrimoine (PA-4)
 - [x] wi-patrimoine-design — Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)

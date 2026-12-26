@@ -207,6 +207,9 @@ describe("the runtime's writes", () => {
       { date: "2026-03-05", entity_id: "sci", kind: "rent", amount: 1000.5, label: "Loyer" });
     assert.deepEqual(body.goal({ id: "g1", label: "Cible", target: 200000, by: "2027-06-30" }), { id: "g1", label: "Cible", target_net_worth_eur: 200000, by: "2027-06-30" });
     assert.equal(body.accountLine({ account_id: "a", instrument: "X", quantity: 0, asset_class: "equity" }).lines[0]?.price, undefined);
+    // no cost typed: not sent, so the engine keeps the line's own
+    assert.ok(!("cost_basis" in (body.accountLine({ account_id: "a", instrument: "X", quantity: 1, asset_class: "equity" }).lines[0] ?? {})));
+    assert.equal(body.accountLine({ account_id: "a", instrument: "X", quantity: 1, asset_class: "equity", cost: "820,5" }).lines[0]?.cost_basis, 820.5);
   });
 
   it("ask before a removal, send nothing when the owner says no, and post what was chosen when yes", async () => {
