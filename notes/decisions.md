@@ -266,3 +266,22 @@ lines. The typed price of a mapped instrument is never used in place of its sour
 - Leaves open: a snapshot that would keep lines without a price
 
 **Revisit if.** a source stays silent so often that no snapshot can be taken
+
+## 2026-12-26 — A refresh is a new snapshot of the day, and a silent source leaves the last price with its date
+
+**Context.** The balance shows the latest snapshot at its frozen prices: no gesture brought it to today's prices,
+short of typing each line again.
+
+**Decision.** The verb snapshot-refresh writes today's snapshot from the latest one. Lines with a price source take
+the price of now, the rates are today's, the typed prices stay. A silent source's line keeps its last price, source
+and date, and is named in kept. Nothing is written when no source answers.
+
+**Scope.** the verb snapshot-refresh of the engine's JSON API and its route
+
+**Why.** The past never moves. One silent source must not block the others, and the date says how old its price is.
+
+**Target compatibility.**
+- `wi-patrimoine-imports`: compatible (an import makes a snapshot, which a refresh starts from)
+- Leaves open: a refresh by itself each day; choosing an instrument's price source from the page
+
+**Revisit if.** refreshes are taken so often that the history needs thinning

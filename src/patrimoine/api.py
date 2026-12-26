@@ -2,7 +2,7 @@
 
 ``patrimoine api <verb> [--data DIR] [--root ID] [--offline] [--at DATE]`` prints one JSON document on stdout;
 a write verb (``WRITES``) reads its JSON on stdin. Every figure is computed here, never in the app. Read only, except
-the writes: ``snapshot-add`` writes one snapshot file, ``account-add``, ``income-add``, ``goal-set``, ``loan-set`` and the three
+the writes: ``snapshot-add`` and ``snapshot-refresh`` write one snapshot file, ``account-add``, ``income-add``, ``goal-set``, ``loan-set`` and the three
 ``*-remove`` their file (``entries``), all in the data folder. ``snapshot-add`` and ``accounts`` also keep the shares told
 to the owner's other apps up to date in the common folder, when there is one (``positions``).
 """
@@ -18,7 +18,7 @@ from typing import IO
 from pydantic import ValidationError
 
 from .allocation import compute_drift
-from .collect import common_root, load_mode, read_feed, set_mode, status, write_wants
+from .collect import common_root, load_mode, read_feed, set_mode, status, wanted, write_wants
 from .consolidate import ConsolidatedReport, consolidate
 from .entries import (
     add_account,
@@ -35,11 +35,11 @@ from .entries import (
 from .income import load_goals, load_income, monthly, progress
 from .loader import SourceRoutes, load_group, load_sources, load_target
 from .loans import load_loans
-from .market import Rates, frozen, price_source, rates
+from .market import Rates, frozen, price_source, prices_now, rates
 from .model import AssetClass, Group, Liability
 from .positions import share
 from .snapshots import Snapshot, capture, history, load_snapshots, save_snapshot, value
-from .valuation import ProvenanceSource
+from .valuation import PriceUnavailable, ProvenanceSource
 
 
 def _report_json(r: ConsolidatedReport, group: Group) -> dict:
@@ -215,14 +215,44 @@ def _snapshot_add(c: Ctx) -> dict:
     needs_source = lines is None or any(ln.get("price") is None for ln in lines)
     source = price_source(c.data, c.offline) if needs_source else None
     snap = capture(c.group, day, source, fx, lines=lines, liabilities=_frozen_liabilities(c, body, base, loans))
+    return _saved(c, snap, base, loans)
+
+
+def _saved(c: Ctx, snap: Snapshot, base: Snapshot | None, loans: list) -> dict:
+    """The snapshot written, the other apps told, and what the caller shows of it."""
     path = save_snapshot(c.data, snap)
     if load_mode(c.data) == "delegated":
         _tell_etl(c.data, "delegated")  # sources.yaml may name new instruments since
     share(c.data, c.group)
     r = value(c.group, snap, c.root, loans)
-    return {"date": day.isoformat(), "file": path.relative_to(c.data).as_posix(), "lines": len(snap.lines),
+    return {"date": snap.date.isoformat(), "file": path.relative_to(c.data).as_posix(), "lines": len(snap.lines),
             "merged_into": base.date.isoformat() if base else None,
             "net_worth_eur": round(r.net_worth_eur, 2), "note": NOTE}
+
+
+def _snapshot_refresh(c: Ctx) -> dict:
+    """Today's snapshot: the latest one with the price of now for each instrument that has a source (``sources.yaml``), and
+    today's rates. A price the owner typed for a line without a source stays, with its date. So does the last price of
+    a source that is silent: it is named in ``kept``. Nothing is saved when no source answers."""
+    if c.offline:
+        raise ValueError("a refresh asks the price sources: it cannot be offline")
+    base = base_snapshot(load_snapshots(c.data), c.today)
+    if base is None:   # nothing frozen yet: the group's positions, priced now
+        if not c.group.positions:
+            raise ValueError("nothing to refresh: no line was entered yet")
+        return {**_snapshot_add(Ctx(c.data, c.group, c.root, c.today)), "refreshed": [], "kept": []}
+    fx = rates(c.data, offline=False).before(frozen(base.fx, base.fx_from, base.date))
+    mapped = set(wanted(_routes(c.data))) & {ln.instrument for ln in base.lines}
+    if not mapped and all(ln.currency == "EUR" for ln in base.lines):
+        raise ValueError("nothing to refresh: no line has a price source (sources.yaml)")
+    now, kept = prices_now(sorted(mapped), price_source(c.data, offline=False), fx, c.today)
+    if mapped and not now:
+        raise PriceUnavailable("nothing saved, no price source answers: " + "; ".join(
+            f"{k['name']}: {k['reason']}" for k in kept))
+    lines = [{**ln.model_dump(mode="json", exclude_none=True), **now.get(ln.instrument, {})} for ln in base.lines]
+    loans = c.loans()
+    snap = capture(c.group, c.today, None, fx, lines=lines, liabilities=list(base.liabilities))
+    return {**_saved(c, snap, base, loans), "refreshed": sorted(now), "kept": kept}
 
 
 def _line_row(ln, fx: Rates | None) -> dict:
@@ -313,13 +343,14 @@ def _collect_set(c: Ctx) -> dict:
 
 HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "loans": _loans,
             "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect,
-            "snapshot-add": _snapshot_add, "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},
+            "snapshot-add": _snapshot_add, "snapshot-refresh": _snapshot_refresh,
+            "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},
             "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set, "collect-set": _collect_set,
             "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
             "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
             "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
-WRITES = ("snapshot-add", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove",
-          "loan-remove", "collect-set")
+WRITES = ("snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove",
+          "goal-remove", "loan-remove", "collect-set")
 VERBS = tuple(HANDLERS)
 
 

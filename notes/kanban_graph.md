@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-37 work items: todo 3, done 32, dropped 2. Startable now: 3. Cannot proceed: 0.
+38 work items: todo 3, done 33, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
@@ -45,6 +45,7 @@
 - [x] wi-patrimoine-optimizer — Declarative risk-budget optimizer (inverse-vol diagonal, sensitivity band), CLI optimize
 - [x] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs
 - [x] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green
+- [x] wi-patrimoine-refresh — Refresh to today's prices: a button on the Bilan retakes the latest snapshot with the prices and rates of now
 - [x] wi-patrimoine-risk-guardrails — Declared risk guardrails: allocation limits vs consolidated allocation, worst breach, CLI risk
 - [x] wi-patrimoine-vcc-source — Patrimoine tells VCC (the owner's portfolio tool) the shares held, by a file in the common folder: it is their one source as soon as it is there
 - [ ] ~~wi-patrimoine-debt — The scout's deferred debt: what brain audit --diff lists that a PR could not fix~~

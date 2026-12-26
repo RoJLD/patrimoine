@@ -215,3 +215,59 @@ def test_the_command_line_says_what_is_missing(data, web, capsys):
 
 def test_the_file_of_routes_still_reads(data):
     assert load_sources(FIXTURES / "sources.yaml").crypto["BTC"].symbol == "BTC/USDT"
+
+
+# --- today's prices -------------------------------------------------------------------------------------------------
+
+def test_a_refresh_prices_the_mapped_lines_again_and_keeps_the_typed_ones(data, web):
+    web.pair("BTCEUR", 50000.0)
+    web.ecb(YESTERDAY, USD=1.25)
+    call("snapshot-add", data, {"date": "2026-05-31"})
+    web.pair("BTCEUR", 60000.0)
+    web.ecb(YESTERDAY, USD=1.6)
+    shutil.rmtree(data / "cache")
+    out = call("snapshot-refresh", data, {}, today=TODAY)
+    assert (out["refreshed"], out["kept"], out["merged_into"]) == (["BTC"], [], "2026-05-31")
+    before, after = load_snapshots(data)
+    old, new = ({ln.instrument: ln for ln in s.lines} for s in (before, after))
+    assert after.date == TODAY and (old["BTC"].price, new["BTC"].price) == (50000.0, 60000.0)
+    assert new["BTC"].cost_basis == old["BTC"].cost_basis and new["BTC"].price_date == TODAY
+    assert new["APPT_A"] == old["APPT_A"] and after.liabilities == before.liabilities
+    assert (before.fx, after.fx) == ({"USD": 0.8}, {"USD": 0.625})
+
+
+def test_a_silent_source_keeps_its_last_price_and_date_and_says_so(data, web):
+    routes(data, crypto={"BTC": {"venue": "binance", "symbol": "BTC/EUR"}},
+           securities={"CW8": {"venue": "euronext", "symbol": f"PAR.{ISIN}"}})
+    web.pair("BTCEUR", 50000.0)
+    web.answers["/EQUITIES/"] = trades()
+    call("snapshot-add", data, {"date": "2026-05-31"})
+    shutil.rmtree(data / "cache")
+    del web.answers["/EQUITIES/"]
+    web.pair("BTCEUR", 60000.0)
+    out = call("snapshot-refresh", data, {}, today=TODAY)
+    assert out["refreshed"] == ["BTC"] and [k["name"] for k in out["kept"]] == ["CW8"]
+    cw8 = next(ln for ln in load_snapshots(data)[-1].lines if ln.instrument == "CW8")
+    assert (cw8.price, cw8.price_source, cw8.price_date) == (12.5, "Euronext", YESTERDAY)
+
+
+def test_a_refresh_that_would_change_nothing_saves_nothing(data, web):
+    web.pair("BTCEUR", 50000.0)
+    call("snapshot-add", data, {"date": "2026-05-31"})
+    web.answers.clear()
+    shutil.rmtree(data / "cache")
+    with pytest.raises(PriceUnavailable, match="nothing saved.*BTC"):
+        call("snapshot-refresh", data, {}, today=TODAY)
+    with pytest.raises(ValueError, match="offline"):
+        call("snapshot-refresh", data, {}, today=TODAY, offline=True)
+    (data / "sources.yaml").unlink()
+    line = {"account_id": "alex_bank", "instrument": "EUR", "quantity": 1.0, "asset_class": "cash", "price": 1.0}
+    call("snapshot-add", data, {"date": "2026-05-31", "lines": [line]})
+    with pytest.raises(ValueError, match="no line has a price source"):
+        call("snapshot-refresh", data, {}, today=TODAY)
+    assert len(load_snapshots(data)) == 1
+
+
+def test_a_first_refresh_freezes_the_groups_positions(data, web):
+    web.pair("BTCEUR", 50000.0)
+    assert call("snapshot-refresh", data, {}, today=TODAY)["lines"] == 5

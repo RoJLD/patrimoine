@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 // The reads, then the writes (a JSON body on stdin): python -m patrimoine api's VERBS and WRITES, in its order.
 export const VERBS = [
   "summary", "history", "allocation", "loans", "income", "goals", "accounts", "collect",
-  "snapshot-add", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set",
+  "snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set",
 ] as const;
 export type Verb = (typeof VERBS)[number];
-export const WRITES: readonly Verb[] = ["snapshot-add", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set"];
+export const WRITES: readonly Verb[] = ["snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set"];
 
 export interface EngineCall {
   verb: Verb;

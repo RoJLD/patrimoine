@@ -271,6 +271,14 @@ export const body = {
   },
 };
 
+// What a write says once done: the prices a silent source left as they were, else a plain word.
+export function doneText(verb, out) {
+  if (verb.endsWith("-remove")) return "✓ Supprimé.";
+  if (verb !== "prices-refresh") return "✓ Enregistré.";
+  const kept = ((out && out.kept) || []).map((k) => k.name).join(", ");
+  return kept ? `✓ Actualisé, sauf ${kept} : sans réponse de leur source, ces lignes gardent leur dernier cours et sa date.` : "✓ Actualisé.";
+}
+
 // What a removal asks before it runs (o.confirm, the page's window.confirm): the owner says yes, or nothing is sent.
 const CONFIRM = {
   "income-remove": (d) => {
@@ -309,6 +317,7 @@ const WRITES = {
   "account-line": ["snapshot-add", body.accountLine],
   "account-add": ["account-add", body.account],
   "account-start": ["account-add", body.account],
+  "prices-refresh": ["snapshot-refresh", () => ({})],
   "property-value": ["snapshot-add", body.propertyValue],
   "loan-set": ["loan-set", body.loan],
   "income-add": ["income-add", body.income],
@@ -472,7 +481,11 @@ export function pageSpec(docs, o = {}) {
 
   const panels = {
     // ---- Bilan
-    net: { kind: "stat", title: "Patrimoine", rows: { verb: "bilan-stats" }, help: "Au dernier instantané, à ses prix figés ; la tendance suit les instantanés." },
+    net: {
+      kind: "stat", title: "Patrimoine", rows: { verb: "bilan-stats" },
+      help: "Au dernier instantané, à ses prix figés ; la tendance suit les instantanés. Actualiser enregistre l'instantané du jour, avec les cours du moment.",
+      ...(acc.some((a) => a.lines && a.lines.length) ? { actions: [{ verb: "prices-refresh", label: "Actualiser aux cours du jour" }] } : {}),
+    },
     curve: {
       kind: "chart", title: "Évolution", preset: "line", rows: { verb: "bilan-history" },
       options: { x: "date", y: "eur", series: "serie", yTitle: "€" }, label: "Patrimoine net, actifs et passifs par instantané",
