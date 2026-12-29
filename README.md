@@ -115,7 +115,7 @@ it. The reading rests on the formats' own rules, tried on invented files: no ban
 ## The app's server
 
 The hub kit's web template is adopted into this repo, its files **installed, never committed** (the hub's ADR-099):
-the kit belongs to a private repo and this one is public. `kit.json` (`"files": "installed"`) is the one kit file
+the kit has its own public repo, [app-kit](https://github.com/RoJLD/app-kit). `kit.json` (`"files": "installed"`) is the one kit file
 tracked; the block between `# >>> hub kit` and `# <<< hub kit` in `.gitignore`, written by `hub.ps1 new` and
 `adopt`, keeps every other kit file out of git. The app's own code is `src/app.ts` (its routes on the kit's Hono
 server), `src/server/api.ts` (the routes, no framework) and `src/server/engine.ts` (the engine's runner).
@@ -147,18 +147,20 @@ On this PC (the owner's steps; the hub's commands run in the hub's checkout):
 .\hub.ps1 launch patrimoine             # the server on 127.0.0.1, its port in the hub's manifest
 ```
 
-Without the hub, on a computer with Node 24, Python 3.12, git and access to the kit:
+Without the hub, on a computer with Node 24, pnpm, Python 3.12 and git:
 
 ```bash
-node setup.mjs --kit <the kit's folder or git address>            # the plan
-node setup.mjs --kit <the kit's folder or git address> --apply    # the kit, .venv, the dependencies and, on Windows, the icons
+node setup.mjs            # the plan
+node setup.mjs --apply    # the kit, .venv, the dependencies and, on Windows, the icons
 node tools/app.mjs open
 ```
 
 `kit.json` names the kit's commit (`kit_commit`), taken into `data/kit`, out of git. `tools/app.mjs` then has `status`,
 `open`, `stop`, `copy`, `update` (the data copied first; a failed one goes back, code and data), `link --hub <folder>`
 and `unlink`; the last three are plans until `--apply`. Linked or not, the data stays in its home above. The copies are in
-`data/backups/` (14 days), on the same disk: they undo a mistake, they do not replace a backup. The engine runs with
+`~/.brain/app-copies/patrimoine/` (`HUB_APP_COPIES` names another folder), on the same disk: they undo a mistake, they do not
+replace a backup. A copy goes after 14 days; those made before 2026-12-29 stay in `data/backups/` until you delete them. Without
+the hub, the app asks GitHub for a new version when it starts, then once a day, and takes nothing by itself. The engine runs with
 `PATRIMOINE_PYTHON`, else the `.venv` `setup.mjs` made (with the price readers), else the system's Python.
 
 Tests: `node --test "tests/server/*.spec.ts" "tests/web/*.spec.ts"` needs nothing but Node 24 and the engine's

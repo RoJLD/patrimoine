@@ -18,8 +18,15 @@ it("setup.mjs plans without writing anything", () => {
   assert.equal(existsSync(join(dir, "data")), false);
 });
 
-it("setup.mjs refuses no kit, an unknown word, an option in the address's place and a password in it", () => {
-  for (const args of [[], ["--fast", "--kit", "x"], ["--kit", "--apply"], ["--kit", `https://${["me", "secret"].join(":")}@example.test/kit.git`, "--apply"]]) {
+it("setup.mjs takes the kit from its public repo when no address is given", () => {
+  const r = setup();
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /from https:\/\/github\.com\/RoJLD\/app-kit,/);
+  assert.equal(existsSync(join(dir, "data")), false);
+});
+
+it("setup.mjs refuses an unknown word, an option in the address's place and a password in it", () => {
+  for (const args of [["--fast", "--kit", "x"], ["--kit", "--apply"], ["--kit", `https://${["me", "secret"].join(":")}@example.test/kit.git`, "--apply"]]) {
     const r = setup(...args);
     assert.equal(r.status, 2);
     assert.doesNotMatch(r.stderr, /secret/);

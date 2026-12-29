@@ -49,7 +49,7 @@ No bank aggregator: its account and keys would be the owner's to open; no creden
 
 ## 5. What stays private (PA-4, PA-5, PA-6)
 
-- The repo is public. The kit (a private repo) is **installed** from the local checkout of the kit's repo by `install.ps1` and
+- The repo is public. The kit (its own public repo, app-kit, since 2026-12-29) is **installed** by `setup.mjs` or the hub and
   git-ignored: none of its files is published. GitHub's CI tests the engine and the app's own code; the parts bound to
   the kit run in the hub's local CI.
 - Real data live in a store **outside the repo**: `PATRIMOINE_DATA`, else `<BRAIN_HOME>/app-data/patrimoine` (the
