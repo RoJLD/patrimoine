@@ -15,6 +15,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Changed
 
+- The kit is 0.79.2 (0.61.1 before) and comes from its public repo, app-kit: `node setup.mjs --apply` needs no address any more. On a
+  computer already set up, `update` still asks the former address, which does not have this version. Once: `node tools/app.mjs copy`,
+  `node tools/app.mjs stop`, `git pull`, then `node setup.mjs --apply`. Later updates work as before.
 - The default rate of an individual on securities, digital assets and other assets is 31.4 %, where it was 30 %: the social levies
   went to 18.6 % with the social security act for 2026. The latent tax of `tax` and `propose` rises with it. Real estate stays at
   36.2 %. A rate in `tax_rules.yaml` is kept.

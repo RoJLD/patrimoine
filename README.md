@@ -115,7 +115,7 @@ it. The reading rests on the formats' own rules, tried on invented files: no ban
 ## The app's server
 
 The hub kit's web template is adopted into this repo, its files **installed, never committed** (the hub's ADR-099):
-the kit belongs to a private repo and this one is public. `kit.json` (`"files": "installed"`) is the one kit file
+the kit has its own public repo, [app-kit](https://github.com/RoJLD/app-kit). `kit.json` (`"files": "installed"`) is the one kit file
 tracked; the block between `# >>> hub kit` and `# <<< hub kit` in `.gitignore`, written by `hub.ps1 new` and
 `adopt`, keeps every other kit file out of git. The app's own code is `src/app.ts` (its routes on the kit's Hono
 server), `src/server/api.ts` (the routes, no framework) and `src/server/engine.ts` (the engine's runner).
@@ -147,11 +147,11 @@ On this PC (the owner's steps; the hub's commands run in the hub's checkout):
 .\hub.ps1 launch patrimoine             # the server on 127.0.0.1, its port in the hub's manifest
 ```
 
-Without the hub, on a computer with Node 24, Python 3.12, git and access to the kit:
+Without the hub, on a computer with Node 24, pnpm, Python 3.12 and git:
 
 ```bash
-node setup.mjs --kit <the kit's folder or git address>            # the plan
-node setup.mjs --kit <the kit's folder or git address> --apply    # the kit, .venv, the dependencies and, on Windows, the icons
+node setup.mjs            # the plan
+node setup.mjs --apply    # the kit, .venv, the dependencies and, on Windows, the icons
 node tools/app.mjs open
 ```
 
