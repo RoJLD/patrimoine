@@ -349,3 +349,21 @@ change of theirs.
   own
 
 **Revisit if.** a bank's file is often misread, or its titles are not known
+
+## 2026-12-29 — The kit comes from its public repo, still installed and never committed
+
+**Context.** The ADR of 2026-12-10 rested on a private kit. The kit has been public since 2026-12-28 (app-kit, MIT),
+so its condition to revisit is met.
+
+**Decision.** kit.json names a commit of app-kit, and setup.mjs takes it from there without an address. The kit's
+files stay installed and git-ignored; --kit names another copy.
+
+**Scope.** where the kit is taken from; its files stay out of this repo
+
+**Why.** Anyone can install the app now. Committing the kit's files would copy 100 files and more here, and each new
+kit would be a large change to review.
+
+**Target compatibility.**
+- Leaves open: GitHub's CI running the tests bound to the kit
+
+**Revisit if.** GitHub's CI needs the kit's files, or app-kit is published as a package
