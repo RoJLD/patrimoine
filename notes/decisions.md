@@ -352,8 +352,8 @@ change of theirs.
 
 ## 2026-12-29 — The kit comes from its public repo, still installed and never committed
 
-**Context.** The ADR of 2026-12-10 rested on a private kit. The kit has been public since 2026-12-28 (app-kit, MIT),
-so its condition to revisit is met.
+**Context.** The ADR of 2026-12-10 rested on a private kit. The kit now has a public repo (app-kit, MIT), so
+its condition to revisit is met.
 
 **Decision.** kit.json names a commit of app-kit, and setup.mjs takes it from there without an address. The kit's
 files stay installed and git-ignored; --kit names another copy.

@@ -159,7 +159,8 @@ node tools/app.mjs open
 `open`, `stop`, `copy`, `update` (the data copied first; a failed one goes back, code and data), `link --hub <folder>`
 and `unlink`; the last three are plans until `--apply`. Linked or not, the data stays in its home above. The copies are in
 `~/.brain/app-copies/patrimoine/` (`HUB_APP_COPIES` names another folder), on the same disk: they undo a mistake, they do not
-replace a backup. Those made before 2026-12-29 stay in `data/backups/`. The engine runs with
+replace a backup. A copy goes after 14 days; those made before 2026-12-29 stay in `data/backups/` until you delete them. Without
+the hub, the app asks GitHub for a new version when it starts, then once a day, and takes nothing by itself. The engine runs with
 `PATRIMOINE_PYTHON`, else the `.venv` `setup.mjs` made (with the price readers), else the system's Python.
 
 Tests: `node --test "tests/server/*.spec.ts" "tests/web/*.spec.ts"` needs nothing but Node 24 and the engine's
