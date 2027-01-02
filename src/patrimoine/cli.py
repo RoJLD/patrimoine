@@ -226,6 +226,49 @@ def _print_proposal(d: dict) -> None:
     print("  observation :", d["observation"]["message"])
 
 
+def _print_exposure(d: dict) -> None:
+    def pct(x) -> str:
+        return "n/a" if x is None else f"{x:.1%}"
+
+    m = d["market"]
+    print(f"Risque global au {d['as_of']} : {m['eur']:,.0f} EUR exposés aux marchés "
+          f"({pct(m['of_gross'])} des actifs, {pct(m['of_net'])} du patrimoine net)")
+    _print_unpriced(d["unpriced"])
+    for k, v in d["by_class"].items():
+        print(f"  {k:<12} {v:>14,.0f} €")
+    for k, v in d["debt_by_class"].items():
+        print(f"  dette {k:<6} {-v:>14,.0f} €  (suit le marché)")
+    print("  plus grosses lignes :", ", ".join(f"{x['instrument']} {pct(x['of_gross'])}" for x in d["top_lines"]) or "aucune")
+    print("  chocs", "par défaut (risk_model.yaml, scenarios, pour les vôtres) :" if d["scenarios_from"] == "default"
+          else "déclarés :")
+    for s in d["stress"]:
+        rest = f"  [sans choc : {', '.join(s['unshocked'])}]" if s["unshocked"] else ""
+        print(f"    {s['label']:<24} {s['change_eur']:>+14,.0f} €  ({pct(s['change_of_net'])} du net){rest}")
+    vol = d["volatility"]
+    if vol is None:
+        print("  volatilité non calculée, à déclarer dans risk_model.yaml (vols) :", ", ".join(d["vols_missing"]))
+    else:
+        print(f"  volatilité sur un an : {vol['eur']:,.0f} € ({pct(vol['of_net'])} du net), "
+              f"{vol['undiversified_eur']:,.0f} € si tout bouge ensemble")
+        print("  part du risque :", ", ".join(f"{k} {pct(v)}" for k, v in vol["contributions"].items()) or "aucune")
+        if vol["assumed_one"]:
+            print("  corrélation non déclarée, risques additionnés :", ", ".join(vol["assumed_one"]))
+    for c in d["limits"] or []:
+        if c["breached"]:
+            print(f"  ⚠ limite dépassée : {c['label']} à {pct(c['actual'])} (limite {pct(c['limit'])})")
+    print(" ", d["note"])
+
+
+def _run_exposure(args) -> int:
+    """The app's own figures: the latest snapshot, else the positions priced now."""
+    try:
+        _print_exposure(run_api("exposure", Path(args.data), root=args.root, offline=args.offline))
+    except (ValueError, TypeError, KeyError, OSError) as e:
+        print(f"patrimoine exposure: {api_error(e)}", file=sys.stderr)
+        return 2
+    return 0
+
+
 DATA_HELP = ("Dossier des données, hors du dépôt (défaut : $PATRIMOINE_DATA, sinon <BRAIN_HOME>/app-data/patrimoine)")
 
 
@@ -272,6 +315,12 @@ def _main(argv: list[str] | None) -> int:
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     k.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
+    e = sub.add_parser("exposure", help="Risque global : exposition cumulée, chocs et volatilité, sur des hypothèses déclarées")
+    e.add_argument("--data", default=None, help=DATA_HELP)
+    e.add_argument("--root", default=None,
+                   help="Entité racine (défaut : la seule entité que personne ne détient)")
+    e.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
+
     p = sub.add_parser("optimize", help="Budget de risque déclaratif (forme close), calcul indicatif")
     p.add_argument("--data", default=None, help=DATA_HELP)
     p.add_argument("--band", type=float, default=0.25, help="Largeur de bande de sensibilité [0,1)")
@@ -282,7 +331,7 @@ def _main(argv: list[str] | None) -> int:
                    help="Entité racine (défaut : la seule entité que personne ne détient)")
     pr.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
-    ap = sub.add_parser("api", help="JSON pour le serveur de l'app (lecture : summary, history, allocation, loans, income, goals, "
+    ap = sub.add_parser("api", help="JSON pour le serveur de l'app (lecture : summary, history, allocation, exposure, loans, income, goals, "
                                            "accounts, tax ; écriture, JSON sur stdin : snapshot-add, snapshot-refresh, account-set, income-add, goal-set, "
                                            "loan-set, income-remove, goal-remove, loan-remove)")
     ap.add_argument("verb", choices=VERBS)
@@ -303,6 +352,8 @@ def _main(argv: list[str] | None) -> int:
         return 0
 
     args.data = str(data_home(args.data))
+    if args.command == "exposure":
+        return _run_exposure(args)
     if args.command == "api":
         at = dt.date.fromisoformat(args.at) if args.at else None
         try:
