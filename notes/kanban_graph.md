@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-40 work items: todo 2, done 36, dropped 2. Startable now: 2. Cannot proceed: 0.
+43 work items: doing 1, todo 4, done 36, dropped 2. Startable now: 2. Cannot proceed: 2.
 
 ## Startable now
 
@@ -11,7 +11,10 @@
 
 ## No milestone
 
+- [ ] wi-patrimoine-defi-read — DeFi positions read from a public address, Aave v3 first: amounts, rates, health factor; the engine alone  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
+- [ ] wi-patrimoine-defi-page — The DeFi tab, and the rule that puts a position in the balance sheet without counting it twice; a shock that reaches a liquidation  ← blocked by wi-patrimoine-defi-read [doing]
+- [ ] wi-patrimoine-defi-protocols — More DeFi protocols, the ones the owner uses: Morpho next, liquidity pools if held  ← blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate

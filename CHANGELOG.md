@@ -6,6 +6,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- The engine reads Aave v3 positions from a public address (`wi-patrimoine-defi-read`, verbs `defi`, `defi-set` and `defi-read`): supplied,
+  borrowed, rates, health factor. Off by default, outside the balance sheet, and no page yet. Not tried on a real address.
 - The page says that a new version is out, with what is new and « Mettre à jour et relancer », when the app is not linked to the hub.
 - « Importer un relevé » on the Comptes page (`wi-patrimoine-imports`, engine verb `import-read`, `POST /api/import-read`): a bank's or a
   broker's OFX or CSV file, reviewed line by line, then merged into the day's snapshot. Nothing is written before that, and the

@@ -1,0 +1,5 @@
+- {id: wi-patrimoine-defi-read, type: WorkItem, status: doing,
+   title: "DeFi positions read from a public address, Aave v3 first: amounts, rates, health factor; the engine alone",
+   props: {priority: P2, priority_reason: "no tool shows a DeFi debt nor how far it is from a liquidation",
+           theme: defi, idea: "the owner, 2027-01-02: direct reading of the protocols, in Patrimoine",
+           created: "2027-01-02", size_reason: "one engine package, three verbs, their tests", size: M}}

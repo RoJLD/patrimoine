@@ -4,6 +4,9 @@
    title: "README.md § Backlog and decisions",
    anchor: "README.md#backlog-and-decisions",
    props: {paths: [CLAUDE.md, notes/decisions.md, notes/journal.md, notes/kanban_graph.md]}}
+- {id: "doc:patrimoine:README.md::defi-positions", type: Doc, status: active,
+   title: "README.md § DeFi positions",
+   anchor: "README.md#defi-positions"}
 - {id: "doc:patrimoine:README.md::importing-a-file", type: Doc, status: active,
    title: "README.md § Importing a file",
    anchor: "README.md#importing-a-file"}
@@ -365,9 +368,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 32 test module(s), 289 test(s)",
+   title: "tests/: 34 test module(s), 304 test(s)",
    anchor: "tests#tests",
-   props: {modules: 32, cases: 289}}
+   props: {modules: 34, cases: 304}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -413,6 +416,11 @@
    title: tests/test_consolidate.py,
    anchor: "tests/test_consolidate.py#tests",
    props: {framework: pytest, cases: 5, covers: [src/patrimoine/consolidate.py, src/patrimoine/model.py]}}
+- {id: "test:patrimoine:tests/test_defi.py", type: Test, status: active,
+   title: "tests/test_defi.py: DeFi positions read from a public address: invented wallets and an invented nod…",
+   anchor: "tests/test_defi.py#tests",
+   props: {framework: pytest, cases: 14,
+           covers: [src/patrimoine/api.py, src/patrimoine/defi/aave.py, src/patrimoine/defi/config.py, src/patrimoine/defi/reading.py, src/patrimoine/defi/rpc.py]}}
 - {id: "test:patrimoine:tests/test_engine_v1.py", type: Test, status: active,
    title: "tests/test_engine_v1.py: The v1 engine (spec-patrimoine-app-v1 §6): data home, snapshots and histor…",
    anchor: "tests/test_engine_v1.py#tests",
@@ -502,6 +510,10 @@
    title: tests/test_valuation.py,
    anchor: "tests/test_valuation.py#tests",
    props: {framework: pytest, cases: 4, covers: [src/patrimoine/model.py, src/patrimoine/valuation.py]}}
+- {id: "test:patrimoine:tests/update.test.ts", type: Test, status: active,
+   title: tests/update.test.ts,
+   anchor: "tests/update.test.ts#tests",
+   props: {framework: js, cases: 1, covers: [web/app.js]}}
 - {id: "test:patrimoine:tests/web", type: Test, status: active,
    title: "tests/web/: 2 test module(s), 28 test(s)",
    anchor: "tests/web#tests",

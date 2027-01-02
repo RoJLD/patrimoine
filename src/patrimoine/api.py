@@ -20,6 +20,8 @@ from pydantic import ValidationError
 from .allocation import compute_drift
 from .collect import common_root, load_mode, read_feed, set_mode, status, wanted, write_wants
 from .consolidate import ConsolidatedReport, consolidate
+from .defi import config as defi_config
+from .defi import reading as defi_reading
 from .entries import (
     add_account,
     add_income,
@@ -384,17 +386,44 @@ def _collect_set(c: Ctx) -> dict:
     return {**_collect(c), "told": told}
 
 
+DEFI_NOTE = ("Positions lues à la demande, hors du Bilan. Lire montre tes adresses publiques et ton adresse IP au serveur "
+             "interrogé. Récompenses non comptées. Calcul indicatif : pas un conseil, aucun ordre.")
+
+
+def _defi(c: Ctx) -> dict:
+    """The settings and the last reading kept. Asks nobody."""
+    return {**defi_reading.settings(defi_config.load(c.data)), "reading": defi_reading.last(c.data), "note": DEFI_NOTE}
+
+
+def _defi_set(c: Ctx) -> dict:
+    """The settings changed. What was read of a wallet is not kept once one is removed."""
+    body = _body(c)
+    defi_config.change(c.data, body)
+    if "remove" in body:
+        defi_reading.forget(c.data)
+    return _defi(c)
+
+
+def _defi_read(c: Ctx) -> dict:
+    """The positions read now: the one verb that sends the wallets' public addresses, and only when it is called."""
+    if c.offline:
+        raise ValueError("reading DeFi positions asks public nodes: it cannot be offline")
+    defi_reading.read(c.data, rates(c.data, offline=False))
+    return _defi(c)
+
+
 HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "loans": _loans,
-            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect,
+            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect, "defi": _defi,
             "import-read": _import_read, "snapshot-add": _snapshot_add, "snapshot-refresh": _snapshot_refresh,
             "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},
             "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set, "collect-set": _collect_set,
-            "source-set": _source_set,
+            "source-set": _source_set, "defi-set": _defi_set, "defi-read": _defi_read,
             "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
             "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
             "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
 WRITES = ("import-read", "snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove",
-          "goal-remove", "loan-remove", "collect-set", "source-set")
+          "goal-remove", "loan-remove", "collect-set", "source-set", "defi-set", "defi-read")
+NO_GROUP = ("defi", "defi-set", "defi-read")   # they read no account: they work before any is entered
 VERBS = tuple(HANDLERS)
 
 
@@ -416,7 +445,7 @@ def run(verb: str, data: Path, root: str | None = None, offline: bool = False, t
         raise ValueError(f"unknown verb {verb!r}: one of {', '.join(VERBS)}")
     if verb == "accounts" and is_fresh(data):
         return {"verb": verb, **_no_accounts()}
-    if verb == "account-add" and is_fresh(data):   # the one write that needs no group: it makes it
+    if verb in NO_GROUP or (verb == "account-add" and is_fresh(data)):   # account-add then makes the group
         group = Group(entities=[], ownerships=[], accounts=[], positions=[])
         root = ""
     else:

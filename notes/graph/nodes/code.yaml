@@ -27,3 +27,11 @@
    title: src/patrimoine/sources/securities.py}
 - {id: "code:patrimoine:src/patrimoine/loader.py", type: CodeRef, status: active,
    title: src/patrimoine/loader.py}
+- {id: "code:patrimoine:src/patrimoine/defi/config.py", type: CodeRef, status: active,
+   title: src/patrimoine/defi/config.py}
+- {id: "code:patrimoine:src/patrimoine/defi/rpc.py", type: CodeRef, status: active,
+   title: src/patrimoine/defi/rpc.py}
+- {id: "code:patrimoine:src/patrimoine/defi/aave.py", type: CodeRef, status: active,
+   title: src/patrimoine/defi/aave.py}
+- {id: "code:patrimoine:src/patrimoine/defi/reading.py", type: CodeRef, status: active,
+   title: src/patrimoine/defi/reading.py}

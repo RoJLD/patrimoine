@@ -115,3 +115,8 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - wi-patrimoine-imports: OFX and CSV read by the engine (import-read), reviewed on the Comptes page, merged by
   snapshot-add; one instrument held in two accounts now keeps one price
 - Tried in a browser on Linux with invented files; no bank's real file tested, Windows not tried
+
+## 2027-01-02 — DeFi positions, read from the protocols
+
+- wi-patrimoine-defi-read: Aave v3 read through a public node, off by default, outside the balance sheet
+- Tried on an invented node alone: no public node could be reached from the cloud machine, so no real address was read

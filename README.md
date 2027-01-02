@@ -57,6 +57,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast |
 | `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
 | `collect` | who collects the prices (`mode`), whether Aqueduc's file is used or why not, the instruments each one serves, and each instrument's source (`instruments`); never calls a price source |
+| `defi` | the DeFi settings (`enabled`, the wallets) and the last reading kept; asks nobody (« DeFi positions » below) |
 | `import-read` | reads `{account_id, content, statement?, date?}`, a bank's or a broker's file in base64, and says what it would change in that account: `rows`, or `why` it is not read. It writes nothing (« Importing a file » below) |
 | `snapshot-add` | reads `{date?, lines?, liabilities?, merge?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price; with `merge: true`, the lines are merged into the snapshot the date starts from (below) |
 | `snapshot-refresh` | writes today's snapshot from the latest one: each line with a price source at the price of now (`refreshed`), and today's rates. A typed price stays, with its date; so does the last price of a source that is silent, named in `kept`. Nothing is written when no source answers |
@@ -66,6 +67,8 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `loan-set` | reads one loan `{id, entity_id, label, principal, annual_rate, months, start, currency?}` and adds it to `loans.yaml`, or replaces the loan of the same id |
 | `income-remove` | reads one income record as `income` lists it in `records` and removes the first record of `income.yaml` with the same date, entity, kind, amount, currency and label (a record has no id) |
 | `source-set` | reads `{instrument, venue, symbol?, currency?}`, the price source of an instrument already entered: `binance`, `euronext`, `stooq`, or `venue: null` for none. It checks the code (an ISIN's check digit too), writes the entry in `sources.yaml` and asks its price once: `price`, or the `reason` it has none for now |
+| `defi-set` | reads `{enabled?, wallet?: {address, label?, chains?}, remove?: address, rpc?: {chain: url or null}}` and writes `defi.yaml` |
+| `defi-read` | reads the wallets' positions now, from public nodes, and keeps them in `cache/defi.json`. Refused while `enabled` is false and with `--offline` |
 | `collect-set` | reads `{mode}`, `own` or `delegated`, writes `collect.yaml` and tells the ETL which public references to collect (`told`: whether the common folder took it) |
 | `goal-remove`, `loan-remove` | read `{id}` and remove that goal or loan; the snapshots that froze a loan's liability keep it |
 
@@ -112,6 +115,29 @@ A title is the owner's line of the same ISIN (kept on the line, or in its price 
 same name. One the file no longer has is shown and stays unless ticked. A purchase whose cost the file does not say asks for
 it. The reading rests on the formats' own rules, tried on invented files: no bank's real file has been tested here.
 
+## DeFi positions
+
+`wi-patrimoine-defi-read`, the engine alone for now: no page shows it. From a public address, Patrimoine reads what is supplied to
+and borrowed from **Aave v3** (main market) on Ethereum, Base, Arbitrum, Optimism and Polygon: amounts, yearly rates, health factor, and
+by how much the whole collateral can fall, the debt not moving, before a liquidation.
+
+```bash
+echo '{"enabled": true, "wallet": {"address": "0x…", "label": "Exemple", "chains": ["ethereum", "base"]}}' | patrimoine api defi-set
+echo '{}' | patrimoine api defi-read     # asks the nodes, now
+patrimoine api defi                      # the last reading, asks nobody
+```
+
+- **What it shows to others.** It is off until you turn it on, and asks only when `defi-read` is called. A node asked learns your public
+  address and your IP address, and can link the wallets read together. The default nodes are PublicNode's, without key or account; its
+  terms could not be read on 2027-01-02: read them first, or name your own node (`rpc`).
+- **What it never does.** It takes no private key and no recovery phrase, connects no wallet, signs and sends nothing.
+- **What it does not count.** The positions are outside the balance sheet and the snapshots: a crypto typed by hand may be the same money.
+  Not read: rewards paid in another token, other protocols, tokens merely held, Aave's other markets.
+- **When it refuses.** A node of another chain, a contract that refuses, lines that do not add up to Aave's own totals within 1 %. A chain that
+  fails is named in `faults`.
+
+Values are Aave's oracle's, in dollars, turned into euros at the day's rate. Tried on an invented node; no real address was read yet.
+
 ## The app's server
 
 The hub kit's web template is adopted into this repo, its files **installed, never committed** (the hub's ADR-099):
@@ -125,8 +151,8 @@ Each route runs `python -m patrimoine api <verb>` once and gives its JSON back a
 | Route | Engine |
 |---|---|
 | `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
-| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect` | the verb of the same name |
-| `POST /api/import-read`, `/api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
+| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect`, `/api/defi` | the verb of the same name |
+| `POST /api/import-read`, `/api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set`, `/api/defi-set`, `/api/defi-read` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
 
 Every other GET answered without a `Cache-Control` (the page, `pages.js`, the kit's `ui/` files) is sent
 `no-cache` by `src/app.ts`: the browser asks again and gets the new file after an update, instead of a copy its
