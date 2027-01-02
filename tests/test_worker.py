@@ -17,7 +17,9 @@ FIXTURES = Path(__file__).parent / "fixtures"
 def ask(*requests: dict) -> list[dict]:
     out = io.StringIO()
     serve(io.StringIO("".join(json.dumps(r) + "\n" for r in requests)), out)
-    return [json.loads(x) for x in out.getvalue().splitlines()]
+    ready, *answers = [json.loads(x) for x in out.getvalue().splitlines()]
+    assert ready == {"ready": True}
+    return answers
 
 
 def test_same_answers_as_the_command_line_then_the_next_request(tmp_path, capsys):
