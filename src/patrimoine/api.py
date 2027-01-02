@@ -54,7 +54,7 @@ from .loader import (
 )
 from .loans import load_loans
 from .market import Rates, frozen, price_source, prices_now, rates
-from .model import AssetClass, Group, Liability
+from .model import AccountKind, AssetClass, Group, Liability
 from .personal import FILE as PERSONAL
 from .personal import check_person, load_personal, personal_view, set_personal
 from .positions import share
@@ -229,10 +229,22 @@ def _goals(c: Ctx) -> dict:
             "note": "Arithmétique sur tes chiffres : pas une prévision, pas un conseil."}
 
 
+def _cash_before_snapshots(c: Ctx) -> Snapshot | None:
+    """The cash ``group.yaml`` holds in the root's bank accounts, as a snapshot of today at the typed prices, never saved.
+    None when there is none, or when a line has no typed price or no rate: a total short of a line is not shown."""
+    banks = {a.id for a in c.group.accounts_of(c.root) if a.kind is AccountKind.BANK}
+    lines = [p.model_dump(mode="json") for p in c.group.positions if p.account_id in banks and p.asset_class is AssetClass.CASH]
+    try:
+        return capture(c.group, c.today, price_source(c.data, offline=True), rates(c.data, c.offline), lines) if lines else None
+    except (KeyError, PriceUnavailable):
+        return None
+
+
 def _personal(c: Ctx) -> dict:
-    """The reserve, the retirement and the tax return's list (``personal``), from the latest snapshot: no price is asked."""
+    """The reserve, the retirement and the tax return's list (``personal``), from the latest snapshot, else from
+    ``group.yaml``: no price is asked."""
     snaps = load_snapshots(c.data)
-    view = personal_view(load_personal(c.data / PERSONAL), c.group, c.root, snaps[-1] if snaps else None,
+    view = personal_view(load_personal(c.data / PERSONAL), c.group, c.root, snaps[-1] if snaps else _cash_before_snapshots(c),
                          load_income(c.data / "income.yaml"), rates(c.data, c.offline), c.today)
     return {**view, "note": NOTE}
 

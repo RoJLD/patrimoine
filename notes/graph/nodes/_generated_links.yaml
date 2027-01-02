@@ -372,9 +372,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 42 test module(s), 387 test(s)",
+   title: "tests/: 42 test module(s), 388 test(s)",
    anchor: "tests#tests",
-   props: {modules: 42, cases: 387}}
+   props: {modules: 42, cases: 388}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -506,7 +506,7 @@
 - {id: "test:patrimoine:tests/test_personal.py", type: Test, status: active,
    title: "tests/test_personal.py: The reserve, the retirement and the tax return's list. Invented data only.",
    anchor: "tests/test_personal.py#tests",
-   props: {framework: pytest, cases: 9,
+   props: {framework: pytest, cases: 10,
            covers: [src/patrimoine/api.py, src/patrimoine/formats.py, src/patrimoine/personal.py, web/personal.js]}}
 - {id: "test:patrimoine:tests/test_positions.py", type: Test, status: active,
    title: "tests/test_positions.py: The shares told to the owner's other apps, in the common folder. Invented …",

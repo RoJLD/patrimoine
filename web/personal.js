@@ -62,7 +62,7 @@ export function personalPanels(mine) {
   const sourced = (part) => (mine ? ` Source : ${mine[part].source}, lue le ${day(mine[part].checked)}.` : "");
   panels.reserve = {
     title: "Épargne de précaution", rows: { verb: "perso-reserve" }, columns: FACTS, wide: false,
-    help: "Les liquidités de vos comptes bancaires personnels au dernier instantané, ni PEA, ni titres, ni cryptos.",
+    help: "Les liquidités de vos comptes bancaires personnels au dernier instantané, ou à défaut vos saisies du jour, ni PEA, ni titres, ni cryptos.",
   };
   panels.reserveEntry = {
     kind: "form", title: "Mes dépenses et ma cible", submit: { verb: "reserve-set" }, submitLabel: "Enregistrer la réserve", wide: false,
