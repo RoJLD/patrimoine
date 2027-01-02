@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-42 work items: doing 1, todo 3, done 36, dropped 2. Startable now: 3. Cannot proceed: 0.
+43 work items: doing 2, todo 3, done 36, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
@@ -12,6 +12,7 @@
 
 ## No milestone
 
+- [ ] wi-patrimoine-avoirs-feed — The crypto-assets and the cash of the securities accounts are told to the owner's other apps  ← doing
 - [ ] wi-patrimoine-pea-tax — A person's PEA has its own latent tax, and the Bilan shows the latent tax of what the pages entered  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable

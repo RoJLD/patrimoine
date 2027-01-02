@@ -85,8 +85,9 @@ missing, too old or unreadable. A price from the ETL is named « ETL (its source
 
 **The shares told to the other apps** (`wi-patrimoine-vcc-source`): when `HUB_DATA` names a common folder, `snapshot-add` and
 `accounts` keep `patrimoine/shared/personal/patrimoine/positions.json` up to date there: each share held in a CTO or a PEA, its
-quantity and what one cost, for Valeur contre cours. No account name, no owner, no amount in the bank. The file stays on
-this computer, readable by its owner alone (`docs/formats.md`). Without the folder nothing is written and nothing changes,
+quantity and what one cost, for Valeur contre cours. Beside it, `avoirs.json` tells the crypto-assets and the cash waiting in the
+CTO and PEA accounts (`wi-patrimoine-avoirs-feed`). No account name, no owner, no amount in the bank. The files stay on
+this computer, readable by their owner alone (`docs/formats.md`). Without the folder nothing is written and nothing changes,
 and a folder tried with `--data` is never told.
 
 Options: `--data`, `--root`, `--offline`, `--at YYYY-MM-DD` (the day of the computation). The files it reads and

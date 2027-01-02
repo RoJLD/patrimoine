@@ -365,9 +365,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 33 test module(s), 301 test(s)",
+   title: "tests/: 33 test module(s), 304 test(s)",
    anchor: "tests#tests",
-   props: {modules: 33, cases: 301}}
+   props: {modules: 33, cases: 304}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -467,7 +467,8 @@
 - {id: "test:patrimoine:tests/test_positions.py", type: Test, status: active,
    title: "tests/test_positions.py: The shares told to the owner's other apps, in the common folder. Invented …",
    anchor: "tests/test_positions.py#tests",
-   props: {framework: pytest, cases: 6, covers: [src/patrimoine/api.py, src/patrimoine/positions.py]}}
+   props: {framework: pytest, cases: 9,
+           covers: [src/patrimoine/api.py, src/patrimoine/loader.py, src/patrimoine/positions.py, src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_proposal.py", type: Test, status: active,
    title: tests/test_proposal.py,
    anchor: "tests/test_proposal.py#tests",
