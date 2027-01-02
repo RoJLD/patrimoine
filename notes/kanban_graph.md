@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-46 work items: doing 1, todo 3, done 40, dropped 2. Startable now: 3. Cannot proceed: 0.
+46 work items: todo 3, done 41, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
@@ -12,7 +12,6 @@
 
 ## No milestone
 
-- [ ] wi-patrimoine-app-links — Each exchange with another app waits for the owner's yes, kept with the apps' settings  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
@@ -20,6 +19,7 @@
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
 - [x] wi-patrimoine-alone — Patrimoine installs, updates and opens without the hub, and links to it with its data where it is
 - [x] wi-patrimoine-api — The engine's JSON API for the app's server: python -m patrimoine api summary|history|allocation|loans|income|goals|snapshot-add
+- [x] wi-patrimoine-app-links — Each exchange with another app waits for the owner's yes, kept with the apps' settings
 - [x] wi-patrimoine-avoirs-feed — The crypto-assets and the cash of the securities accounts are told to the owner's other apps
 - [x] wi-patrimoine-brain — Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in the owner's private brain, CI writing the audit's reports
 - [x] wi-patrimoine-budget-savings — The budget app's months are read and compared with what each goal asks per month

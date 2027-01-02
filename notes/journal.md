@@ -150,7 +150,7 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - Positions, avoirs and the budget's months each need the owner's answer, asked on the page and kept by the kit
   (app-links.json); HUB_DATA serves for prices alone. Tried in a browser on invented data: nothing written before the
   yes, the file erased after the cut.
-- The kit's commit is the one of its pull request 63, to replace by the merged one before this is merged.
+- The kit is the merged commit of its pull request 63 (0.114.0).
 
 ## 2027-01-02 — The gain of each crypto sale
 
