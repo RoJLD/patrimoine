@@ -113,6 +113,7 @@
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/pages.test.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/test_personal.py", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/update.test.ts", type: tested_by}
+- {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/defi.spec.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/import.spec.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/pages.spec.ts", type: tested_by}
 - {from: feat-patrimoine-defi, to: "test:patrimoine:tests/test_defi.py", type: tested_by}
@@ -159,12 +160,14 @@
 - {from: "test:patrimoine:tests/test_valuation.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/update.test.ts", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/web", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/web/defi.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: "test:patrimoine:tests/web/import.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: "test:patrimoine:tests/web/pages.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: wi-patrimoine-api, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-avoirs-feed, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-brain, to: "doc:patrimoine:docs/templates/adr.md::the-adr-template", type: documented_in}
 - {from: wi-patrimoine-data-home, to: "doc:patrimoine:README.md::patrimoine", type: documented_in}
+- {from: wi-patrimoine-defi-page, to: "doc:patrimoine:README.md::defi-positions", type: documented_in}
 - {from: wi-patrimoine-defi-protocols, to: "doc:patrimoine:README.md::defi-positions", type: documented_in}
 - {from: wi-patrimoine-defi-read, to: "doc:patrimoine:README.md::defi-positions", type: documented_in}
 - {from: wi-patrimoine-etl-prices, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}

@@ -113,7 +113,8 @@ def read(data: Path, fx: FxConverter, send: Post | None = None, ask: morpho.Get 
     if not got.answered:
         raise ValueError("nothing read: " + "; ".join(_said(f) for f in got.faults))
     nets = [p["net_eur"] for p in got.positions]
-    out = {"v": VERSION, "positions": got.positions, "faults": got.faults, "complete": not got.faults and None not in nets,
+    out = {"v": VERSION, "read_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "positions": got.positions,
+           "faults": got.faults, "complete": not got.faults and None not in nets,
            "net_eur": round(sum(n for n in nets if n is not None), 2)}
     write_atomic(data / CACHE, json.dumps(out, ensure_ascii=False), private=True)
     return out

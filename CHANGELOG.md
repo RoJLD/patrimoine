@@ -6,6 +6,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- The « DeFi » tab (`wi-patrimoine-defi-page`): allow the reading, name a public address, read on a click. It shows each position, how far it is
+  from a liquidation, and which accounts already hold the same crypto. Nothing of it enters the balance sheet.
 - Morpho's lending markets and vaults are read too, once asked for (`wi-patrimoine-defi-protocols`, `defi-set` with `protocols`): its API then
   learns the addresses. A token without a price is shown as unknown, and the total says it is not complete. Not tried on a real address.
 - The engine reads Aave v3 positions from a public address (`wi-patrimoine-defi-read`, verbs `defi`, `defi-set` and `defi-read`): supplied,

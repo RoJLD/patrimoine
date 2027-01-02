@@ -157,3 +157,9 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   contracts
 - The market arithmetic gives the same amounts as Morpho's npm package on 300 invented markets; no real address was
   read
+
+## 2027-01-02 — The DeFi tab
+
+- wi-patrimoine-defi-page: allow, name a wallet, read on a click; the tokens also held in an account are named,
+  nothing enters the balance sheet
+- Drawn in a browser with the kit's own renderer, desktop and phone widths, on invented answers

@@ -119,10 +119,10 @@ describe("the page document", () => {
   const DOCS = { accounts: ACCOUNTS, income: INCOME, goals: GOALS, loans: LOANS, collect: COLLECT };
   const spec = pageSpec(DOCS, { today: "2026-07-01" });
 
-  it("has the six tabs, each panel declared once and in a tab", () => {
+  it("has the seven tabs, each panel declared once and in a tab", () => {
     const tabs: { id: string; label: string; panels: string[] }[] = spec.tabs;
     assert.deepEqual(tabs.map((t) => t.id), TABS);
-    assert.deepEqual(tabs.map((t) => t.label), ["Bilan", "Risque", "Comptes", "Immobilier", "Revenus et objectifs", "Réserve, retraite, impôts"]);
+    assert.deepEqual(tabs.map((t) => t.label), ["Bilan", "Risque", "DeFi", "Comptes", "Immobilier", "Revenus et objectifs", "Réserve, retraite, impôts"]);
     const placed = tabs.flatMap((t) => t.panels);
     assert.deepEqual([...placed].sort(), Object.keys(spec.panels).sort());
     assert.equal(new Set(placed).size, placed.length);
@@ -134,7 +134,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "pea-set", "prices-refresh", "property-value", "reserve-set", "retirement-set", "source-set"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "defi-now", "defi-remove", "defi-settings", "defi-wallet", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "pea-set", "prices-refresh", "property-value", "reserve-set", "retirement-set", "source-set"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {

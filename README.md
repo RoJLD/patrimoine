@@ -146,7 +146,7 @@ it. The reading rests on the formats' own rules, tried on invented files: no ban
 
 ## DeFi positions
 
-`wi-patrimoine-defi-read`, `wi-patrimoine-defi-protocols`, the engine alone for now: no page shows it. From a public address, on
+`wi-patrimoine-defi-read`, `wi-patrimoine-defi-protocols`, `wi-patrimoine-defi-page`, in the « DeFi » tab. From a public address, on
 Ethereum, Base, Arbitrum, Optimism and Polygon, Patrimoine reads:
 
 - **Aave v3** (main market), unless you leave it out: what is supplied and borrowed, yearly rates, health factor, and by how much the whole
@@ -168,6 +168,7 @@ patrimoine api defi                      # the last reading, asks nobody
   requests and no terms.
 - **What it never does.** It takes no private key and no recovery phrase, connects no wallet, signs and sends nothing.
 - **What it does not count.** The positions are outside the balance sheet and the snapshots: a crypto typed by hand may be the same money.
+  The tab names, token by token, the accounts that hold the same one (WETH is ETH there), and adds nothing up with them.
   Not read: rewards paid in another token, other protocols, tokens merely held, Aave's other markets.
 - **Where a figure comes from.** The contracts, all at one block. Two exceptions, both Morpho's API: the list of the markets and vaults, and a
   vault's yearly rate, which is what it earned over the last seven days (`rate_basis`). A position its API does not list is not seen.
@@ -240,15 +241,16 @@ checks, `tests/app.test.ts` and `tests/pages.test.ts`, which the hub's local CI 
 ## The pages
 
 The page (`web/index.html`, `web/app.js`) is one document of the hub kit's declarative page (`hubui.page`,
-`ui/page.js`), written in `web/pages.js` (`web/personal.js` for the last tab): six tabs whose panels are the kit's tables, charts, stat tiles and forms.
+`ui/page.js`), written in `web/pages.js` (`web/defi.js` and `web/personal.js` for the tabs they name): seven tabs whose panels are the kit's tables, charts, stat tiles and forms.
 `web/import.js` draws the import's panel, which the kit's forms cannot: a file, then its lines to review.
-These five files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
+These six files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
 extension point); every other file of `web/` stays the kit's.
 
 | Tab | Panels |
 |---|---|
 | Bilan | the net worth, assets and liabilities at the latest snapshot (its trend, snapshot by snapshot); the curve of every snapshot (net, assets, liabilities), never re-priced; the assets by asset class; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target; the latent tax, rate by rate |
 | Risque | what moves with the markets, added up; what each shock would take; each class's amount and part of the risk; the largest lines; the declared limits (« The whole risk » above) |
+| DeFi | the last reading: net, the closest liquidation, each position, each token with its rate and the accounts that hold the same one; what could not be read; the settings and the wallets (« DeFi positions » above) |
 | Comptes | the form for one account line (merged into the date's snapshot); the import of a bank's or a broker's file, reviewed line by line; each account's value; the form to add an account; the form for a PEA's opening day and payments; each line with its price, source and price date |
 | Immobilier | the properties (the real-estate lines, with the date of their estimate); the loans (payment, payments made, principal left, end) and the principal left payment by payment; the forms to estimate a property, to add or change a loan and to remove one |
 | Revenus et objectifs | income by month and kind (the root's share); the month table; the income form; every record entered and the form to remove one; each goal's gap and the constant monthly amount or growth that would close it; the forms to set a goal and to remove one |

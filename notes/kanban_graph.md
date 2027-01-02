@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-48 work items: doing 5, todo 4, done 37, dropped 2. Startable now: 3. Cannot proceed: 2.
+49 work items: doing 6, todo 4, done 37, dropped 2. Startable now: 3. Cannot proceed: 3.
 
 ## Startable now
 
@@ -14,12 +14,13 @@
 
 - [ ] wi-patrimoine-avoirs-feed — The crypto-assets and the cash of the securities accounts are told to the owner's other apps  ← doing
 - [ ] wi-patrimoine-budget-savings — The budget app's months are read and compared with what each goal asks per month  ← doing
+- [ ] wi-patrimoine-defi-page — The DeFi tab: settings, wallets, positions, and the accounts that already hold the same crypto  ← doing; blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-protocols — Morpho's markets and vaults read from a public address; then the other protocols the owner uses  ← doing; blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-read — DeFi positions read from a public address, Aave v3 first: amounts, rates, health factor; the engine alone  ← doing
 - [ ] wi-patrimoine-pea-tax — A person's PEA has its own latent tax, and the Bilan shows the latent tax of what the pages entered  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable
-- [ ] wi-patrimoine-defi-page — The DeFi tab, and the rule that puts a position in the balance sheet without counting it twice; a shock that reaches a liquidation  ← blocked by wi-patrimoine-defi-read [doing]
+- [ ] wi-patrimoine-defi-bilan — A DeFi position in the balance sheet, on the owner's choice and counted once; a shock that reaches a liquidation  ← blocked by wi-patrimoine-defi-page [doing]
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate

@@ -16,11 +16,11 @@ let handle = null;
 // built again (the old one, and its message, are gone).
 async function draw(rt, tab, done) {
   const read = (path) => rt.doc(path).catch((e) => ({ failed: e && e.message ? e.message : String(e) }));
-  const [accounts, income, goals, loans, collect, personal] = await Promise.all(["accounts", "income", "goals?offline=1", "loans", "collect", "personal"].map(read));
+  const [accounts, income, goals, loans, collect, personal, defi] = await Promise.all(["accounts", "income", "goals?offline=1", "loans", "collect", "personal", "defi"].map(read));
   const ok = (d) => (d && !d.failed ? d : null);
   const problem = accounts && accounts.failed ? accounts.failed : null;
   const y = globalThis.scrollY;
-  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect), personal: ok(personal) }, { problem });
+  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect), personal: ok(personal), defi: ok(defi) }, { problem });
   handle = hubui.page(host, spec, { rt, tab });
   host.removeAttribute("aria-busy");
   const importHost = spec.panels[IMPORT_PANEL] ? host.querySelector(`[data-panel="${IMPORT_PANEL}"] .ui-page-body`) : null;

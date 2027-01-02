@@ -1,9 +1,10 @@
 // Patrimoine's pages (wi-patrimoine-pages; spec-patrimoine-app-v1 §2, §4): one hubui.page/v1 document (the hub
-// kit's declarative page, ui/page.js) with six tabs, Bilan, Risque, Comptes, Immobilier, Revenus et objectifs, Réserve, retraite, impôts, and the
+// kit's declarative page, ui/page.js) with seven tabs, Bilan, Risque, DeFi, Comptes, Immobilier, Revenus et objectifs, Réserve, retraite, impôts, and the
 // runtime its panels call (rt.call(verb, args)). Each of the runtime's verbs reads or writes the app's API
 // (/api/<engine verb>) and reshapes the engine's answer into the rows a panel draws: labels in French, a weight as a
 // percentage, a long table for a chart. No figure is computed here: every amount is the engine's.
 // A plain ES module with no DOM, so Node's test runner tests it (tests/web/pages.spec.ts) and the page imports it.
+import { defiConfirm, defiPanels, defiReads, defiShape, defiWrites } from "./defi.js";
 import { personalPanels, personalShape } from "./personal.js";
 
 export const LABELS = {
@@ -280,6 +281,7 @@ export const shape = {
     }));
   },
   ...personalShape,
+  ...defiShape,
   // Impôts: the income entered for the year with its box.
   taxIncome(doc) {
     return doc.tax_return.income.map((i) => ({ type: label(LABELS.income_kind, i.kind), eur: i.total_eur, case: i.box || "selon le cas" }));
@@ -385,6 +387,10 @@ export function doneText(verb, out) {
     if (out.price === null) return `Enregistré, mais ${out.instrument} n'a pas de cours pour l'instant (${out.reason}). Vérifiez le code, ou réessayez plus tard.`;
     return `✓ ${out.instrument} : ${out.price.toLocaleString("fr-FR", { maximumFractionDigits: 6 })} ${out.currency} (${out.price_source}, ${out.price_date}). Pour l'appliquer au bilan : « Actualiser aux cours du jour ».`;
   }
+  if (verb === "defi-now") {
+    const missed = ((out && out.reading && out.reading.faults) || []).length;
+    return missed ? "Lu en partie : voir « Ce qui n'a pas pu être lu »." : "✓ Lu.";
+  }
   if (verb !== "prices-refresh") return "✓ Enregistré.";
   const kept = ((out && out.kept) || []).map((k) => k.name).join(", ");
   return kept ? `✓ Actualisé, sauf ${kept} : sans réponse de leur source, ces lignes gardent leur dernier cours et sa date.` : "✓ Actualisé.";
@@ -392,6 +398,7 @@ export function doneText(verb, out) {
 
 // What a removal asks before it runs (o.confirm, the page's window.confirm): the owner says yes, or nothing is sent.
 const CONFIRM = {
+  ...defiConfirm,
   "income-remove": (d) => {
     const r = JSON.parse(String(d.record));
     return `Supprimer le revenu du ${r.date} (${label(LABELS.income_kind, r.kind)}, ${r.amount} ${r.currency || "EUR"}) ? Cette suppression est définitive.`;
@@ -435,6 +442,7 @@ const READS = {
   "perso-retraite": [["personal"], (d) => numbered(shape.retirement(d))],
   "perso-revenus": [["personal"], (d) => shape.taxIncome(d)],
   "perso-declaration": [["personal"], (d) => numbered(shape.taxChecks(d))],
+  ...defiReads,
   "objectifs-savings": [["goals"], (d) => shape.savings(d)],
 };
 
@@ -454,6 +462,7 @@ const WRITES = {
   "source-set": ["source-set", body.source],
   "reserve-set": ["personal-set", body.reserve],
   "retirement-set": ["personal-set", body.retirement],
+  ...defiWrites,
   "income-remove": ["income-remove", body.incomeRecord],
   "goal-remove": ["goal-remove", body.byId],
   "loan-remove": ["loan-remove", body.byId],
@@ -581,7 +590,7 @@ function startSpec() {
 }
 
 // The page from the engine's answers the forms choose from: docs.accounts (the entities and accounts), docs.income
-// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), docs.personal (what its forms are filled with), each null when it could not be read. `problem` is the
+// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), docs.personal and docs.defi (what their forms are filled with), each null when it could not be read. `problem` is the
 // engine's failure when the accounts could not be read: the page then says so and keeps its panels. The page is
 // built again after each write (web/app.js), so these choices follow what was added or removed.
 export function pageSpec(docs, o = {}) {
@@ -860,6 +869,8 @@ export function pageSpec(docs, o = {}) {
   panels.goalRemove = removal("Supprimer un objectif", "id", goalEnum, "goal-remove", "Retire l'objectif de goals.yaml.");
 
   Object.assign(panels, personalPanels(docs && docs.personal ? docs.personal : null));
+  const defi = defiPanels(docs && docs.defi ? docs.defi : null, removal);
+  Object.assign(panels, defi);
 
   panels.accountEntry = accountForm("Ajouter un compte", "entity_id", entityField, entities.labels, "account-add", "Ajouter le compte", {
     wide: false,
@@ -948,6 +959,7 @@ export function pageSpec(docs, o = {}) {
     tabs: [
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
       { id: "risque", label: "Risque", question: "Que perdrais-je si les marchés chutaient ?", panels: ["risk", "riskStress", "riskClasses", "riskLines", "riskLimits"] },
+      { id: "defi", label: "DeFi", question: "Qu'ai-je dans les protocoles, et à quelle distance d'une liquidation ?", panels: Object.keys(defi) },
       { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", ...(peas.length ? ["peaEntry"] : []), "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "savings", "goalEntry", "goalRemove"] },
@@ -957,4 +969,4 @@ export function pageSpec(docs, o = {}) {
   };
 }
 
-export const TABS = ["bilan", "risque", "comptes", "immobilier", "revenus", "perso"];
+export const TABS = ["bilan", "risque", "defi", "comptes", "immobilier", "revenus", "perso"];
