@@ -115,3 +115,9 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - wi-patrimoine-imports: OFX and CSV read by the engine (import-read), reviewed on the Comptes page, merged by
   snapshot-add; one instrument held in two accounts now keeps one price
 - Tried in a browser on Linux with invented files; no bank's real file tested, Windows not tried
+
+## 2027-01-02 — The whole risk in one view
+
+- wi-patrimoine-global-risk: exposure, shocks, volatility and limits, by the engine, a command and the tab Risque;
+  built and tried on invented data alone
+- Value at risk is left to the pricing library; a fund run on paper is never counted

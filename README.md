@@ -197,6 +197,7 @@ extension point); every other file of `web/` stays the kit's.
 | Tab | Panels |
 |---|---|
 | Bilan | the net worth, assets and liabilities at the latest snapshot (its trend, snapshot by snapshot); the curve of every snapshot (net, assets, liabilities), never re-priced; the assets by asset class; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target |
+| Risque | what moves with the markets, added up; what each shock would take; each class's amount and part of the risk; the largest lines; the declared limits (« The whole risk » above) |
 | Comptes | the form for one account line (merged into the date's snapshot); the import of a bank's or a broker's file, reviewed line by line; each account's value; the form to add an account; each line with its price, source and price date |
 | Immobilier | the properties (the real-estate lines, with the date of their estimate); the loans (payment, payments made, principal left, end) and the principal left payment by payment; the forms to estimate a property, to add or change a loan and to remove one |
 | Revenus et objectifs | income by month and kind (the root's share); the month table; the income form; every record entered and the form to remove one; each goal's gap and the constant monthly amount or growth that would close it; the forms to set a goal and to remove one |

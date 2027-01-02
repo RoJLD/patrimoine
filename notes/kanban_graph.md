@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-40 work items: todo 2, done 36, dropped 2. Startable now: 2. Cannot proceed: 0.
+41 work items: doing 1, todo 2, done 36, dropped 2. Startable now: 2. Cannot proceed: 0.
 
 ## Startable now
 
@@ -11,6 +11,7 @@
 
 ## No milestone
 
+- [ ] wi-patrimoine-global-risk — The whole risk in one view: shares, cryptos and real money in a fund added up, shocks, volatility, limits  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app

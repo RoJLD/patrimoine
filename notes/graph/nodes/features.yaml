@@ -7,3 +7,6 @@
 - {id: feat-patrimoine-app-pages, type: Feature, status: have,
    title: "The app's four pages: Bilan, Comptes, Immobilier, Revenus et objectifs",
    props: {domain: "The app", repo: patrimoine, value: high}}
+- {id: feat-patrimoine-global-risk, type: Feature, status: partial,
+   title: "The whole risk in one view: exposure, shocks, volatility, limits",
+   props: {domain: "The app", repo: patrimoine, value: high}}

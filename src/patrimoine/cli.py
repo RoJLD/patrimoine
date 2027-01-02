@@ -260,6 +260,16 @@ def _print_exposure(d: dict) -> None:
     print(" ", d["note"])
 
 
+def _run_exposure(args) -> int:
+    """The app's own figures: the latest snapshot, else the positions priced now."""
+    try:
+        _print_exposure(run_api("exposure", Path(args.data), root=args.root, offline=args.offline))
+    except (ValueError, TypeError, KeyError, OSError) as e:
+        print(f"patrimoine exposure: {api_error(e)}", file=sys.stderr)
+        return 2
+    return 0
+
+
 DATA_HELP = ("Dossier des données, hors du dépôt (défaut : $PATRIMOINE_DATA, sinon <BRAIN_HOME>/app-data/patrimoine)")
 
 
@@ -343,13 +353,8 @@ def _main(argv: list[str] | None) -> int:
         return 0
 
     args.data = str(data_home(args.data))
-    if args.command == "exposure":   # the app's own figures: the latest snapshot, else the positions priced now
-        try:
-            _print_exposure(run_api("exposure", Path(args.data), root=args.root, offline=args.offline))
-        except (ValueError, TypeError, KeyError, OSError) as e:
-            print(f"patrimoine exposure: {api_error(e)}", file=sys.stderr)
-            return 2
-        return 0
+    if args.command == "exposure":
+        return _run_exposure(args)
     if args.command == "api":
         at = dt.date.fromisoformat(args.at) if args.at else None
         try:
