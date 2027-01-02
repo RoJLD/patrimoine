@@ -20,7 +20,7 @@
 - {id: "doc:patrimoine:README.md::patrimoine", type: Doc, status: active,
    title: "README.md § patrimoine",
    anchor: "README.md#patrimoine",
-   props: {paths: [src/patrimoine/datahome.py, tests/fixtures/tax_rules.yaml]}}
+   props: {paths: [src/patrimoine/datahome.py, tests/fixtures/group.yaml, tests/fixtures/tax_rules.yaml]}}
 - {id: "doc:patrimoine:README.md::public-repo-private-data", type: Doc, status: active,
    title: "README.md § Public repo, private data",
    anchor: "README.md#public-repo-private-data",
@@ -368,9 +368,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 34 test module(s), 304 test(s)",
+   title: "tests/: 35 test module(s), 322 test(s)",
    anchor: "tests#tests",
-   props: {modules: 34, cases: 304}}
+   props: {modules: 35, cases: 322}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -399,6 +399,10 @@
    title: tests/test_allocation.py,
    anchor: "tests/test_allocation.py#tests",
    props: {framework: pytest, cases: 7, covers: [src/patrimoine/allocation.py, src/patrimoine/model.py]}}
+- {id: "test:patrimoine:tests/test_budget.py", type: Test, status: active,
+   title: "tests/test_budget.py: The months the budget app writes in the common folder. Invented data only.",
+   anchor: "tests/test_budget.py#tests",
+   props: {framework: pytest, cases: 4, covers: [src/patrimoine/budget.py]}}
 - {id: "test:patrimoine:tests/test_cfo.py", type: Test, status: active,
    title: tests/test_cfo.py,
    anchor: "tests/test_cfo.py#tests",
@@ -429,8 +433,8 @@
 - {id: "test:patrimoine:tests/test_entries.py", type: Test, status: active,
    title: "tests/test_entries.py: The pages' verbs (wi-patrimoine-pages): the accounts view, an account's line…",
    anchor: "tests/test_entries.py#tests",
-   props: {framework: pytest, cases: 20,
-           covers: [src/patrimoine/api.py, src/patrimoine/entries.py, src/patrimoine/formats.py, src/patrimoine/income.py, src/patrimoine/loans.py, src/patrimoine/snapshots.py]}}
+   props: {framework: pytest, cases: 22,
+           covers: [src/patrimoine/api.py, src/patrimoine/entries.py, src/patrimoine/formats.py, src/patrimoine/income.py, src/patrimoine/latent.py, src/patrimoine/loans.py, src/patrimoine/snapshots.py]}}
 - {id: "test:patrimoine:tests/test_harness.py", type: Test, status: active,
    title: "tests/test_harness.py: The harness's own tests (tests/conftest.py): they show how to use it, and ke…",
    anchor: "tests/test_harness.py#tests",
@@ -457,7 +461,7 @@
 - {id: "test:patrimoine:tests/test_loader_tax.py", type: Test, status: active,
    title: tests/test_loader_tax.py,
    anchor: "tests/test_loader_tax.py#tests",
-   props: {framework: pytest, cases: 2,
+   props: {framework: pytest, cases: 3,
            covers: [src/patrimoine/loader.py, src/patrimoine/model.py, src/patrimoine/sources/crypto.py, src/patrimoine/tax.py]}}
 - {id: "test:patrimoine:tests/test_market.py", type: Test, status: active,
    title: "tests/test_market.py: The prices and rates Patrimoine reads by itself (Aqueduc's readers, embedded)…",
@@ -475,7 +479,8 @@
 - {id: "test:patrimoine:tests/test_positions.py", type: Test, status: active,
    title: "tests/test_positions.py: The shares told to the owner's other apps, in the common folder. Invented …",
    anchor: "tests/test_positions.py#tests",
-   props: {framework: pytest, cases: 6, covers: [src/patrimoine/api.py, src/patrimoine/positions.py]}}
+   props: {framework: pytest, cases: 9,
+           covers: [src/patrimoine/api.py, src/patrimoine/loader.py, src/patrimoine/positions.py, src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_proposal.py", type: Test, status: active,
    title: tests/test_proposal.py,
    anchor: "tests/test_proposal.py#tests",
@@ -504,7 +509,7 @@
 - {id: "test:patrimoine:tests/test_tax.py", type: Test, status: active,
    title: tests/test_tax.py,
    anchor: "tests/test_tax.py#tests",
-   props: {framework: pytest, cases: 10,
+   props: {framework: pytest, cases: 16,
            covers: [src/patrimoine/legal/texts.py, src/patrimoine/model.py, src/patrimoine/tax.py]}}
 - {id: "test:patrimoine:tests/test_valuation.py", type: Test, status: active,
    title: tests/test_valuation.py,
@@ -515,9 +520,9 @@
    anchor: "tests/update.test.ts#tests",
    props: {framework: js, cases: 1, covers: [web/app.js]}}
 - {id: "test:patrimoine:tests/web", type: Test, status: active,
-   title: "tests/web/: 2 test module(s), 28 test(s)",
+   title: "tests/web/: 2 test module(s), 30 test(s)",
    anchor: "tests/web#tests",
-   props: {modules: 2, cases: 28}}
+   props: {modules: 2, cases: 30}}
 - {id: "test:patrimoine:tests/web/import.spec.ts", type: Test, status: active,
    title: tests/web/import.spec.ts,
    anchor: "tests/web/import.spec.ts#tests",
@@ -525,7 +530,7 @@
 - {id: "test:patrimoine:tests/web/pages.spec.ts", type: Test, status: active,
    title: tests/web/pages.spec.ts,
    anchor: "tests/web/pages.spec.ts#tests",
-   props: {framework: js, cases: 20, covers: [web/app.js, web/pages.js]}}
+   props: {framework: js, cases: 22, covers: [web/app.js, web/pages.js]}}
 - {id: "workflow:patrimoine:.github/workflows/ci.yml::test", type: Workflow, status: active,
    title: "ci: test",
    anchor: ".github/workflows/ci.yml#test",

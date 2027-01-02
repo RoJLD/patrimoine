@@ -94,6 +94,7 @@
 - {from: feat-patrimoine-app-api, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: feat-patrimoine-app-api, to: "doc:patrimoine:docs/specs/2026-08-10-patrimoine-latent-tax-design.md::4", type: documented_in}
 - {from: feat-patrimoine-app-api, to: "doc:patrimoine:docs/specs/2026-08-11-patrimoine-live-prices-design.md::3.3", type: documented_in}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_budget.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_cli.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_collect.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_defi.py", type: tested_by}
@@ -122,6 +123,7 @@
 - {from: "test:patrimoine:tests/server/engine.spec.ts", to: "test:patrimoine:tests/server", type: part_of}
 - {from: "test:patrimoine:tests/server/setup.spec.ts", to: "test:patrimoine:tests/server", type: part_of}
 - {from: "test:patrimoine:tests/test_allocation.py", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/test_budget.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_cfo.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_cli.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_collect.py", to: "test:patrimoine:tests", type: part_of}
@@ -152,6 +154,7 @@
 - {from: "test:patrimoine:tests/web/import.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: "test:patrimoine:tests/web/pages.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: wi-patrimoine-api, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
+- {from: wi-patrimoine-avoirs-feed, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-brain, to: "doc:patrimoine:docs/templates/adr.md::the-adr-template", type: documented_in}
 - {from: wi-patrimoine-data-home, to: "doc:patrimoine:README.md::patrimoine", type: documented_in}
 - {from: wi-patrimoine-defi-read, to: "doc:patrimoine:README.md::defi-positions", type: documented_in}

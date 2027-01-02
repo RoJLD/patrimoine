@@ -120,3 +120,19 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 
 - wi-patrimoine-defi-read: Aave v3 read through a public node, off by default, outside the balance sheet
 - Tried on an invented node alone: no public node could be reached from the cloud machine, so no real address was read
+
+## 2027-01-02 — The first real use: a PEA's tax, and the latent tax of what the pages entered
+
+- wi-patrimoine-pea-tax: the plan is taxed as one, « Préciser un PEA » asks its opening day and payments, and the
+  Bilan shows the latent tax; rates compared with public pages, no official text read for 2027.
+- patrimoine tax reads the latest snapshot; the other commands still read group.yaml alone
+  (wi-patrimoine-cli-snapshot).
+- First start tried in a browser from an empty data home with invented data: owner, account, line, PEA, Bilan.
+
+## 2027-01-02 — The crypto-assets and the cash are told too
+
+- wi-patrimoine-avoirs-feed: avoirs.json beside positions.json, read by Valeur contre cours; invented data only.
+
+## 2027-01-02 — The budget's months beside the goals
+
+- wi-patrimoine-budget-savings: budget/mois v1 is read, never copied nor added to income.yaml; invented data only.

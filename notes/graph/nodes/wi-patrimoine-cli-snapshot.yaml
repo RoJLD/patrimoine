@@ -1,0 +1,6 @@
+- {id: wi-patrimoine-cli-snapshot, type: WorkItem, status: todo,
+   title: "consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance",
+   props: {priority: P3,
+           priority_reason: "found on 2027-01-02: only tax was moved to the latest snapshot; the pages are right, the command line is not",
+           theme: engine, created: "2027-01-02", size_reason: "the same reading as latent.py for four commands",
+           size: S}}

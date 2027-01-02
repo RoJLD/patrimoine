@@ -35,3 +35,6 @@
 - {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/aave.py", type: implemented_by}
 - {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/reading.py", type: implemented_by}
 - {from: wi-patrimoine-defi-read, to: feat-patrimoine-defi, type: delivers}
+
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/latent.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/budget.py", type: implemented_by}

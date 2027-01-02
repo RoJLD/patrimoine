@@ -20,6 +20,7 @@ from .cfo import (
 )
 from .consolidate import consolidate
 from .datahome import data_home
+from .latent import latent_tax, line_json
 from .legal import parse_article, parse_doctrine
 from .loader import (
     load_group,
@@ -32,7 +33,7 @@ from .market import Rates, price_source, rates
 from .optimizer import optimize_risk_budget
 from .proposal import compute_proposal
 from .risk import compute_risk
-from .tax import RATE_BASIS, RATES_CHECKED, compute_latent_tax
+from .tax import RATE_BASIS, compute_latent_tax
 from .valuation import PriceUnavailable, ProvenanceSource
 
 
@@ -103,16 +104,7 @@ def _print_drift(d: dict) -> None:
     print("  observation :", d["observation"]["message"])
 
 
-def _rate_dict(asset_class, regime, rules) -> dict:
-    basis = rules.basis(asset_class, regime)
-    return {
-        "asset_class": asset_class.value, "regime": regime.value, "rate": rules.rate(asset_class, regime),
-        "basis": None if basis is None else {
-            "text": basis.text, "articles": list(basis.articles), "checked": RATES_CHECKED.isoformat()},
-    }
-
-
-def _tax_dict(tax, observation, rules) -> dict:
+def _tax_dict(tax, observation) -> dict:
     return {
         "gross_value_eur": tax.gross_value_eur,
         "latent_gain_eur": tax.latent_gain_eur,
@@ -121,7 +113,7 @@ def _tax_dict(tax, observation, rules) -> dict:
         "by_entity": tax.by_entity,
         "by_asset_class": {k.value: v for k, v in tax.by_asset_class.items()},
         "unknown_cost_basis": tax.unknown_cost_basis,
-        "rates": [_rate_dict(ac, regime, rules) for ac, regime in tax.rates_used],
+        "rates": [line_json(x) for x in tax.lines],
         "observation": dataclasses.asdict(observation),
     }
 
@@ -147,6 +139,8 @@ def _legal_text(args) -> dict:
 def _print_tax(d: dict) -> None:
     print(f"Impôt latent indicatif : {d['latent_tax_eur']:,.0f} EUR  "
           f"(net après impôt {d['after_tax_net_worth_eur']:,.0f} EUR)")
+    if d["as_of"]:
+        print(f"  d'après l'instantané du {d['as_of']}, à ses prix figés")
     print("  par entité :", {k: round(v) for k, v in d["by_entity"].items()})
     if d["unknown_cost_basis"]:
         print("  sans prix d'acquisition (exclues) :", d["unknown_cost_basis"])
@@ -157,7 +151,10 @@ def _print_tax(d: dict) -> None:
         why = "taux différent du taux par défaut" if b is None else b["text"]
         if b and b["articles"]:
             why += f" ({', '.join(b['articles'])} ; vérifié le {b['checked']})"
-        print(f"  taux {r['asset_class']} {r['regime']} {r['rate']:.1%} : {why}")
+        what = f"PEA « {r['label']} »" if r["account"] else f"{r['asset_class']} {r['regime']}"
+        print(f"  taux {what} {r['rate']:.1%} : {why}")
+        for note in r["notes"]:
+            print(f"    {note}")
     print("  observation :", d["observation"]["message"])
 
 
@@ -286,7 +283,7 @@ def _main(argv: list[str] | None) -> int:
     pr.add_argument("--offline", action="store_true", help="N'utilise que les prix manuels (aucun réseau)")
 
     ap = sub.add_parser("api", help="JSON pour le serveur de l'app (lecture : summary, history, allocation, loans, income, goals, "
-                                           "accounts, defi ; écriture, JSON sur stdin : snapshot-add, snapshot-refresh, income-add, goal-set, "
+                                           "accounts, tax, defi ; écriture, JSON sur stdin : snapshot-add, snapshot-refresh, account-set, income-add, goal-set, "
                                            "loan-set, income-remove, goal-remove, loan-remove, defi-set, defi-read)")
     ap.add_argument("verb", choices=VERBS)
     ap.add_argument("--data", default=None, help=DATA_HELP)
@@ -352,14 +349,8 @@ def _main(argv: list[str] | None) -> int:
 
     if args.command == "tax":
         data = Path(args.data)
-        group = load_group(data / "group.yaml")
-        fx = rates(data, args.offline)
-        rules = load_tax_rules(data / "tax_rules.yaml")
-        source = price_source(data, args.offline)
-        report = consolidate(group, args.root, source, fx)
-        tax = compute_latent_tax(group, args.root, source, fx, rules, report.net_worth_eur)
-        observation = observe_tax(tax)
-        d = _tax_dict(tax, observation, rules)
+        tax, source, fx, as_of = latent_tax(data, load_group(data / "group.yaml"), args.root, args.offline, dt.datetime.now().astimezone().date())
+        d = {"as_of": as_of, **_tax_dict(tax, observe_tax(tax))}
         (data / "tax.json").write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
         _print_tax(d)
         _print_origins(source, fx)

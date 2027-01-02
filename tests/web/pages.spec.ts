@@ -53,7 +53,12 @@ const GOALS = { verb: "goals", goals: [{ id: "g1", label: "Cible", target_net_wo
 const COLLECT = { verb: "collect", mode: "delegated", mapped: 2, by_etl: ["AAPL"], by_app: ["BTC"],
   instruments: [{ name: "AAPL", asset_class: "equity", ref: null }, { name: "BTC", asset_class: "crypto", ref: "binance:BTC/EUR" }, { name: "OLD", asset_class: null, ref: "euronext:PAR.FR0000000001" }], etl: { used: true, why: null, written_at: "2026-06-30T20:00:00Z" } };
 
+const TAX = { verb: "tax", as_of: "2026-06-30", latent_tax_eur: 111.6, after_tax_net_worth_eur: 1888.4, unknown_cost_basis: ["BTC"], lines: [
+  { label: "Mon PEA", account: "alex_pea", asset_class: "equity", regime: "IR", gain_eur: 600, rate: 0.186, tax_eur: 111.6, notes: ["ouvert avant 2018"], basis: { text: "18,6 %" } },
+  { label: "cash", account: null, asset_class: "cash", regime: "IR", gain_eur: 0, rate: 0, tax_eur: 0, notes: [], basis: null }] };
+
 const API: Record<string, unknown> = {
+  tax: TAX,
   summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT,
 };
 
@@ -92,7 +97,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "prices-refresh", "property-value", "source-set"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "pea-set", "prices-refresh", "property-value", "source-set"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
@@ -102,6 +107,23 @@ describe("the page document", () => {
     assert.deepEqual(p.loanEntry?.schema.properties.entity_id?.enum, ["alex", "sci"]);
     assert.deepEqual(p.incomeEntry?.schema.properties.kind?.enum, ["dividend", "rent", "interest", "other"]);
     assert.equal(p.entry?.value?.date, "2026-07-01");
+  });
+
+  it("asks a PEA's opening and payments only when there is one, with what is known", () => {
+    assert.equal(spec.panels.peaEntry, undefined);
+    const pea = { ...ACCOUNTS.accounts[0], id: "alex_pea", label: "PEA", kind: "pea", opened: "2019-03-01", contributions: null };
+    const p = pageSpec({ accounts: { ...ACCOUNTS, accounts: [...ACCOUNTS.accounts, pea] } });
+    assert.deepEqual(p.panels.peaEntry?.value, { id: "alex_pea", opened: "2019-03-01" });
+    assert.ok(p.tabs.find((t: { id: string }) => t.id === "comptes")?.panels.includes("peaEntry"));
+    assert.deepEqual(body.pea({ id: "alex_pea", contributions: "1400,5" }), { id: "alex_pea", contributions: 1400.5 });
+    assert.deepEqual(body.pea({ id: "alex_pea", opened: "2019-03-01" }), { id: "alex_pea", opened: "2019-03-01" });
+  });
+
+  it("shows the latent tax: its total, each rate with what was assumed, and the lines left out", () => {
+    const rows = shape.tax(TAX);
+    assert.deepEqual(rows.map((r: { quoi: string }) => r.quoi), ["Total", "PEA : Mon PEA", "BTC"]);
+    assert.deepEqual([rows[1]?.taux, rows[1]?.impot, rows[1]?.note], [18.6, 111.6, "18,6 % ; ouvert avant 2018"]);
+    assert.deepEqual(shape.tax({ lines: [], unknown_cost_basis: [] }), []);
   });
 
   it("offers today's prices once a line is there, and says which ones a silent source left", async () => {
@@ -175,6 +197,12 @@ describe("the runtime's reads", () => {
       [["BTC", "Absent", null], ["1 USD en euros", "Taux", "2026-06-29"], ["1 SEK en euros", "Taux", "non datée"], ["CW8", "Cours", "2026-06-29"]]);
     assert.deepEqual(shape.prices(SUMMARY), []);
     assert.match(shape.goals({ ...GOALS, complete: false })[0].objectif, /bilan incomplet/);
+    const savings = { problem: null, averaged: ["2026-11"], average_net_eur: 400, average_expenses_eur: 1600,
+      months: [{ month: "2026-12", income: 10, expenses: 5, net: 5, complete: false }, { month: "2026-11", income: 2000, expenses: 1600, net: 400, complete: true }] };
+    assert.equal(shape.goals({ ...GOALS, savings })[0].epargne, 400);
+    assert.deepEqual(shape.savings({ savings }).map((r) => [r.mois, r.epargne]), [["Moyenne de 1 mois", 400], ["2026-12 (incomplet)", 5], ["2026-11", 400]]);
+    assert.deepEqual(shape.savings({ savings: null }), []);
+    assert.match(shape.savings({ savings: { problem: "invalid" } })[0].mois, /illisible/);
   });
 
   it("give each panel its rows from the API's answers, one request per engine verb", async () => {

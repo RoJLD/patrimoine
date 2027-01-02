@@ -2,17 +2,22 @@
 
 # Work board (generated from the graph)
 
-43 work items: doing 1, todo 4, done 36, dropped 2. Startable now: 2. Cannot proceed: 2.
+47 work items: doing 4, todo 5, done 36, dropped 2. Startable now: 3. Cannot proceed: 2.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
+- [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
+- [ ] wi-patrimoine-avoirs-feed — The crypto-assets and the cash of the securities accounts are told to the owner's other apps  ← doing
+- [ ] wi-patrimoine-budget-savings — The budget app's months are read and compared with what each goal asks per month  ← doing
 - [ ] wi-patrimoine-defi-read — DeFi positions read from a public address, Aave v3 first: amounts, rates, health factor; the engine alone  ← doing
+- [ ] wi-patrimoine-pea-tax — A person's PEA has its own latent tax, and the Bilan shows the latent tax of what the pages entered  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
+- [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable
 - [ ] wi-patrimoine-defi-page — The DeFi tab, and the rule that puts a position in the balance sheet without counting it twice; a shock that reaches a liquidation  ← blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-protocols — More DeFi protocols, the ones the owner uses: Morpho next, liquidity pools if held  ← blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable

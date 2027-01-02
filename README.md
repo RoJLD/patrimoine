@@ -23,8 +23,14 @@ investment advice.
 
 `tax` names, for each rate it used, the articles it rests on (`rates` in `tax.json`) and the day the default rates were
 last compared with the law; a rate of your own (`tax_rules.yaml`) claims none. The default rates are orders of magnitude,
-dated 2026-12-26: 31.4 % on securities and digital assets (12.8 % of tax and, since the social security act for 2026,
+compared on 2027-01-02: 31.4 % on securities and digital assets (12.8 % of tax and, since the social security act for 2026,
 18.6 % of social levies), 36.2 % on real estate (the levies there stay at 17.2 %), 25 % for a company.
+
+A person's PEA is taxed as a whole: what it is worth, cash included, less what was paid in, at 18.6 % from its fifth anniversary
+on and 31.4 % before. Its opening day and the total paid in are asked on the Comptes page (« Préciser un PEA »); without them, the
+higher rate and the lines' costs serve, and the result says so. `pea_after_5_years` in `tax_rules.yaml` sets a rate of your own. Left
+out: the lower levies on gains made before 2018 and the early withdrawals the law exempts. `tax`, like the Bilan page's « Impôt
+latent indicatif », reads the latest snapshot at its frozen prices, or `group.yaml` at today's prices when there is none.
 
 `patrimoine legal-text <file>` reads a tax text you saved yourself, the text of an article (`.txt`) or a document of the
 administration's doctrine, BOFiP (`.html`): its number, its paragraphs, the articles it cites, and the default rates that
@@ -54,14 +60,16 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `allocation` | the weights by asset class, currency and liquidity, and the gaps to `target.yaml` |
 | `loans` | each loan's payment, principal left and end (`--schedule`: every payment) (`wi-patrimoine-loans`) |
 | `income` | income received by month, kind and entity (`wi-patrimoine-income-goals`), and every record as entered (`records`) |
-| `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast |
+| `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast; `savings`, what the budget app says was saved each month, and the average of the last six complete months |
 | `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
 | `collect` | who collects the prices (`mode`), whether Aqueduc's file is used or why not, the instruments each one serves, and each instrument's source (`instruments`); never calls a price source |
 | `defi` | the DeFi settings (`enabled`, the wallets) and the last reading kept; asks nobody (« DeFi positions » below) |
+| `tax` | the latent tax of the latest snapshot: the total, each rate with the gain it bears on, the articles and what was assumed (`lines`), and the lines without a cost (`unknown_cost_basis`) |
 | `import-read` | reads `{account_id, content, statement?, date?}`, a bank's or a broker's file in base64, and says what it would change in that account: `rows`, or `why` it is not read. It writes nothing (« Importing a file » below) |
 | `snapshot-add` | reads `{date?, lines?, liabilities?, merge?}` on stdin and writes `snapshots/<date>.yaml`, priced now where a line gives no price; with `merge: true`, the lines are merged into the snapshot the date starts from (below) |
 | `snapshot-refresh` | writes today's snapshot from the latest one: each line with a price source at the price of now (`refreshed`), and today's rates. A typed price stays, with its date; so does the last price of a source that is silent, named in `kept`. Nothing is written when no source answers |
 | `account-add` | reads one account `{entity_id, label, kind, currency?}` and adds it to `group.yaml`; in a data folder where nothing was entered yet, `{owner, label, kind, currency?}` makes the file, with that person as its one entity. The engine gives the ids |
+| `account-set` | reads `{id, opened?, contributions?}` and writes them on that PEA in `group.yaml`: the day it was opened and the euros paid in since. What is not named is kept, `null` removes it; another kind of account is refused |
 | `income-add` | reads one income record `{date, entity_id, kind, amount, currency?, label?}` and appends it to `income.yaml` |
 | `goal-set` | reads one goal `{id, label, target_net_worth_eur, by}` and adds it to `goals.yaml`, or replaces the goal of the same id |
 | `loan-set` | reads one loan `{id, entity_id, label, principal, annual_rate, months, start, currency?}` and adds it to `loans.yaml`, or replaces the loan of the same id |
@@ -80,8 +88,9 @@ missing, too old or unreadable. A price from the ETL is named « ETL (its source
 
 **The shares told to the other apps** (`wi-patrimoine-vcc-source`): when `HUB_DATA` names a common folder, `snapshot-add` and
 `accounts` keep `patrimoine/shared/personal/patrimoine/positions.json` up to date there: each share held in a CTO or a PEA, its
-quantity and what one cost, for Valeur contre cours. No account name, no owner, no amount in the bank. The file stays on
-this computer, readable by its owner alone (`docs/formats.md`). Without the folder nothing is written and nothing changes,
+quantity and what one cost, for Valeur contre cours. Beside it, `avoirs.json` tells the crypto-assets and the cash waiting in the
+CTO and PEA accounts (`wi-patrimoine-avoirs-feed`). No account name, no owner, no amount in the bank. The files stay on
+this computer, readable by their owner alone (`docs/formats.md`). Without the folder nothing is written and nothing changes,
 and a folder tried with `--data` is never told.
 
 Options: `--data`, `--root`, `--offline`, `--at YYYY-MM-DD` (the day of the computation). The files it reads and
@@ -151,8 +160,8 @@ Each route runs `python -m patrimoine api <verb>` once and gives its JSON back a
 | Route | Engine |
 |---|---|
 | `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
-| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect`, `/api/defi` | the verb of the same name |
-| `POST /api/import-read`, `/api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set`, `/api/defi-set`, `/api/defi-read` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
+| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect`, `/api/tax`, `/api/defi` | the verb of the same name |
+| `POST /api/import-read`, `/api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/account-set`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set`, `/api/defi-set`, `/api/defi-read` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
 
 Every other GET answered without a `Cache-Control` (the page, `pages.js`, the kit's `ui/` files) is sent
 `no-cache` by `src/app.ts`: the browser asks again and gets the new file after an update, instead of a copy its
@@ -205,8 +214,8 @@ extension point); every other file of `web/` stays the kit's.
 
 | Tab | Panels |
 |---|---|
-| Bilan | the net worth, assets and liabilities at the latest snapshot (its trend, snapshot by snapshot); the curve of every snapshot (net, assets, liabilities), never re-priced; the assets by asset class; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target |
-| Comptes | the form for one account line (merged into the date's snapshot); the import of a bank's or a broker's file, reviewed line by line; each account's value; the form to add an account; each line with its price, source and price date |
+| Bilan | the net worth, assets and liabilities at the latest snapshot (its trend, snapshot by snapshot); the curve of every snapshot (net, assets, liabilities), never re-priced; the assets by asset class; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target; the latent tax, rate by rate |
+| Comptes | the form for one account line (merged into the date's snapshot); the import of a bank's or a broker's file, reviewed line by line; each account's value; the form to add an account; the form for a PEA's opening day and payments; each line with its price, source and price date |
 | Immobilier | the properties (the real-estate lines, with the date of their estimate); the loans (payment, payments made, principal left, end) and the principal left payment by payment; the forms to estimate a property, to add or change a loan and to remove one |
 | Revenus et objectifs | income by month and kind (the root's share); the month table; the income form; every record entered and the form to remove one; each goal's gap and the constant monthly amount or growth that would close it; the forms to set a goal and to remove one |
 

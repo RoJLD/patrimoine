@@ -85,6 +85,41 @@ def test_entries_without_their_group_are_never_a_first_start(tmp_path, left):
     assert not (tmp_path / "group.yaml").exists()
 
 
+# --- a PEA's own facts, and the latent tax of what the page entered -------------------------------------------------
+
+def test_what_the_page_entered_is_what_the_tax_reads(tmp_path, capsys):
+    home = tmp_path / "home"
+    pea = call("account-add", home, {"owner": "Zoé", "label": "Mon PEA", "kind": "pea"})["added"]["id"]
+    line = {"account_id": pea, "instrument": "CW8", "quantity": 10.0, "asset_class": "equity", "price": 200.0, "cost_basis": 1500.0}
+    call("snapshot-add", home, {"merge": True, "lines": [line]})
+    before = call("tax", home)
+    assert (before["as_of"], before["latent_tax_eur"]) == (DAY.isoformat(), 157.0)
+    assert call("account-set", home, {"id": pea, "opened": "2019-03-01", "contributions": 1400})["set"]["opened"] == "2019-03-01"
+    after = call("tax", home)
+    assert (after["latent_tax_eur"], after["after_tax_net_worth_eur"]) == (111.6, 1888.4)
+    assert after["lines"][0]["label"] == "Mon PEA" and after["lines"][0]["notes"] == []
+    seen = call("accounts", home)["accounts"][0]
+    assert (seen["opened"], seen["contributions"]) == ("2019-03-01", 1400.0)
+    assert main(["tax", "--data", str(home), "--offline"]) == 0
+    assert "PEA « Mon PEA » 18.6%" in capsys.readouterr().out
+
+
+def test_account_set_changes_what_it_names_alone(data):
+    raw = yaml.safe_load((data / "group.yaml").read_text(encoding="utf-8"))
+    raw["accounts"][1]["memo"] = "kept"
+    (data / "group.yaml").write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    call("account-set", data, {"id": "alex_pea", "opened": "2020-01-02", "contributions": 10.5})
+    call("account-set", data, {"id": "alex_pea", "contributions": None})
+    after = yaml.safe_load((data / "group.yaml").read_text(encoding="utf-8"))
+    assert after["accounts"][1] == {**raw["accounts"][1], "opened": dt.date(2020, 1, 2)}
+    assert {**after, "accounts": None} == {**raw, "accounts": None}
+    for bad, why in (({"id": "ghost", "contributions": 1}, "no account"), ({"id": "alex_bank", "contributions": 1}, "a PEA's"),
+                     ({"id": "alex_pea"}, "nothing to change"), ({"id": "alex_pea", "opened": "2027-01-01"}, "future"),
+                     ({"id": "alex_pea", "contributions": 0}, "above 0")):
+        with pytest.raises(ValueError, match=why):
+            call("account-set", data, bad)
+
+
 # --- the accounts view ---------------------------------------------------------------------------------------------
 
 def test_accounts_without_a_snapshot_lists_the_groups_positions_unpriced(data):
@@ -277,7 +312,7 @@ def test_goal_and_loan_remove_by_id_and_refuse_an_unknown_one(data):
 
 
 def test_a_write_verbs_body_is_a_json_object(data):
-    assert set(WRITES) == {"import-read", "snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove",
+    assert set(WRITES) == {"import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove",
                            "loan-remove", "collect-set", "source-set", "defi-set", "defi-read"}
     with pytest.raises(TypeError, match="JSON object"):
         run("goal-set", data, today=DAY, stdin=io.StringIO("[]"))
