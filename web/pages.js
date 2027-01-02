@@ -6,7 +6,7 @@
 // A plain ES module with no DOM, so Node's test runner tests it (tests/web/pages.spec.ts) and the page imports it.
 
 export const LABELS = {
-  asset_class: { crypto: "Crypto", equity: "Actions", cash: "Liquidités", real_estate: "Immobilier", fund: "Fonds", other: "Autre" },
+  asset_class: { crypto: "Crypto", stablecoin: "Stablecoins", equity: "Actions", cash: "Liquidités", real_estate: "Immobilier", fund: "Fonds", other: "Autre" },
   liquidity: { liquid: "Liquide", illiquid: "Illiquide" },
   account_kind: { cto: "CTO", pea: "PEA", crypto_wallet: "Portefeuille crypto", bank: "Banque", real_estate: "Immobilier", loan: "Prêt" },
   income_kind: { dividend: "Dividendes", rent: "Loyers", interest: "Intérêts", other: "Autres" },
@@ -117,7 +117,10 @@ export const shape = {
   },
   riskClasses(doc) {
     const share = doc.volatility ? doc.volatility.contributions : {};
-    return Object.entries(doc.by_class || {}).map(([k, v]) => ({ classe: label(LABELS.asset_class, k), eur: v, risque: pct(share[k]) }));
+    const held = doc.by_class || {}, owed = doc.debt_by_class || {};
+    return [...new Set([...Object.keys(held), ...Object.keys(owed)])].map((k) => ({
+      classe: label(LABELS.asset_class, k), eur: held[k] || 0, dette: owed[k] || null, risque: pct(share[k]),
+    }));
   },
   riskStress(doc) {
     return (doc.stress || []).map((s) => ({
@@ -621,7 +624,7 @@ export function pageSpec(docs, o = {}) {
     // ---- Risque
     risk: {
       kind: "stat", title: "Risque global", rows: { verb: "risque-stats" },
-      help: "Actions, cryptos et argent réel placé dans un fonds, additionnés au dernier instantané. Un fonds simulé sur papier n'est pas compté.",
+      help: "Actions, cryptos et argent réel placé dans un fonds, additionnés au dernier instantané, moins les dettes qui suivent leur cours. Un fonds simulé sur papier n'est pas compté.",
     },
     riskStress: {
       title: "Si les marchés chutaient", rows: { verb: "risque-chocs" },
@@ -629,12 +632,12 @@ export function pageSpec(docs, o = {}) {
         { key: "apres", title: "Patrimoine net après", ...EUR }, { key: "sans", title: "Classes non touchées" }],
       sorts: ["eur", "choc"],
       empty: "Aucun choc déclaré.",
-      help: "Des chutes supposées, pas prévues. Les dettes ne baissent pas avec les actifs. Pour vos propres chocs : scenarios, dans risk_model.yaml.",
+      help: "Des chutes supposées, pas prévues. Une dette en euros ne baisse pas ; une dette en crypto suit le marché, une fois déclarée comme telle (asset_class). La vente forcée d'une garantie n'est pas comptée. Pour vos propres chocs : scenarios, dans risk_model.yaml.",
     },
     riskClasses: {
-      title: "D'où vient le risque", rows: { verb: "risque-classes" }, wide: false,
-      columns: [{ key: "classe", title: "Classe" }, { key: "eur", title: "Montant", ...EUR }, { key: "risque", title: "Part du risque", ...PCT }],
-      help: "La part du risque demande une volatilité pour chaque classe détenue (vols, dans risk_model.yaml). Deux classes sans corrélation déclarée sont supposées bouger ensemble.",
+      title: "D'où vient le risque", rows: { verb: "risque-classes" },
+      columns: [{ key: "classe", title: "Classe" }, { key: "eur", title: "Montant", ...EUR }, { key: "dette", title: "Dette qui suit le marché", ...EUR }, { key: "risque", title: "Part du risque", ...PCT }],
+      help: "La part du risque demande une volatilité pour chaque classe détenue (vols, dans risk_model.yaml). Deux classes sans corrélation déclarée voient leurs risques additionnés.",
     },
     riskLines: {
       title: "Plus grosses lignes", rows: { verb: "risque-lignes" },

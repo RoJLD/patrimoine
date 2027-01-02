@@ -7,6 +7,7 @@ from .valuation import FxConverter, Money, PriceSource, PriceUnavailable, value_
 
 LIQUIDITY: dict[AssetClass, LiquidityTier] = {
     AssetClass.CRYPTO: LiquidityTier.LIQUID,
+    AssetClass.STABLECOIN: LiquidityTier.LIQUID,
     AssetClass.EQUITY: LiquidityTier.LIQUID,
     AssetClass.CASH: LiquidityTier.LIQUID,
     AssetClass.REAL_ESTATE: LiquidityTier.ILLIQUID,
@@ -82,6 +83,7 @@ class ConsolidatedReport:
     by_liquidity: dict[LiquidityTier, float]
     by_currency: dict[str, float] = field(default_factory=dict)   # by the currency of each line's price
     by_line: dict[tuple[str, AssetClass], float] = field(default_factory=dict)   # an instrument over all its accounts
+    debt_by_asset_class: dict[AssetClass, float] = field(default_factory=dict)   # the debts that move with a class
     unpriced: list[Unpriced] = field(default_factory=list)   # empty unless ``partial``: the figures lack these lines
 
     @property
@@ -98,6 +100,7 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
     by_liquidity: dict[LiquidityTier, float] = {}
     by_currency: dict[str, float] = {}
     by_line: dict[tuple[str, AssetClass], float] = {}
+    debts: dict[AssetClass, float] = {}
     gross_assets = 0.0
     source = _OncePerInstrument(source)
     liabilities_total = 0.0
@@ -135,6 +138,8 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
             if owed is not None:
                 liabilities_total += w * owed
                 by_entity[e.id] -= w * owed
+                if x.asset_class is not None:
+                    debts[x.asset_class] = debts.get(x.asset_class, 0.0) + w * owed
 
     net = sum(by_entity.values())
     return ConsolidatedReport(
@@ -147,5 +152,6 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
         by_liquidity=by_liquidity,
         by_currency=by_currency,
         by_line=by_line,
+        debt_by_asset_class=debts,
         unpriced=list(unpriced.values()),
     )

@@ -40,7 +40,7 @@ const ACCOUNTS = {
     { id: "sci_immo", label: "Appartement", kind: "real_estate", entity_id: "sci", entity_name: "SCI", currency: "EUR", value_eur: 300000,
       lines: [{ account_id: "sci_immo", instrument: "APPT_A", quantity: 1, asset_class: "real_estate", price: 300000, currency: "EUR", price_source: "manuel", price_date: "2026-03-31", value_eur: 300000 }] },
   ],
-  asset_classes: ["crypto", "equity", "cash", "real_estate", "fund", "other"],
+  asset_classes: ["crypto", "stablecoin", "equity", "cash", "real_estate", "fund", "other"],
 };
 const LOANS = { verb: "loans", loans: [{ id: "l1", entity_id: "sci", label: "Prêt", currency: "EUR", principal: 1200, annual_rate: 0.035, months: 12,
   start: "2026-01-01", end: "2027-01-01", payment: 101.9, payments_made: 5, remaining: 707.3,
@@ -93,7 +93,7 @@ describe("the risk tab", () => {
     assert.deepEqual(stats.map((s: { value: unknown }) => s.value), [41000, 17, -62900, "—"]);
     assert.equal(stats[2].label, "Pire choc : Tout à la fois");
     assert.equal(stats[3].unit, "à déclarer : Actions");
-    assert.deepEqual((await rows("risque-classes"))[2], { classe: "Fonds", eur: 0, risque: null });
+    assert.deepEqual((await rows("risque-classes"))[2], { classe: "Fonds", eur: 0, dette: null, risque: null });
     assert.deepEqual((await rows("risque-chocs"))[0], { choc: "Actions −40 %", eur: -4400, part: -2.9, apres: 146600, sans: "Immobilier, Crypto" });
     assert.deepEqual(await rows("risque-lignes"), [{ rang: 1, instrument: "APPT_A", classe: "Immobilier", eur: 180000, part: 74.7 }]);
     assert.deepEqual(await rows("risque-limites"), [{ etat: "Dépassée", limite: "Immobilier, au plus", seuil: 50, actuel: 74.7 }]);
@@ -104,6 +104,7 @@ describe("the risk tab", () => {
     const stats = shape.riskStats({ ...EXPOSURE, complete: false, volatility: vol, vols_missing: [] });
     assert.ok(stats.every((s: { label: string }) => s.label.endsWith("(incomplet)")));
     assert.equal(shape.riskClasses({ ...EXPOSURE, volatility: vol })[1].risque, 80);
+    assert.equal(shape.riskClasses({ ...EXPOSURE, debt_by_class: { crypto: 12000 } })[1].dette, 12000);
   });
 });
 

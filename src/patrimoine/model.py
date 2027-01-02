@@ -28,6 +28,7 @@ class AccountKind(str, Enum):
 
 class AssetClass(str, Enum):
     CRYPTO = "crypto"
+    STABLECOIN = "stablecoin"   # a token that follows a currency: not shocked as a crypto
     EQUITY = "equity"
     CASH = "cash"
     REAL_ESTATE = "real_estate"
@@ -86,6 +87,7 @@ class Liability(BaseModel):
     label: str
     amount: float
     currency: str = "EUR"
+    asset_class: AssetClass | None = None   # what the debt moves with (ETH borrowed: crypto); None: a fixed sum
 
 
 class Group(BaseModel):

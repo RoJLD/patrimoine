@@ -42,10 +42,12 @@ class Scenario(BaseModel):
 DEFAULT_SCENARIOS = (
     Scenario(id="equity", label="Actions −40 %", shocks={AssetClass.EQUITY: -0.40}),
     Scenario(id="crypto", label="Cryptos −75 %", shocks={AssetClass.CRYPTO: -0.75}),
+    Scenario(id="stablecoin", label="Stablecoins −10 %", shocks={AssetClass.STABLECOIN: -0.10}),
     Scenario(id="real_estate", label="Immobilier −20 %", shocks={AssetClass.REAL_ESTATE: -0.20}),
     Scenario(id="fund", label="Fonds perdu en entier", shocks={AssetClass.FUND: -1.0}),
     Scenario(id="all", label="Tout à la fois", shocks={
-        AssetClass.EQUITY: -0.40, AssetClass.CRYPTO: -0.75, AssetClass.REAL_ESTATE: -0.20, AssetClass.FUND: -1.0}),
+        AssetClass.EQUITY: -0.40, AssetClass.CRYPTO: -0.75, AssetClass.STABLECOIN: -0.10, AssetClass.REAL_ESTATE: -0.20,
+        AssetClass.FUND: -1.0}),
 )
 
 
@@ -121,7 +123,7 @@ class Volatility:
     of_net: float | None
     undiversified_eur: float                    # every class falling together: the upper bound
     contributions: dict[AssetClass, float]      # shares of the risk, adding up to 1 (empty when there is none)
-    assumed_one: list[str]                      # the pairs without a declared correlation, taken as 1
+    assumed_one: list[str]                      # the pairs without a declared correlation, taken as adding up
 
 
 @dataclass(frozen=True)
@@ -131,6 +133,7 @@ class ExposureReport:
     market_eur: float
     market_of_gross: float
     market_of_net: float | None
+    debt_by_class: dict[AssetClass, float]      # the debts that move with a class, taken off the market exposure
     by_class: dict[AssetClass, float]           # the three market classes always, even at 0
     top_lines: list[LineWeight]
     foreign_currency_of_gross: float
@@ -144,9 +147,18 @@ def _of_net(amount: float, net: float) -> float | None:
     return amount / net if net > 0.0 else None
 
 
+def net_by_class(report: ConsolidatedReport) -> dict[AssetClass, float]:
+    """What a move of each class bears on: the assets, less the debts that move with them (negative: more owed than held)."""
+    net = {ac: v for ac, v in report.by_asset_class.items() if v}
+    for ac, owed in report.debt_by_asset_class.items():
+        net[ac] = net.get(ac, 0.0) - owed
+    return net
+
+
 def stress(report: ConsolidatedReport, scenario: Scenario) -> StressResult:
-    """The debts stay whole when the assets fall, so the loss is set against the net worth."""
-    held = {ac: v for ac, v in report.by_asset_class.items() if v}
+    """A debt in euros stays whole when the assets fall; one that moves with a class (ETH borrowed) falls with it. No
+    forced sale of a collateral is modelled."""
+    held = net_by_class(report)
     change = {ac: held[ac] * s for ac, s in scenario.shocks.items() if ac in held}
     total = sum(change.values())
     return StressResult(
@@ -157,8 +169,8 @@ def stress(report: ConsolidatedReport, scenario: Scenario) -> StressResult:
 
 
 def volatility(report: ConsolidatedReport, model: RiskAssumptions) -> Volatility:
-    """A pair without a declared correlation moves as one: a silence never lowers the risk shown."""
-    risk = {ac: v * model.vols[ac] for ac, v in report.by_asset_class.items() if v and model.vols[ac]}
+    """A pair without a declared correlation adds up, whichever side each is on: a silence never lowers the risk shown."""
+    risk = {ac: v * model.vols[ac] for ac, v in net_by_class(report).items() if v and model.vols[ac]}
     silent: list[str] = []
     row: dict[AssetClass, float] = {}
     for a, ra in risk.items():
@@ -166,7 +178,7 @@ def volatility(report: ConsolidatedReport, model: RiskAssumptions) -> Volatility
         for b, rb in risk.items():
             rho = model.correlation(a, b)
             if rho is None:
-                rho = 1.0
+                rho = math.copysign(1.0, ra * rb)
                 if a.value < b.value:
                     silent.append(f"{a.value}/{b.value}")
             row[a] += ra * rb * rho
@@ -185,14 +197,16 @@ def volatility(report: ConsolidatedReport, model: RiskAssumptions) -> Volatility
 def compute_exposure(report: ConsolidatedReport, model: RiskAssumptions) -> ExposureReport:
     gross, net = report.gross_assets_eur, report.net_worth_eur
     base = gross if gross > 0.0 else 1.0
-    market = sum(report.by_asset_class.get(ac, 0.0) for ac in MARKET_CLASSES)
+    held = net_by_class(report)
+    market = sum(held.get(ac, 0.0) for ac in MARKET_CLASSES)
     lines = [LineWeight(name, ac, v, v / base) for (name, ac), v in report.by_line.items() if ac is not AssetClass.CASH]
     lines.sort(key=lambda x: (-x.eur, x.instrument))
-    missing = [ac for ac, v in report.by_asset_class.items() if v and ac not in model.vols]
+    missing = [ac for ac, v in held.items() if v and ac not in model.vols]
     scenarios = DEFAULT_SCENARIOS if model.scenarios is None else model.scenarios
     return ExposureReport(
         gross_assets_eur=gross, net_worth_eur=net, market_eur=market, market_of_gross=market / base,
         market_of_net=_of_net(market, net),
+        debt_by_class=dict(report.debt_by_asset_class),
         by_class={**dict.fromkeys(MARKET_CLASSES, 0.0), **report.by_asset_class},
         top_lines=lines[:TOP_LINES],
         foreign_currency_of_gross=sum(v for c, v in report.by_currency.items() if c != "EUR") / base,

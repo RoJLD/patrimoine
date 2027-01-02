@@ -41,12 +41,14 @@ overwritten. No format changed: no field was added.
 
 ```yaml
 vols: {equity: 0.18, crypto: 0.60, fund: 0.10, cash: 0.0}      # over a year, 0.18 is 18 %
-correlations: {equity/crypto: 0.5}                            # a pair left out counts as 1
+correlations: {equity/crypto: 0.5}                            # a pair left out: risks added up
 scenarios:                                                    # yours replace the default ones, all of them
   - {id: crash, label: "Krach", shocks: {equity: -0.5, crypto: -0.8}}
 ```
 
-An asset class may be `fund`, real money paid into a fund. A version from before 2027-01-02 refuses a file that has one.
+An asset class may be `fund`, real money paid into a fund, or `stablecoin`, a token that follows a currency. A version from before
+2027-01-02 refuses a file that has one. A liability of `group.yaml` or of a snapshot may have `asset_class` (optional): the class its
+value moves with, `crypto` for ETH borrowed, with its `amount` in euros at the day's price. Without it, the debt is a fixed sum, as before.
 
 One file tells the owner's other apps which shares are held (`patrimoine.positions`), `<HUB_DATA>/patrimoine/shared/personal/patrimoine/positions.json`,
 in the hub kit's feed format 1: `v`, `topic` (`patrimoine/positions`), `owner` (`patrimoine`), `usage` (`personal`),

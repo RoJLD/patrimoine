@@ -19,7 +19,7 @@ const hubui = (globalThis as unknown as { hubui: Hubui }).hubui;
 const ACCOUNTS = {
   entities: [{ id: "alex", name: "Alex", kind: "personne_physique" }],
   accounts: [{ id: "alex_bank", label: "Cash", kind: "bank", entity_id: "alex", entity_name: "Alex", currency: "EUR", value_eur: 1, lines: [] }],
-  asset_classes: ["crypto", "equity", "cash", "real_estate", "fund", "other"],
+  asset_classes: ["crypto", "stablecoin", "equity", "cash", "real_estate", "fund", "other"],
 };
 
 describe("the pages, read by the kit", () => {

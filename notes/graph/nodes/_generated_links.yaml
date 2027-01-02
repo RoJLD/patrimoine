@@ -369,9 +369,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 34 test module(s), 319 test(s)",
+   title: "tests/: 34 test module(s), 323 test(s)",
    anchor: "tests#tests",
-   props: {modules: 34, cases: 319}}
+   props: {modules: 34, cases: 323}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -430,7 +430,7 @@
 - {id: "test:patrimoine:tests/test_exposure.py", type: Test, status: active,
    title: tests/test_exposure.py,
    anchor: "tests/test_exposure.py#tests",
-   props: {framework: pytest, cases: 16,
+   props: {framework: pytest, cases: 20,
            covers: [src/patrimoine/api.py, src/patrimoine/exposure.py, src/patrimoine/loader.py, src/patrimoine/model.py, src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_harness.py", type: Test, status: active,
    title: "tests/test_harness.py: The harness's own tests (tests/conftest.py): they show how to use it, and ke…",

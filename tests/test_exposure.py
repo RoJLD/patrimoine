@@ -1,3 +1,4 @@
+import io
 import json
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from patrimoine.cli import main
 from patrimoine.consolidate import consolidate
 from patrimoine.exposure import RiskAssumptions, Scenario, compute_exposure, stress, volatility
 from patrimoine.loader import load_assumptions, load_risk_model
-from patrimoine.model import AssetClass, FiscalRegime, Position, synthetic_group
+from patrimoine.model import AssetClass, FiscalRegime, Liability, Position, synthetic_group
 from patrimoine.tax import TaxRuleSet
 from patrimoine.valuation import DictPriceSource, Money, StaticFx
 
@@ -19,10 +20,10 @@ EQ, CR, FU, CA, RE = (AssetClass.EQUITY, AssetClass.CRYPTO, AssetClass.FUND, Ass
 PRICES = {"BTC": 60000.0, "CW8": 20.0, "EUR": 1.0, "APPT_A": 300000.0, "PART": 1000.0}
 
 
-def report(*extra):
+def report(*extra, debts=()):
     """Alex: 30 000 of crypto, 2 000 and 9 000 (in dollars) of shares, 20 000 of cash, 60 % of a 300 000 flat, 90 000 owed."""
     g = synthetic_group()
-    g = g.model_copy(update={"positions": [*g.positions, *extra]})
+    g = g.model_copy(update={"positions": [*g.positions, *extra], "liabilities": [*g.liabilities, *debts]})
     prices = DictPriceSource({**{k: Money(v, "EUR") for k, v in PRICES.items()}, "AAPL": Money(200.0, "USD")})
     return consolidate(g, "alex", prices, StaticFx({"USD": 0.9}))
 
@@ -56,6 +57,36 @@ def test_a_shock_falls_on_the_net_worth_and_names_what_it_leaves_out():
     assert s.change_of_net == pytest.approx(-4400 / 151000)   # the debt stays whole
     assert s.net_worth_after_eur == pytest.approx(146600)
     assert set(s.unshocked) == {CR, RE}
+
+
+def owed(amount, asset_class=None):
+    return Liability(id="defi", entity_id="alex", label="Emprunt", amount=amount, asset_class=asset_class)
+
+
+CRASH = Scenario(id="c", label="c", shocks={CR: -0.75})
+
+
+def test_a_debt_in_crypto_falls_with_it_and_one_in_euros_does_not():
+    moving, fixed = report(debts=[owed(12000, CR)]), report(debts=[owed(12000)])
+    assert moving.net_worth_eur == fixed.net_worth_eur == pytest.approx(139000)
+    assert stress(moving, CRASH).change_eur == pytest.approx(-0.75 * (30000 - 12000))
+    assert stress(fixed, CRASH).change_eur == pytest.approx(-0.75 * 30000)
+    assert compute_exposure(moving, RiskAssumptions()).market_eur == pytest.approx(41000 - 12000)
+
+
+def test_owing_more_crypto_than_held_loses_when_it_rises():
+    r = report(debts=[owed(50000, CR)])
+    assert stress(r, Scenario(id="up", label="up", shocks={CR: 0.5})).change_eur == pytest.approx(-10000)
+    v = volatility(r, RiskAssumptions(vols={EQ: 0.2, CR: 0.5, RE: 0.0, CA: 0.0}))
+    assert v.eur == pytest.approx(v.undiversified_eur) == pytest.approx(2200 + 10000)   # never offset by a silence
+
+
+def test_a_stablecoin_is_not_shocked_as_a_crypto():
+    usdc = Position(account_id="alex_crypto", instrument="EUR", quantity=1000, asset_class=AssetClass.STABLECOIN)
+    r = report(usdc)
+    assert stress(r, CRASH).change_eur == pytest.approx(-22500)
+    by_id = {s.id: s.change_eur for s in compute_exposure(r, RiskAssumptions()).stress}
+    assert by_id["stablecoin"] == pytest.approx(-100)
 
 
 def test_default_shocks_together_are_the_sum_of_each():
@@ -121,9 +152,9 @@ def test_the_file_of_optimize_still_reads_with_the_new_keys(tmp_path):
     assert load_assumptions(tmp_path / "none.yaml").scenarios is None
 
 
-def test_a_fund_has_a_tax_rate():
+def test_the_new_classes_have_a_tax_rate():
     rules = TaxRuleSet.defaults()
-    assert all(rules.basis(FU, regime) is not None for regime in FiscalRegime)
+    assert all(rules.basis(ac, regime) is not None for ac in (FU, AssetClass.STABLECOIN) for regime in FiscalRegime)
 
 
 @pytest.fixture
@@ -141,6 +172,16 @@ def test_api_and_command_show_the_same_figures(data, capsys):
     assert main(["exposure", "--data", str(data), "--offline"]) == 0
     out = capsys.readouterr().out
     assert "41,000 EUR exposés" in out and "limite dépassée : real_estate" in out and "volatilité non calculée" in out
+
+
+def test_a_moving_debt_goes_through_a_snapshot(data):
+    with (data / "group.yaml").open("a", encoding="utf-8") as f:
+        f.write('  - {id: defi, entity_id: alex, label: "Emprunt", amount: 12000.0, asset_class: crypto}\n')
+    before = run("exposure", data, offline=True)
+    run("snapshot-add", data, offline=True, stdin=io.StringIO("{}"))
+    after = run("exposure", data, offline=True)
+    assert after["from"] == "snapshot" and after["stress"] == before["stress"]
+    assert after["debt_by_class"] == {"crypto": 12000.0} and after["market"]["eur"] == 29000.0
 
 
 def test_api_names_a_line_without_a_price(data):

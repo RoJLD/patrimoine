@@ -9,6 +9,7 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 - The « Risque » tab, `patrimoine exposure` and the verb `exposure` (`GET /api/exposure`): shares, cryptos and real money in a fund added
   up, the largest lines, what declared shocks would take from the net worth, the volatility and the limits
   (`wi-patrimoine-global-risk`). `risk_model.yaml` may hold `correlations` and `scenarios`.
+- A debt may say the asset class it moves with (`asset_class`, as ETH borrowed), and stablecoins have their own class, `stablecoin`.
 - The asset class `fund`, for real money paid into a fund. Counted as illiquid, taxed by convention as a security.
 - A person's PEA has its own latent tax (`wi-patrimoine-pea-tax`): on the whole plan, 18.6 % from its fifth anniversary on, 31.4 % before.
   « Préciser un PEA » on the Comptes page asks the day it was opened and the total paid in (engine verb `account-set`).

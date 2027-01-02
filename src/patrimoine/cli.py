@@ -236,6 +236,8 @@ def _print_exposure(d: dict) -> None:
     _print_unpriced(d["unpriced"])
     for k, v in d["by_class"].items():
         print(f"  {k:<12} {v:>14,.0f} €")
+    for k, v in d["debt_by_class"].items():
+        print(f"  dette {k:<6} {-v:>14,.0f} €  (suit le marché)")
     print("  plus grosses lignes :", ", ".join(f"{x['instrument']} {pct(x['of_gross'])}" for x in d["top_lines"]) or "aucune")
     print("  chocs", "par défaut (risk_model.yaml, scenarios, pour les vôtres) :" if d["scenarios_from"] == "default"
           else "déclarés :")
@@ -250,7 +252,7 @@ def _print_exposure(d: dict) -> None:
               f"{vol['undiversified_eur']:,.0f} € si tout bouge ensemble")
         print("  part du risque :", ", ".join(f"{k} {pct(v)}" for k, v in vol["contributions"].items()) or "aucune")
         if vol["assumed_one"]:
-            print("  corrélation non déclarée, comptée 1 :", ", ".join(vol["assumed_one"]))
+            print("  corrélation non déclarée, risques additionnés :", ", ".join(vol["assumed_one"]))
     for c in d["limits"] or []:
         if c["breached"]:
             print(f"  ⚠ limite dépassée : {c['label']} à {pct(c['actual'])} (limite {pct(c['limit'])})")

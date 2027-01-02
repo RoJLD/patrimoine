@@ -163,6 +163,7 @@ def _exposure_json(e: ExposureReport) -> dict:
         "gross_assets_eur": round(e.gross_assets_eur, 2), "net_worth_eur": round(e.net_worth_eur, 2),
         "market": {"eur": round(e.market_eur, 2), "of_gross": _share(e.market_of_gross), "of_net": _share(e.market_of_net)},
         "by_class": {k.value: round(v, 2) for k, v in e.by_class.items()},
+        "debt_by_class": {k.value: round(v, 2) for k, v in e.debt_by_class.items()},
         "top_lines": [{"instrument": x.instrument, "asset_class": x.asset_class.value, "eur": round(x.eur, 2),
                        "of_gross": _share(x.share_of_gross)} for x in e.top_lines],
         "foreign_currency_of_gross": _share(e.foreign_currency_of_gross),

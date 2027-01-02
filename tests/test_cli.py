@@ -79,7 +79,7 @@ def test_legal_text_names_the_rates_that_rest_on_the_article(tmp_path, capsys):
     assert main(["legal-text", str(text), "--since", "2023-01-01"]) == 0
     d = json.loads(capsys.readouterr().out)
     assert (d["number"], d["cites"], d["in_force_since"]) == ("200 C", ["150 VH bis"], "2023-01-01")
-    assert [(r["asset_class"], r["regime"]) for r in d["rates"]] == [("crypto", "IR")]
+    assert [(r["asset_class"], r["regime"]) for r in d["rates"]] == [("crypto", "IR"), ("stablecoin", "IR")]
 
 
 def test_legal_text_refuses_a_file_it_cannot_read(tmp_path, capsys):

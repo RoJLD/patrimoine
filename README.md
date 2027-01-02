@@ -112,11 +112,12 @@ re-prices the others: their price date says how old each figure is.
 
 - **Exposure**: the shares, the cryptos and the fund together, as a share of the assets and of the net worth, and the five largest
   lines, an instrument held in several accounts counted once.
-- **Shocks**: each takes a share of each class it names. The debts stay whole, so the loss is set against the net worth. A class
-  held that a shock says nothing of is named. Until you declare yours, five round ones are used: shares −40 %, cryptos −75 %, real estate
+- **Shocks**: each takes a share of each class it names. A debt in euros stays whole, so the loss is set against the net worth; a debt that moves
+  with a class, as ETH borrowed, falls with it once its `asset_class` says so (`docs/formats.md`). A collateral's forced sale is not modelled. A class
+  held that a shock says nothing of is named. Until you declare yours, round ones are used: shares −40 %, cryptos −75 %, stablecoins −10 %, real estate
   −20 %, a fund lost whole, and all at once. Nobody estimated them, and they are no forecast.
 - **Volatility** over a year, and each class's part in it, once `vols` gives a figure for every class held. Two classes without a declared
-  correlation are taken as moving together, so a silence never lowers the risk shown.
+  correlation have their risks added up, so a silence never lowers the risk shown.
 
 Money really paid into a fund is a line of the class `fund`, at the value the owner enters. A fund run on paper holds no money: do
 not enter it. There is no value at risk here, as no price history is read. Your own assumptions go in `risk_model.yaml` (`docs/formats.md`).
