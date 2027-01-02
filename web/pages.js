@@ -134,6 +134,17 @@ export const shape = {
       seuil: pct(l.limit), actuel: pct(l.actual),
     }));
   },
+  // The latent tax: its total, then each rate and what it bears on, what was assumed, and the lines it leaves out.
+  tax(doc) {
+    const total = { quoi: "Total", gain: null, taux: null, impot: doc.latent_tax_eur, note: `Patrimoine net après cet impôt : ${Math.round(doc.after_tax_net_worth_eur).toLocaleString("fr-FR")} €` };
+    const rows = (doc.lines || []).filter((l) => l.rate > 0).map((l) => ({
+      quoi: l.account ? `PEA : ${l.label}` : `${label(LABELS.asset_class, l.asset_class)}${l.regime === "IS" ? " (société)" : ""}`,
+      gain: l.gain_eur, taux: Math.round(l.rate * 1000) / 10, impot: l.tax_eur,
+      note: [l.basis ? l.basis.text : "taux que vous avez fixé", ...l.notes].join(" ; "),
+    }));
+    const unknown = (doc.unknown_cost_basis || []).map((name) => ({ quoi: name, gain: null, taux: null, impot: null, note: "prix de revient non saisi : non compté" }));
+    return rows.length || unknown.length ? [total, ...rows, ...unknown] : [];
+  },
   // Comptes: one row per account, then one per line, at the latest snapshot's frozen prices.
   accounts(doc) {
     return (doc.accounts || []).map((a) => ({
@@ -281,6 +292,13 @@ export const body = {
     if (d.currency) out.currency = String(d.currency).toUpperCase();
     return out;
   },
+  // A PEA's opening day and what was paid in: an empty field keeps what is there.
+  pea(d) {
+    const out = { id: d.id };
+    if (d.opened) out.opened = d.opened;
+    if (d.contributions !== undefined && d.contributions !== null && d.contributions !== "") out.contributions = money(d.contributions);
+    return out;
+  },
   // A property's value on a date: a real-estate line of quantity 1 priced at that value.
   propertyValue(d) {
     const line = { account_id: d.account_id, instrument: String(d.instrument).trim(), quantity: 1, asset_class: "real_estate", price: money(d.value) };
@@ -364,6 +382,7 @@ const READS = {
   "bilan-split": [["allocation", "summary"], (a, s) => shape.split(a, s)],
   "bilan-entities": [["summary"], (s) => shape.entities(s)],
   "bilan-drift": [["allocation"], (a) => shape.drift(a)],
+  "bilan-tax": [["tax"], (d) => shape.tax(d)],
   "risque-stats": [["exposure"], (e) => shape.riskStats(e)],
   "risque-classes": [["exposure"], (e) => shape.riskClasses(e)],
   "risque-chocs": [["exposure"], (e) => shape.riskStress(e)],
@@ -388,6 +407,7 @@ const WRITES = {
   "import-save": ["snapshot-add", body.importLines],
   "account-add": ["account-add", body.account],
   "account-start": ["account-add", body.account],
+  "pea-set": ["account-set", body.pea],
   "prices-refresh": ["snapshot-refresh", () => ({})],
   "property-value": ["snapshot-add", body.propertyValue],
   "loan-set": ["loan-set", body.loan],
@@ -592,6 +612,12 @@ export function pageSpec(docs, o = {}) {
       empty: "Aucune cible déclarée (target.yaml dans le dossier de données).",
       help: "L'écart entre votre répartition et la cible que vous avez déclarée (en euros : positif sous la cible, négatif au-dessus) : un constat, pas un conseil ni un ordre.",
     },
+    tax: {
+      title: "Impôt latent indicatif", rows: { verb: "bilan-tax" },
+      columns: [{ key: "quoi", title: "Quoi" }, { key: "gain", title: "Plus-value", ...EUR }, { key: "taux", title: "Taux", ...PCT }, { key: "impot", title: "Impôt", ...EUR }, { key: "note", title: "D'où vient ce chiffre" }],
+      empty: "Aucune plus-value à estimer : il faut le prix de revient de vos lignes.",
+      help: "Un ordre de grandeur de l'impôt si tout était vendu aujourd'hui. Il n'est pas retiré du patrimoine net affiché plus haut. Ni une déclaration, ni un conseil.",
+    },
     // ---- Risque
     risk: {
       kind: "stat", title: "Risque global", rows: { verb: "risque-stats" },
@@ -655,7 +681,7 @@ export function pageSpec(docs, o = {}) {
         { type: "HorizontalLayout", elements: [control("quantity"), control("price"), control("currency")] },
         control("cost"),
       ] },
-      value: { date: today, currency: "EUR" },
+      value: { date: today, currency: "EUR", ...(acc.length === 1 ? { account_id: acc[0].id } : {}) },
       help: "La ligne remplace celle du même compte et du même instrument dans l'instantané de cette date (créé depuis le dernier s'il n'existe pas) ; les autres lignes gardent leur prix figé.",
     },
     // ---- Immobilier
@@ -792,6 +818,23 @@ export function pageSpec(docs, o = {}) {
     help: "Pour saisir ce qu'il contient, choisissez-le ensuite dans « Saisir une ligne de compte ».",
   });
 
+  const peas = acc.filter((a) => a.kind === "pea");
+  if (peas.length) {
+    const peaEnum = enumOf(peas, "id", (a) => `${a.label} (${a.entity_name})`);
+    const only = peas.length === 1 ? peas[0] : null;
+    panels.peaEntry = {
+      kind: "form", title: "Préciser un PEA", submit: { verb: "pea-set" }, submitLabel: "Enregistrer", wide: false,
+      schema: { type: "object", required: ["id"], properties: {
+        id: { enum: peaEnum.values, title: "PEA" },
+        opened: { type: "string", format: "date", title: "Ouvert le", description: "Le jour du premier versement." },
+        contributions: { type: "number", title: "Total versé (€)", minimum: 0.01, description: "Vos versements depuis l'ouverture, pas la valeur du plan." },
+      } },
+      ui: { type: "VerticalLayout", elements: [control("id", { labels: peaEnum.labels }), { type: "HorizontalLayout", elements: [control("opened"), control("contributions")] }] },
+      value: only ? { id: only.id, ...(only.opened ? { opened: only.opened } : {}), ...(only.contributions ? { contributions: only.contributions } : {}) } : {},
+      help: "Pour l'impôt latent du Bilan : après cinq ans, un PEA ne paie plus que les prélèvements sociaux. Sans ces deux chiffres, l'estimation est plus grossière.",
+    };
+  }
+
   const instruments = docs && docs.collect && Array.isArray(docs.collect.instruments) ? docs.collect.instruments : [];
   if (instruments.length) {
     panels.sources = {
@@ -840,7 +883,7 @@ export function pageSpec(docs, o = {}) {
     };
   }
 
-  const bilan = ["net", "curve", "classes", "entities", "split", "drift", "prices"];
+  const bilan = ["net", "curve", "classes", "entities", "split", "drift", "tax", "prices"];
   if (o.problem) {
     panels.setup = {
       kind: "markdown", title: "Le moteur ne répond pas",
@@ -857,7 +900,7 @@ export function pageSpec(docs, o = {}) {
     tabs: [
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
       { id: "risque", label: "Risque", question: "Que perdrais-je si les marchés chutaient ?", panels: ["risk", "riskStress", "riskClasses", "riskLines", "riskLimits"] },
-      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
+      { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", ...(peas.length ? ["peaEntry"] : []), "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
     ],

@@ -111,6 +111,7 @@
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/update.test.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/import.spec.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/pages.spec.ts", type: tested_by}
+- {from: feat-patrimoine-global-risk, to: "test:patrimoine:tests/test_exposure.py", type: tested_by}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:docs/formats.md::formats-and-versions", type: documented_in}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:fixtures/README.md::fixtures", type: documented_in}

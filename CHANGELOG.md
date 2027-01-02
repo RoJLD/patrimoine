@@ -10,6 +10,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   up, the largest lines, what declared shocks would take from the net worth, the volatility and the limits
   (`wi-patrimoine-global-risk`). `risk_model.yaml` may hold `correlations` and `scenarios`.
 - The asset class `fund`, for real money paid into a fund. Counted as illiquid, taxed by convention as a security.
+- A person's PEA has its own latent tax (`wi-patrimoine-pea-tax`): on the whole plan, 18.6 % from its fifth anniversary on, 31.4 % before.
+  « Préciser un PEA » on the Comptes page asks the day it was opened and the total paid in (engine verb `account-set`).
+- « Impôt latent indicatif » on the Bilan page (engine verb `tax`): each rate, what it bears on and what was assumed.
 - The page says that a new version is out, with what is new and « Mettre à jour et relancer », when the app is not linked to the hub.
 - « Importer un relevé » on the Comptes page (`wi-patrimoine-imports`, engine verb `import-read`, `POST /api/import-read`): a bank's or a
   broker's OFX or CSV file, reviewed line by line, then merged into the day's snapshot. Nothing is written before that, and the
@@ -50,6 +53,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 - `.github/dependabot.yml`: a weekly pull request for the Python libraries and the CI's actions.
 
 ### Fixed
+- `patrimoine tax` reads the latest snapshot: it read `group.yaml` alone, so it found no tax on what the pages had entered. Cash without
+  a cost is no longer listed among the lines whose cost is missing.
 - A price typed for an instrument held in two accounts no longer writes a snapshot the pages cannot read (one instrument at two
   prices): both accounts take the latest price, and a snapshot that would still have two is refused before it is written.
 - One line without a price no longer hides the whole balance (`wi-patrimoine-missing-price`): the line is named with the reason and

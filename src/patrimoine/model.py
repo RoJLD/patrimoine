@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 from enum import Enum
 
 from pydantic import BaseModel, field_validator, model_validator
@@ -66,6 +67,9 @@ class Account(BaseModel):
     kind: AccountKind
     label: str
     currency: str = "EUR"
+    # a PEA's own, for its tax (patrimoine.tax): the day it was opened, and what was paid in since, in euros
+    opened: dt.date | None = None
+    contributions: float | None = None
 
 
 class Position(BaseModel):

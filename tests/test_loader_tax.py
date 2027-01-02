@@ -16,3 +16,10 @@ def test_override_file_overlays_defaults():
     assert r.rate(AssetClass.EQUITY, FiscalRegime.IS) == 0.25   # default preserved
     assert r.basis(AssetClass.CRYPTO, FiscalRegime.IR) is None   # the owner's rate claims no article
     assert r.basis(AssetClass.EQUITY, FiscalRegime.IS).articles == ("CGI 219",)
+
+
+def test_the_rate_of_a_pea_of_five_years_can_be_the_owners(tmp_path):
+    path = tmp_path / "tax_rules.yaml"
+    path.write_text("pea_after_5_years: 0.172\n", encoding="utf-8")
+    r = load_tax_rules(path)
+    assert r.pea_after == 0.172 and r.rate(AssetClass.EQUITY, FiscalRegime.IR) == 0.314

@@ -59,6 +59,10 @@ in the hub kit's feed format 1: `v`, `topic` (`patrimoine/positions`), `owner` (
 - The records are all that is held: a share not there is not held. The file is first written once there is a share, then at each
   change; it is emptied, not removed, once all are sold. It is replaced whole, readable by its owner alone (Linux and macOS).
 
+An account of `group.yaml` may have `opened` (a date) and `contributions` (euros, above 0), both optional and a PEA's alone: the day it
+was opened and what was paid in since, for its tax (`account-set`). `tax_rules.yaml` may have `pea_after_5_years`, a rate as a fraction. A
+file without them reads as it did.
+
 Two more files are exchanged with Aqueduc, in the common folder `HUB_DATA` names, never in the data home
 (`patrimoine.collect`):
 

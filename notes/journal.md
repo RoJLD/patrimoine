@@ -121,3 +121,10 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - wi-patrimoine-global-risk: exposure, shocks, volatility and limits, by the engine, a command and the tab Risque;
   built and tried on invented data alone
 - Value at risk is left to the pricing library; a fund run on paper is never counted
+## 2027-01-02 — The first real use: a PEA's tax, and the latent tax of what the pages entered
+
+- wi-patrimoine-pea-tax: the plan is taxed as one, « Préciser un PEA » asks its opening day and payments, and the
+  Bilan shows the latent tax; rates compared with public pages, no official text read for 2027.
+- patrimoine tax reads the latest snapshot; the other commands still read group.yaml alone
+  (wi-patrimoine-cli-snapshot).
+- First start tried in a browser from an empty data home with invented data: owner, account, line, PEA, Bilan.

@@ -49,6 +49,8 @@ def load_tax_rules(path: str | Path) -> TaxRuleSet:
     if not p.exists():
         return rules
     raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    if "pea_after_5_years" in raw:
+        rules.pea_after = float(raw.pop("pea_after_5_years"))
     for ac_key, regimes in raw.items():
         ac = AssetClass(ac_key)
         for fr_key, value in regimes.items():
