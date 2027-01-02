@@ -150,3 +150,10 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 ## 2027-01-02 — The budget's months beside the goals
 
 - wi-patrimoine-budget-savings: budget/mois v1 is read, never copied nor added to income.yaml; invented data only.
+
+## 2027-01-02 — The gain of each crypto sale
+
+- Form 2086's lines computed from the purchases and sales entered; the 2026 form and its notice's worked example are
+  the reference. A sale's portfolio value is typed, no past price is guessed.
+- The BOFiP and the code's text could not be read from here: the exempt sales' part is counted in the next sales, as
+  the notice's wording suggests.

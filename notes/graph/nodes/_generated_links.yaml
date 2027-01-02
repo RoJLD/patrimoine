@@ -372,9 +372,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 37 test module(s), 357 test(s)",
+   title: "tests/: 38 test module(s), 367 test(s)",
    anchor: "tests#tests",
-   props: {modules: 37, cases: 357}}
+   props: {modules: 38, cases: 367}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -424,6 +424,11 @@
    title: tests/test_consolidate.py,
    anchor: "tests/test_consolidate.py#tests",
    props: {framework: pytest, cases: 5, covers: [src/patrimoine/consolidate.py, src/patrimoine/model.py]}}
+- {id: "test:patrimoine:tests/test_crypto_sales.py", type: Test, status: active,
+   title: "tests/test_crypto_sales.py: The gain of each crypto sale (form 2086). Invented data; the first figu…",
+   anchor: "tests/test_crypto_sales.py#tests",
+   props: {framework: pytest, cases: 8,
+           covers: [src/patrimoine/api.py, src/patrimoine/crypto_sales.py, src/patrimoine/formats.py]}}
 - {id: "test:patrimoine:tests/test_defi.py", type: Test, status: active,
    title: "tests/test_defi.py: DeFi positions read from a public address: invented wallets and an invented nod…",
    anchor: "tests/test_defi.py#tests",
@@ -534,9 +539,9 @@
    anchor: "tests/update.test.ts#tests",
    props: {framework: js, cases: 1, covers: [web/app.js]}}
 - {id: "test:patrimoine:tests/web", type: Test, status: active,
-   title: "tests/web/: 2 test module(s), 35 test(s)",
+   title: "tests/web/: 2 test module(s), 37 test(s)",
    anchor: "tests/web#tests",
-   props: {modules: 2, cases: 35}}
+   props: {modules: 2, cases: 37}}
 - {id: "test:patrimoine:tests/web/import.spec.ts", type: Test, status: active,
    title: tests/web/import.spec.ts,
    anchor: "tests/web/import.spec.ts#tests",
@@ -544,7 +549,7 @@
 - {id: "test:patrimoine:tests/web/pages.spec.ts", type: Test, status: active,
    title: tests/web/pages.spec.ts,
    anchor: "tests/web/pages.spec.ts#tests",
-   props: {framework: js, cases: 27, covers: [web/app.js, web/pages.js]}}
+   props: {framework: js, cases: 29, covers: [web/app.js, web/pages.js]}}
 - {id: "workflow:patrimoine:.github/workflows/ci.yml::test", type: Workflow, status: active,
    title: "ci: test",
    anchor: ".github/workflows/ci.yml#test",
