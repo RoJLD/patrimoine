@@ -1,4 +1,5 @@
-- {id: wi-patrimoine-budget-savings, type: WorkItem, status: doing,
+- {id: wi-patrimoine-budget-savings, type: WorkItem, status: done,
    title: "The budget app's months are read and compared with what each goal asks per month",
    props: {priority: P2, priority_reason: "the owner, 2027-01-02: the budget's savings feed the goals", theme: data,
-           created: "2027-01-02", size_reason: "one reader, one table, its tests", size: S}}
+           created: "2027-01-02", size_reason: "one reader, one table, its tests", size: S, pr: "patrimoine #40",
+           done: "2027-01-02"}}

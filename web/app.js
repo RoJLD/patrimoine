@@ -8,6 +8,16 @@ import { doneText, IMPORT_PANEL, pageSpec, runtime, TABS } from "/pages.js";
 const host = document.getElementById("app");
 
 let handle = null;
+let started = false;
+
+// The question of an exchange with another app is asked where its data is: the accounts given, the savings read. Never before the
+// first account, nor over the other tabs.
+function showAsk() {
+  const box = document.getElementById("links-ask-box");
+  if (!box) return;
+  box.hidden = !(started && handle && ["comptes", "revenus"].includes(handle.tab));
+  box.dataset.tab = handle ? handle.tab : "";
+}
 
 // The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans, the collection's setting, the owner's own figures, the crypto sales),
 // read through the runtime, so the panels reading the same verbs share the answers. The goals only for their names
@@ -22,6 +32,8 @@ async function draw(rt, tab, done) {
   const y = globalThis.scrollY;
   const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect), personal: ok(personal), crypto: ok(crypto), defi: ok(defi) }, { problem });
   handle = hubui.page(host, spec, { rt, tab });
+  started = !!(ok(accounts) && ok(accounts).accounts.length);
+  showAsk();
   host.removeAttribute("aria-busy");
   const importHost = spec.panels[IMPORT_PANEL] ? host.querySelector(`[data-panel="${IMPORT_PANEL}"] .ui-page-body`) : null;
   const importer = importHost ? mountImport(importHost, rt, accounts) : null;
@@ -53,11 +65,27 @@ async function boot() {
   host.addEventListener("click", (ev) => {
     const tab = ev.target && ev.target.closest ? ev.target.closest("[role=tab][data-tab]") : null;
     if (tab) globalThis.history.replaceState(null, "", `#${tab.getAttribute("data-tab")}`);
+    if (tab) setTimeout(showAsk);
   });
   globalThis.addEventListener("hashchange", () => {
     const id = location.hash.slice(1);
     if (TABS.includes(id) && handle) handle.show(id);
+    showAsk();
   });
+  // The owner's answers on the exchanges with their other apps (the kit's links piece): the questions left, and the setting that
+  // cuts one. The page is built again after an answer on what it reads. Without the module nothing is asked, so nothing is exchanged.
+  import("/kit/links.js")
+    .then(async ({ mountLinks }) => {
+      const onAnswer = (link) => {
+        if (link.to !== "patrimoine") return;
+        rt.forget();
+        void draw(rt, handle ? handle.tab : undefined);
+      };
+      await mountLinks("#links-ask", { asked: true, onAnswer });
+      const all = await mountLinks("#links", { onAnswer });
+      document.getElementById("links-box").hidden = all.el.hidden;
+    })
+    .catch(() => undefined);
 }
 
 boot().catch((e) => {

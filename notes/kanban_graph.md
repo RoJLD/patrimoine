@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-49 work items: doing 6, todo 4, done 37, dropped 2. Startable now: 3. Cannot proceed: 3.
+50 work items: doing 3, todo 4, done 41, dropped 2. Startable now: 3. Cannot proceed: 3.
 
 ## Startable now
 
@@ -12,12 +12,9 @@
 
 ## No milestone
 
-- [ ] wi-patrimoine-avoirs-feed — The crypto-assets and the cash of the securities accounts are told to the owner's other apps  ← doing
-- [ ] wi-patrimoine-budget-savings — The budget app's months are read and compared with what each goal asks per month  ← doing
 - [ ] wi-patrimoine-defi-page — The DeFi tab: settings, wallets, positions, and the accounts that already hold the same crypto  ← doing; blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-protocols — Morpho's markets and vaults read from a public address; then the other protocols the owner uses  ← doing; blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-read — DeFi positions read from a public address, Aave v3 first: amounts, rates, health factor; the engine alone  ← doing
-- [ ] wi-patrimoine-pea-tax — A person's PEA has its own latent tax, and the Bilan shows the latent tax of what the pages entered  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable
 - [ ] wi-patrimoine-defi-bilan — A DeFi position in the balance sheet, on the owner's choice and counted once; a shock that reaches a liquidation  ← blocked by wi-patrimoine-defi-page [doing]
@@ -26,7 +23,10 @@
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate
 - [x] wi-patrimoine-alone — Patrimoine installs, updates and opens without the hub, and links to it with its data where it is
 - [x] wi-patrimoine-api — The engine's JSON API for the app's server: python -m patrimoine api summary|history|allocation|loans|income|goals|snapshot-add
+- [x] wi-patrimoine-app-links — Each exchange with another app waits for the owner's yes, kept with the apps' settings
+- [x] wi-patrimoine-avoirs-feed — The crypto-assets and the cash of the securities accounts are told to the owner's other apps
 - [x] wi-patrimoine-brain — Patrimoine's own brain in its public repo: boundary (nothing personal), backlog, registry entry in the owner's private brain, CI writing the audit's reports
+- [x] wi-patrimoine-budget-savings — The budget app's months are read and compared with what each goal asks per month
 - [x] wi-patrimoine-cfo-proposal — Rebalancing proposal from the declared target: drift-ranked legs, latent tax as annotation, illiquidity caveat, CLI propose
 - [x] wi-patrimoine-ci-reports — CI writes the reports brain audit reads (ruff SARIF, pytest JUnit, coverage XML) and runs the brain's checks
 - [x] wi-patrimoine-consolidation — Consolidation walking skeleton: typed multi-entity model, injectable valuation, consolidated balance with inter-co elimination, CLI consolidate
@@ -54,6 +54,7 @@
 - [x] wi-patrimoine-missing-price — The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback
 - [x] wi-patrimoine-optimizer — Declarative risk-budget optimizer (inverse-vol diagonal, sensitivity band), CLI optimize
 - [x] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs
+- [x] wi-patrimoine-pea-tax — A person's PEA has its own latent tax, and the Bilan shows the latent tax of what the pages entered
 - [x] wi-patrimoine-public-guard — The push guard of public repos (whole-repo brain check --public, stamped): today 120 findings left, all the owner's first name (docs, rendered rules) or the public market-data repo's name; the repo joins public.repos once green
 - [x] wi-patrimoine-refresh — Refresh to today's prices: a button on the Bilan retakes the latest snapshot with the prices and rates of now
 - [x] wi-patrimoine-risk-guardrails — Declared risk guardrails: allocation limits vs consolidated allocation, worst breach, CLI risk
