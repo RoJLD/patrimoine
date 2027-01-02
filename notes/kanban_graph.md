@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-45 work items: doing 4, todo 3, done 36, dropped 2. Startable now: 3. Cannot proceed: 0.
+45 work items: doing 3, todo 3, done 37, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
@@ -14,7 +14,6 @@
 
 - [ ] wi-patrimoine-avoirs-feed — The crypto-assets and the cash of the securities accounts are told to the owner's other apps  ← doing
 - [ ] wi-patrimoine-budget-savings — The budget app's months are read and compared with what each goal asks per month  ← doing
-- [ ] wi-patrimoine-global-risk — The whole risk in one view: shares, cryptos and real money in a fund added up, shocks, volatility, limits  ← doing
 - [ ] wi-patrimoine-pea-tax — A person's PEA has its own latent tax, and the Bilan shows the latent tax of what the pages entered  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable
@@ -37,6 +36,7 @@
 - [x] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab
 - [x] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack
 - [x] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation
+- [x] wi-patrimoine-global-risk — The whole risk in one view: shares, cryptos and real money in a fund added up, shocks, volatility, limits
 - [x] wi-patrimoine-history — Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series
 - [x] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
 - [x] wi-patrimoine-income-goals — Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)

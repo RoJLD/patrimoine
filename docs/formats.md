@@ -17,6 +17,7 @@ format, listed below with its version. The rule is tolerant readers, strict writ
 | loans | `<data>/loans.yaml` | `v: 1` (`patrimoine.loans.Loan`) | kept on read | refused |
 | income | `<data>/income.yaml` | `v: 1` (`patrimoine.income.IncomeRecord`) | kept on read | refused |
 | goals | `<data>/goals.yaml` | `v: 1` (`patrimoine.income.Goal`) | kept on read | refused |
+| personal | `<data>/personal.yaml` | `v: 1` (`patrimoine.personal.Personal`: `monthly_expenses_eur`, `reserve_months`, `birth_date`, `quarters`, `quarters_on`, each optional) | kept on read and on write | refused, never overwritten |
 | collect | `<data>/collect.yaml` | `v: 1` (`patrimoine.collect`: `mode`, `own` or `delegated`) | kept on read and on write | refused, never overwritten |
 
 The snapshots, their history and the loans are `wi-patrimoine-history` and `wi-patrimoine-loans`; income and goals

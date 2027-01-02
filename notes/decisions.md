@@ -414,6 +414,26 @@ fact takes the higher rate and is said.
 
 **Revisit if.** a finance law changes the rates or the five years
 
+## 2027-01-02 — The reserve, the retirement and the tax return's list are kept in personal.yaml
+
+**Context.** No app held the safety reserve, the retirement or the preparation of the tax return; the v1 design leaves
+tax returns out.
+
+**Decision.** The engine gains the verbs personal and personal-set and the file personal.yaml (format personal v1):
+monthly_expenses_eur, reserve_months, birth_date, quarters and quarters_on, each optional. It lists what a return
+needs; it files nothing, and the owner chooses the reserve's target.
+
+**Scope.** the format personal v1, the verbs personal and personal-set, up to version 1
+
+**Why.** The accounts and the income are already in this app; optional fields let the owner fill one subject without
+the others, and a missing fact is said.
+
+**Target compatibility.**
+- Leaves open: the gain of each crypto sale, the month's expenses read from another app, employee savings, a pension's
+  amount
+
+**Revisit if.** the tax forms of a new year or a pension law changes what is listed
+
 ## 2027-01-02 — The crypto-assets and the cash are told in a second file, which names the parts it covers
 
 **Context.** positions.json v1 says it holds shares alone, and its readers refuse any other kind of account.
