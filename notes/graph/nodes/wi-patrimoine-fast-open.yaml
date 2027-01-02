@@ -1,0 +1,4 @@
+- {id: wi-patrimoine-fast-open, type: WorkItem, status: doing,
+   title: "The app opens without waiting: the engine kept loaded, the Bilan shown before the other tabs' answers",
+   props: {priority: P1, priority_reason: "opening took tens of seconds on the owner's busy computer", theme: app,
+           created: "2027-01-02", size_reason: "the engine's runner and the page's first drawing", size: M}}

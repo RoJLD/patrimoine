@@ -73,3 +73,7 @@
 
 # 2027-01-02: feat-patrimoine-app-pages (brain features)
 - {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/overview.css", type: implemented_by}
+
+# 2027-01-02: feat-patrimoine-app-api (brain features)
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/worker.py", type: implemented_by}
+- {from: wi-patrimoine-fast-open, to: feat-patrimoine-app-api, type: delivers}

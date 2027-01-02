@@ -12,7 +12,7 @@ import { afterAnswer, APP, LINKS } from "./server/links.ts";
  * page, script or style reaches it after an update instead of a copy its heuristic cache kept. */
 export const STATIC_CACHE = "no-cache";
 
-export function createApp(engine: Engine = createEngine()): Hono {
+export function createApp(engine: Engine = createEngine({ warm: true })): Hono {
   const app = new Hono();
   // Mounted at the root by the kit's server before its static files, this runs around them too: a GET or HEAD
   // answered with no Cache-Control (the static files: the page, pages.js, the kit's ui/) is marked no-cache. The API

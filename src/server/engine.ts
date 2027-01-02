@@ -1,7 +1,7 @@
-// The engine's runner: one Python process per request, `python -m patrimoine api <verb> [flags]`, its JSON document on
-// stdout, a write's body on stdin (spec-patrimoine-app-v1 §4). The server computes nothing: it passes the request
+// The engine's runner: a few Python processes kept loaded (src/patrimoine/worker.py), each answering one request at a time
+// what `python -m patrimoine api <verb> [flags]` would, a write's body on stdin (spec-patrimoine-app-v1 §4). The server computes nothing: it passes the request
 // on and the engine's answer back. No web framework and no dependency, so GitHub's CI tests it with Node alone.
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,7 +31,7 @@ export type Engine = (call: EngineCall) => Promise<EngineResult>;
 export interface EngineOptions {
   /** The Python to run: PATRIMOINE_PYTHON, else the .venv setup.mjs made, else python (python3 off Windows). */
   command?: string;
-  /** What comes before the verb: ["-m", "patrimoine", "api"]. */
+  /** What the command runs, the engine kept loaded: ["-m", "patrimoine.worker"]. */
   prefix?: string[];
   /** The repo: the engine's working folder, its src/ put first on PYTHONPATH. */
   repo?: string;
@@ -39,6 +39,10 @@ export interface EngineOptions {
   dataDir?: string;
   /** How long a call may run, four minutes by default: the first reading of a price source can be slow, never silent. */
   timeoutMs?: number;
+  /** How many engines are kept loaded at most, three by default. */
+  workers?: number;
+  /** Loads the first one at once, so the first page finds it ready. */
+  warm?: boolean;
   /** The largest answer read, 16 MiB by default. */
   maxOutput?: number;
   env?: Record<string, string | undefined>;
@@ -67,7 +71,7 @@ export function createEngine(opts: EngineOptions = {}): Engine {
   const env = opts.env ?? process.env;
   const repo = opts.repo ?? findRepo(dirname(fileURLToPath(import.meta.url)));
   const command = opts.command ?? env.PATRIMOINE_PYTHON ?? venvPython(repo) ?? (process.platform === "win32" ? "python" : "python3");
-  const prefix = opts.prefix ?? ["-m", "patrimoine", "api"];
+  const prefix = opts.prefix ?? ["-m", "patrimoine.worker"];
   const timeoutMs = opts.timeoutMs ?? 240_000;
   const maxOutput = opts.maxOutput ?? 16 * 1024 * 1024;
   const src = join(repo, "src");
@@ -78,56 +82,111 @@ export function createEngine(opts: EngineOptions = {}): Engine {
     PYTHONUTF8: "1",
     PYTHONIOENCODING: "utf-8",
   };
-  return (call) =>
-    new Promise<EngineResult>((resolve) => {
-      const args = [...prefix, call.verb, ...(opts.dataDir ? ["--data", opts.dataDir] : []), ...call.args];
-      let settled = false;
-      const done = (r: EngineResult): void => {
-        if (settled) return;
-        settled = true;
+  const failed = (err: string, code: number | null): EngineResult => ({ ok: false, kind: "failed", message: lastLine(err) || `the engine exited with ${code}`, code });
+  const parsed = (out: string): EngineResult => {
+    try {
+      return { ok: true, doc: JSON.parse(out) };
+    } catch {
+      return { ok: false, kind: "bad-output", message: "the engine's answer is not JSON" };
+    }
+  };
+
+  // The engines kept loaded (src/patrimoine/worker.py): loading the modules is most of a call, and a page asks for a
+  // dozen. One call at a time each, `workers` of them at most, a call waiting for the next one free: a price source that is
+  // slow to answer holds one, not the page. The others are let go once nothing was asked for a minute, one stays.
+  const limit = opts.workers ?? 3;
+  const pool: Worker[] = [];
+  const queue: { call: EngineCall; resolve: (r: EngineResult) => void }[] = [];
+  let quiet: NodeJS.Timeout | undefined;
+
+  interface Worker {
+    child: ChildProcessWithoutNullStreams;
+    /** Takes the answer of the call it holds; none when it is free. */
+    settle?: ((r: EngineResult) => void) | undefined;
+    /** Stops it, its call answered so; another takes its place at the next call. */
+    end: (r: EngineResult) => void;
+  }
+
+  // Without a call, a worker never keeps the server (or a test) from ending; its standard input then closes, and it ends too.
+  const hold = (w: Worker, on: boolean): void => {
+    for (const h of [w.child, w.child.stdin, w.child.stdout, w.child.stderr] as unknown as { ref?: () => void; unref?: () => void }[]) {
+      if (on) h.ref?.();
+      else h.unref?.();
+    }
+  };
+
+  const drop = (w: Worker): void => {
+    const i = pool.indexOf(w);
+    if (i >= 0) pool.splice(i, 1);
+  };
+
+  const open = (): Worker => {
+    const child = spawn(command, prefix, { cwd: repo, env: childEnv, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
+    let chunks: Buffer[] = [];
+    let length = 0;
+    let err = "";
+    const end = (r: EngineResult): void => {
+      drop(w);
+      child.kill();
+      w.settle?.(r);
+    };
+    const w: Worker = { child, end };
+    pool.push(w);
+    child.on("error", (e) => end({ ok: false, kind: "unavailable", message: `the engine could not start (${command}): ${e.message}` }));
+    child.on("close", (code) => end(failed(err, code)));
+    child.stdin.on("error", () => undefined);
+    child.stderr.on("data", (b: Buffer) => {
+      err = (err + b.toString("utf8")).slice(-65_536);
+    });
+    child.stdout.on("data", (b: Buffer) => {
+      chunks.push(b);
+      length += b.length;
+      if (length > maxOutput) return end({ ok: false, kind: "bad-output", message: `the engine's answer is over ${maxOutput} bytes` });
+      if (b[b.length - 1] !== 10) return; // an answer is one line, and the next call waits for it
+      const line = Buffer.concat(chunks).toString("utf8");
+      chunks = [];
+      length = 0;
+      let a: { code: number; out: string; err: string };
+      try {
+        a = JSON.parse(line);
+      } catch {
+        return end({ ok: false, kind: "bad-output", message: "the engine's answer is not JSON" });
+      }
+      w.settle?.(a.code === 0 ? parsed(a.out) : failed(a.err, a.code));
+    });
+    return w;
+  };
+
+  const next = (): void => {
+    while (queue.length) {
+      const w = pool.find((x) => !x.settle) ?? (pool.length < limit ? open() : undefined);
+      if (!w) return;
+      const { call, resolve } = queue.shift()!;
+      const timer = setTimeout(() => w.end({ ok: false, kind: "timeout", message: `the engine did not answer within ${timeoutMs} ms` }), timeoutMs);
+      w.settle = (r) => {
         clearTimeout(timer);
+        w.settle = undefined;
+        hold(w, false);
         resolve(r);
+        next();
       };
-      const out: Buffer[] = [];
-      const err: Buffer[] = [];
-      let outLen = 0;
-      let errLen = 0;
-      let over = false;
-      const child = spawn(command, args, { cwd: repo, env: childEnv, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
-      const timer = setTimeout(() => {
-        child.kill();
-        done({ ok: false, kind: "timeout", message: `the engine did not answer within ${timeoutMs} ms` });
-      }, timeoutMs);
-      child.on("error", (e) => {
-        done({ ok: false, kind: "unavailable", message: `the engine could not start (${command}): ${e.message}` });
-      });
-      child.stdout.on("data", (b: Buffer) => {
-        outLen += b.length;
-        if (outLen > maxOutput) {
-          over = true;
-          child.kill();
-        } else out.push(b);
-      });
-      child.stderr.on("data", (b: Buffer) => {
-        if (errLen < 65_536) {
-          err.push(b);
-          errLen += b.length;
-        }
-      });
-      child.on("close", (code) => {
-        if (over) return done({ ok: false, kind: "bad-output", message: `the engine's answer is over ${maxOutput} bytes` });
-        if (code !== 0) {
-          const message = lastLine(Buffer.concat(err).toString("utf8")) || `the engine exited with ${code}`;
-          return done({ ok: false, kind: "failed", message, code });
-        }
-        try {
-          done({ ok: true, doc: JSON.parse(Buffer.concat(out).toString("utf8")) });
-        } catch {
-          done({ ok: false, kind: "bad-output", message: "the engine's answer is not JSON" });
-        }
-      });
-      // A verb that reads no stdin may exit before the write ends: its EPIPE is not an error.
-      child.stdin.on("error", () => undefined);
-      child.stdin.end(call.stdin ?? "");
+      hold(w, true);
+      w.child.stdin.write(JSON.stringify({ argv: ["api", call.verb, ...(opts.dataDir ? ["--data", opts.dataDir] : []), ...call.args], stdin: call.stdin ?? "" }) + "\n");
+    }
+    clearTimeout(quiet);
+    quiet = setTimeout(() => {
+      for (const w of pool.filter((x) => !x.settle).slice(1)) {
+        drop(w);
+        w.child.stdin.end();
+      }
+    }, 60_000);
+    quiet.unref();
+  };
+
+  if (opts.warm) hold(open(), false);
+  return (call) =>
+    new Promise((resolve) => {
+      queue.push({ call, resolve });
+      next();
     });
 }

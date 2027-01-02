@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-50 work items: doing 3, todo 4, done 41, dropped 2. Startable now: 3. Cannot proceed: 3.
+52 work items: doing 4, todo 4, done 42, dropped 2. Startable now: 3. Cannot proceed: 3.
 
 ## Startable now
 
@@ -15,6 +15,7 @@
 - [ ] wi-patrimoine-defi-page — The DeFi tab: settings, wallets, positions, and the accounts that already hold the same crypto  ← doing; blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-protocols — Morpho's markets and vaults read from a public address; then the other protocols the owner uses  ← doing; blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-read — DeFi positions read from a public address, Aave v3 first: amounts, rates, health factor; the engine alone  ← doing
+- [ ] wi-patrimoine-fast-open — The app opens without waiting: the engine kept loaded, the Bilan shown before the other tabs' answers  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable
 - [ ] wi-patrimoine-defi-bilan — A DeFi position in the balance sheet, on the owner's choice and counted once; a shock that reaches a liquidation  ← blocked by wi-patrimoine-defi-page [doing]
@@ -51,6 +52,7 @@
 - [x] wi-patrimoine-licence — LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)
 - [x] wi-patrimoine-live-prices — Live price routing with provenance: Stooq EOD close for securities, pinned spot venue for crypto, fail loud when a mapped source has no price
 - [x] wi-patrimoine-loans — Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)
+- [x] wi-patrimoine-look — A look for the app and a first screen: colours, title face, the net worth first, an example at the first start
 - [x] wi-patrimoine-missing-price — The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback
 - [x] wi-patrimoine-optimizer — Declarative risk-budget optimizer (inverse-vol diagonal, sensitivity band), CLI optimize
 - [x] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs

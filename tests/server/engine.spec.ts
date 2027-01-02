@@ -42,7 +42,7 @@ describe("the engine's runner, on a stand-in", () => {
     const r = await fake("echo", { dataDir: "D" })({ verb: "summary", args: ["--at", "2026-06-30"] });
     assert.ok(r.ok);
     const doc = r.doc as { argv: string[]; cwd: string; pythonpath: string; utf8: string; note: string };
-    assert.deepEqual(doc.argv, ["summary", "--data", "D", "--at", "2026-06-30"]);
+    assert.deepEqual(doc.argv, ["api", "summary", "--data", "D", "--at", "2026-06-30"]);
     assert.equal(doc.cwd, repo);
     assert.ok(doc.pythonpath.startsWith(join(repo, "src")));
     assert.equal(doc.utf8, "1");
@@ -60,7 +60,29 @@ describe("the engine's runner, on a stand-in", () => {
     assert.deepEqual(r, { ok: false, kind: "failed", message: "FileNotFoundError: group.yaml", code: 1 });
   });
 
+  it("keeps the engine loaded from one call to the next, a few at most", async () => {
+    const engine = fake("echo", { workers: 2 });
+    const pid = async (): Promise<number> => ((await engine({ verb: "summary", args: [] })) as { doc: { pid: number } }).doc.pid;
+    const first = await pid();
+    assert.equal(await pid(), first);
+    assert.equal(new Set(await Promise.all(Array.from({ length: 8 }, pid))).size, 2);
+  });
+
+  it("answers the other calls while one is slow, then replaces the engine it stopped", async () => {
+    const engine = fake("slow-once", { workers: 2, timeoutMs: 1500 });
+    const slow = engine({ verb: "loans", args: [] });
+    for (const r of await Promise.all([1, 2, 3].map(() => engine({ verb: "income", args: [] })))) assert.ok(r.ok);
+    assert.equal(((await slow) as { kind: string }).kind, "timeout");
+    assert.ok((await engine({ verb: "income", args: [] })).ok);
+  });
+
+  it("says an engine that stopped by itself, and starts another for the next call", async () => {
+    const engine = fake("crash");
+    for (let i = 0; i < 2; i++) assert.deepEqual(await engine({ verb: "summary", args: [] }), { ok: false, kind: "failed", message: "MemoryError", code: 3 });
+  });
+
   it("says an answer that is not JSON, or too large", async () => {
+    assert.equal(((await fake("noise")({ verb: "goals", args: [] })) as { kind: string }).kind, "bad-output");
     assert.equal(((await fake("garbage")({ verb: "goals", args: [] })) as { kind: string }).kind, "bad-output");
     assert.equal(((await fake("big", { maxOutput: 100 })({ verb: "goals", args: [] })) as { kind: string }).kind, "bad-output");
   });

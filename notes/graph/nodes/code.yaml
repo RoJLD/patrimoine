@@ -65,3 +65,5 @@
    title: web/look.css}
 - {id: "code:patrimoine:web/overview.css", type: CodeRef, status: active,
    title: web/overview.css}
+- {id: "code:patrimoine:src/patrimoine/worker.py", type: CodeRef, status: active,
+   title: src/patrimoine/worker.py}
