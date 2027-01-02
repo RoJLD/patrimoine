@@ -1,0 +1,35 @@
+/* Patrimoine's look, « Titre »: the wine-red ink of an old engraved share certificate and the ochre of its stamp, beside
+   Budget's « Billet » (a banknote). Its colours are written here and nowhere else, under the kit's names (/ui/tokens.css
+   lists them), each by day then by night. Loaded after the kit's ui/*.css. The titles' face, Bodoni Moda, is kept beside
+   the app: nothing is asked of the network. */
+@font-face {
+  font-family: "Bodoni Moda";
+  src: url("/fonts/bodoni-moda-wght.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root, [data-palette="titre"] {
+  --ui-font-title: "Bodoni Moda", "Bodoni MT", Didot, Georgia, serif;
+  --ui-bg: light-dark(#ffffff, #180d11);
+  --ui-panel: light-dark(#faf5f4, #26161b);
+  --ui-ink: light-dark(#2a1218, #f6ebed);
+  --ui-mute: light-dark(#6f565c, #c0a5ab);
+  --ui-line: light-dark(#e8dadb, #45303a);
+  --ui-rule: light-dark(#9b7f85, #8a6b73);
+  --ui-accent: light-dark(#7d2540, #eba3b6);
+  --ui-on-accent: light-dark(#ffffff, #180d11);
+  --ui-bar: light-dark(#5e1b2d, #4a1523);
+  --ui-bar-deep: light-dark(#451220, #330d17);
+  --ui-on-bar: #ffffff;
+  --ui-primary: #edb84f;
+  --ui-on-primary: #2e1a02;
+  --ui-primary-line: light-dark(#a0730f, #edb84f);
+  /* The asset classes, one colour each, always the same (overview.js); checked for colour-blind readers by day and by night. */
+  --ui-series-1: light-dark(#9a2f4d, #d4557a);
+  --ui-series-2: light-dark(#dc9a1e, #c98a1e);
+  --ui-series-3: light-dark(#2f74c0, #338ced);
+  --ui-series-4: light-dark(#e8713a, #e76624);
+  --ui-series-5: light-dark(#1f9c85, #00a888);
+  --ui-series-6: light-dark(#7a5bc0, #9887ef);
+  --ui-series-7: light-dark(#5f8f1e, #6f9a2a);
+}

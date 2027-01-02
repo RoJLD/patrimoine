@@ -3,6 +3,7 @@
 // worker (/sw.js, the kit's PWA piece: the shell offline, the install by the browser) and offers the app's
 // notifications (the kit's push helper, /kit/push.js, the hub's ADR-038) when the browser and the server can.
 import { mountImport } from "/import.js";
+import { dressStart, drawOverview, overview } from "/overview.js";
 import { doneText, IMPORT_PANEL, pageSpec, runtime, TABS } from "/pages.js";
 
 const host = document.getElementById("app");
@@ -17,6 +18,24 @@ function showAsk() {
   if (!box) return;
   box.hidden = !(started && handle && ["comptes", "revenus"].includes(handle.tab));
   box.dataset.tab = handle ? handle.tab : "";
+}
+
+// The top of the Bilan (web/overview.js), in the panel the page leaves empty for it.
+async function drawTop(rt) {
+  const box = host.querySelector('[data-panel="net"] .ui-page-body');
+  if (!box) return;
+  box.setAttribute("aria-busy", "true");
+  try {
+    const [summary, history, accounts] = await Promise.all(["summary", "history", "accounts"].map(rt.doc));
+    const d = overview(summary, history, accounts);
+    drawOverview(box, d, { onFill: () => handle.show("comptes") });
+    // nothing entered yet: no empty tables under the invitation to fill an account
+    const top = box.closest("[data-panel]");
+    if (!d.classes.length && !d.debts) for (const panel of top.parentElement.children) panel.hidden = panel !== top;
+  } catch (e) {
+    box.textContent = `Le total n'a pas pu être lu : ${e && e.message ? e.message : e}`;
+  }
+  box.removeAttribute("aria-busy");
 }
 
 // The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans, the collection's setting, the owner's own figures, the crypto sales),
@@ -35,6 +54,8 @@ async function draw(rt, tab, done) {
   started = !!(ok(accounts) && ok(accounts).accounts.length);
   showAsk();
   host.removeAttribute("aria-busy");
+  dressStart(host);
+  void drawTop(rt);
   const importHost = spec.panels[IMPORT_PANEL] ? host.querySelector(`[data-panel="${IMPORT_PANEL}"] .ui-page-body`) : null;
   const importer = importHost ? mountImport(importHost, rt, accounts) : null;
   if (y) handle.ready.then(() => globalThis.scrollTo(0, y));
