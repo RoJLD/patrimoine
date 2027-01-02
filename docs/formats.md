@@ -63,6 +63,12 @@ An account of `group.yaml` may have `opened` (a date) and `contributions` (euros
 was opened and what was paid in since, for its tax (`account-set`). `tax_rules.yaml` may have `pea_after_5_years`, a rate as a fraction. A
 file without them reads as it did.
 
+The budget app's months are read from `<HUB_DATA>/budget/shared/personal/budget/mois.json` (`patrimoine.budget`), the same feed format 1
+(topic `budget/mois`, owner `budget`). A record has `month` (`2026-11`), `compartment` (`perso` or `business`; `perso` alone is used),
+`currency` (`EUR`), `income`, `expenses` (positive, negative when refunds exceed them), `net` and `complete`. Transfers between the owner's own accounts are
+left out by the writer. An incomplete month is shown and left out of the averages. One unusable record, or a month given twice, refuses the
+file; a newer format is said, not read.
+
 Two more files are exchanged with Aqueduc, in the common folder `HUB_DATA` names, never in the data home
 (`patrimoine.collect`):
 

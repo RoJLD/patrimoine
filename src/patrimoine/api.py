@@ -18,6 +18,7 @@ from typing import IO
 from pydantic import ValidationError
 
 from .allocation import compute_drift
+from .budget import savings
 from .collect import common_root, load_mode, read_feed, set_mode, status, wanted, write_wants
 from .consolidate import ConsolidatedReport, consolidate
 from .entries import (
@@ -170,7 +171,7 @@ def _income(c: Ctx) -> dict:
 def _goals(c: Ctx) -> dict:
     report, meta = c.latest()
     goals = [progress(g, report.net_worth_eur, c.today) for g in load_goals(c.data / "goals.yaml")]
-    return {"as_of": meta["as_of"], "complete": meta["complete"], "unpriced": meta["unpriced"], "goals": goals,
+    return {"as_of": meta["as_of"], "complete": meta["complete"], "unpriced": meta["unpriced"], "goals": goals, "savings": savings(),
             "note": "Arithmétique sur tes chiffres : pas une prévision, pas un conseil."}
 
 
