@@ -7,8 +7,7 @@ are the ones of Aave's oracle, in dollars, because they are what decides a liqui
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
+from .position import Account, Line, total_usd
 from .rpc import Node, NodeError, Words, address_word
 
 NAME = "aave-v3"
@@ -26,28 +25,6 @@ RAY, WAD, YEAR = 10**27, 10**18, 31_536_000
 AGREES = 0.01    # the lines must add up to the protocol's own totals, to 1 %
 
 
-@dataclass(frozen=True)
-class Line:
-    symbol: str
-    asset: str
-    amount: float
-    usd: float
-    rate: float          # over a year, compounded: 0.03 is 3 %. Rewards paid in another token are not in it
-    collateral: bool = False
-
-
-@dataclass(frozen=True)
-class Account:
-    supplied: list[Line]
-    borrowed: list[Line]
-    health_factor: float | None      # None without a debt
-
-    @property
-    def fall_to_liquidation(self) -> float | None:
-        """By how much the whole collateral can fall, the debt not moving, before a liquidation: 0.25 is 25 %."""
-        return None if self.health_factor is None else max(0.0, 1.0 - 1.0 / max(self.health_factor, 1.0))
-
-
 def yearly(ray: int) -> float:
     if ray > 1000 * RAY:
         raise NodeError("Aave: a rate that cannot be")
@@ -55,7 +32,7 @@ def yearly(ray: int) -> float:
 
 
 def _agree(lines: list[Line], total: float, what: str) -> None:
-    mine = sum(x.usd for x in lines)
+    mine = total_usd(lines) or 0.0
     if abs(mine - total) > max(1.0, AGREES * total):
         raise NodeError(f"Aave: the {what} lines do not add up to its own total")
 
@@ -85,14 +62,27 @@ def _account(sides: list[tuple[list[Line], list[Line]]], totals: Words, per: int
     supplied, borrowed = [x for one, _ in sides for x in one], [x for _, one in sides for x in one]
     _agree([x for x in supplied if x.collateral], totals.uint(0) / per, "collateral")
     _agree(borrowed, totals.uint(1) / per, "debt")
-    return Account(supplied, borrowed, totals.uint(5) / WAD if totals.uint(1) else None)
+    return Account(NAME, supplied, borrowed, totals.uint(5) / WAD if totals.uint(1) else None)
+
+
+def _contracts(node: Node, chain: str) -> list[str]:
+    """The pool, the oracle and the data provider in use."""
+    return [w.address(0) for w in node.read([(PROVIDERS[chain], s, b"") for s in (GET_POOL, GET_ORACLE, GET_DATA_PROVIDER)])]
+
+
+def price(node: Node, chain: str, asset: str) -> float | None:
+    """One token in dollars by Aave's oracle, for a protocol that has no price of its own; None when Aave does not list it."""
+    _, oracle, data = _contracts(node, chain)
+    if asset not in {a for _, a in _tokens(node.read([(data, ALL_RESERVES, b"")])[0])}:
+        return None
+    unit, got = (w.uint(0) for w in node.read([(oracle, PRICE_UNIT, b""), (oracle, ASSET_PRICE, address_word(asset))]))
+    return got / unit if unit and got else None
 
 
 def read(node: Node, chain: str, address: str) -> Account | None:
     """The account of ``address``; None when it holds nothing in Aave on this chain."""
-    provider, user = PROVIDERS[chain], address_word(address)
-    pool, oracle, data = (w.address(0) for w in node.read(
-        [(provider, s, b"") for s in (GET_POOL, GET_ORACLE, GET_DATA_PROVIDER)]))
+    user = address_word(address)
+    pool, oracle, data = _contracts(node, chain)
     listed, account, unit = node.read([(data, ALL_RESERVES, b""), (pool, USER_ACCOUNT, user), (oracle, PRICE_UNIT, b"")])
     tokens = _tokens(listed)
     mine = node.read([(data, USER_RESERVE, address_word(a) + user) for _, a in tokens])

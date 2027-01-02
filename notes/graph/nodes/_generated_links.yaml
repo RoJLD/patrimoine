@@ -372,9 +372,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 36 test module(s), 345 test(s)",
+   title: "tests/: 37 test module(s), 354 test(s)",
    anchor: "tests#tests",
-   props: {modules: 36, cases: 345}}
+   props: {modules: 37, cases: 354}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -429,6 +429,11 @@
    anchor: "tests/test_defi.py#tests",
    props: {framework: pytest, cases: 14,
            covers: [src/patrimoine/api.py, src/patrimoine/defi/aave.py, src/patrimoine/defi/config.py, src/patrimoine/defi/reading.py, src/patrimoine/defi/rpc.py]}}
+- {id: "test:patrimoine:tests/test_defi_morpho.py", type: Test, status: active,
+   title: "tests/test_defi_morpho.py: Morpho's markets and vaults read from a public address: an invented node…",
+   anchor: "tests/test_defi_morpho.py#tests",
+   props: {framework: pytest, cases: 9,
+           covers: [src/patrimoine/defi/aave.py, src/patrimoine/defi/morpho.py, src/patrimoine/defi/position.py, src/patrimoine/defi/reading.py, src/patrimoine/defi/rpc.py]}}
 - {id: "test:patrimoine:tests/test_engine_v1.py", type: Test, status: active,
    title: "tests/test_engine_v1.py: The v1 engine (spec-patrimoine-app-v1 §6): data home, snapshots and histor…",
    anchor: "tests/test_engine_v1.py#tests",

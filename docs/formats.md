@@ -118,6 +118,7 @@ left out when it is not known (`fx.yaml`). An older snapshot has none and reads 
 ```yaml
 v: 1
 enabled: false                 # nothing is asked while it is false
+protocols: [aave-v3]           # also morpho, whose API then learns the addresses; aave-v3 alone when the key is missing
 wallets:
   - {address: "0x…", label: Exemple, chains: [ethereum, base]}   # also arbitrum, optimism, polygon
 rpc: {ethereum: "https://…"}   # optional: a node of your own, instead of the public one

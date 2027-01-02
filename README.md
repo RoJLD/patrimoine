@@ -144,26 +144,39 @@ it. The reading rests on the formats' own rules, tried on invented files: no ban
 
 ## DeFi positions
 
-`wi-patrimoine-defi-read`, the engine alone for now: no page shows it. From a public address, Patrimoine reads what is supplied to
-and borrowed from **Aave v3** (main market) on Ethereum, Base, Arbitrum, Optimism and Polygon: amounts, yearly rates, health factor, and
-by how much the whole collateral can fall, the debt not moving, before a liquidation.
+`wi-patrimoine-defi-read`, `wi-patrimoine-defi-protocols`, the engine alone for now: no page shows it. From a public address, on
+Ethereum, Base, Arbitrum, Optimism and Polygon, Patrimoine reads:
+
+- **Aave v3** (main market), unless you leave it out: what is supplied and borrowed, yearly rates, health factor, and by how much the whole
+  collateral can fall, the debt not moving, before a liquidation;
+- **Morpho**, once you ask for it: the same for each lending market, each with its own debt and its own liquidation, and what your shares
+  of each vault are worth.
 
 ```bash
 echo '{"enabled": true, "wallet": {"address": "0x…", "label": "Exemple", "chains": ["ethereum", "base"]}}' | patrimoine api defi-set
-echo '{}' | patrimoine api defi-read     # asks the nodes, now
+echo '{"protocols": ["aave-v3", "morpho"]}' | patrimoine api defi-set   # aave-v3 alone by default
+echo '{}' | patrimoine api defi-read     # asks, now
 patrimoine api defi                      # the last reading, asks nobody
 ```
 
 - **What it shows to others.** It is off until you turn it on, and asks only when `defi-read` is called. A node asked learns your public
   address and your IP address, and can link the wallets read together. The default nodes are PublicNode's, without key or account; its
-  terms could not be read on 2027-01-02: read them first, or name your own node (`rpc`).
+  terms could not be read on 2027-01-02: read them first, or name your own node (`rpc`). With `morpho`, Morpho's own API
+  (`api.morpho.org`, without key or account) learns them too: no contract lists what an address holds there. Its documentation states a limit of
+  requests and no terms.
 - **What it never does.** It takes no private key and no recovery phrase, connects no wallet, signs and sends nothing.
 - **What it does not count.** The positions are outside the balance sheet and the snapshots: a crypto typed by hand may be the same money.
   Not read: rewards paid in another token, other protocols, tokens merely held, Aave's other markets.
-- **When it refuses.** A node of another chain, a contract that refuses, lines that do not add up to Aave's own totals within 1 %. A chain that
-  fails is named in `faults`.
+- **Where a figure comes from.** The contracts, all at one block. Two exceptions, both Morpho's API: the list of the markets and vaults, and a
+  vault's yearly rate, which is what it earned over the last seven days (`rate_basis`). A position its API does not list is not seen.
+- **Values.** Aave's oracle's, in dollars, turned into euros at the day's rate. A Morpho collateral is worth what its market's own oracle says,
+  the one that decides a liquidation. A token that Aave does not list has no value here: it is shown as unknown, left out of the total, and
+  the reading is not `complete`.
+- **When it refuses.** A node of another chain, a contract that refuses, Aave lines that do not add up to Aave's own totals within 1 %. What
+  fails is named in `faults` and hides nothing else.
 
-Values are Aave's oracle's, in dollars, turned into euros at the day's rate. Tried on an invented node; no real address was read yet.
+Tried on an invented node and an invented API; no real address was read yet. Morpho's market arithmetic was compared with its own npm package
+on 300 invented markets: the same amounts, to the smallest unit.
 
 ## The app's server
 

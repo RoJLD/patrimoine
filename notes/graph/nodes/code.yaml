@@ -41,3 +41,7 @@
    title: src/patrimoine/latent.py}
 - {id: "code:patrimoine:src/patrimoine/budget.py", type: CodeRef, status: active,
    title: src/patrimoine/budget.py}
+- {id: "code:patrimoine:src/patrimoine/defi/morpho.py", type: CodeRef, status: active,
+   title: src/patrimoine/defi/morpho.py}
+- {id: "code:patrimoine:src/patrimoine/defi/position.py", type: CodeRef, status: active,
+   title: src/patrimoine/defi/position.py}

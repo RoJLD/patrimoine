@@ -42,3 +42,8 @@
 - {from: wi-patrimoine-global-risk, to: feat-patrimoine-global-risk, type: delivers}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/latent.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/budget.py", type: implemented_by}
+
+# 2027-01-02: feat-patrimoine-defi (brain features)
+- {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/morpho.py", type: implemented_by}
+- {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/position.py", type: implemented_by}
+- {from: wi-patrimoine-defi-protocols, to: feat-patrimoine-defi, type: delivers}

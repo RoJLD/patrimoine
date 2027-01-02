@@ -142,3 +142,10 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 ## 2027-01-02 — The budget's months beside the goals
 
 - wi-patrimoine-budget-savings: budget/mois v1 is read, never copied nor added to income.yaml; invented data only.
+
+## 2027-01-02 — Morpho's markets and vaults, read beside Aave
+
+- wi-patrimoine-defi-protocols: off until protocols names it; the places from Morpho's API, the figures from the
+  contracts
+- The market arithmetic gives the same amounts as Morpho's npm package on 300 invented markets; no real address was
+  read
