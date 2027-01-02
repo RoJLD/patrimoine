@@ -1,0 +1,5 @@
+- {id: wi-patrimoine-look, type: WorkItem, status: doing,
+   title: "A look for the app and a first screen: colours, title face, the net worth first, an example at the first start",
+   props: {priority: P1, priority_reason: "the owner found the app lifeless on opening it", theme: app,
+           idea: "the owner, 2027-01-02", created: "2027-01-02", size_reason: "the page only, no engine change",
+           size: S}}
