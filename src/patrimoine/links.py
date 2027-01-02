@@ -29,8 +29,8 @@ def _usable(a: object) -> bool:
             and isinstance(a.get("allowed"), bool))
 
 
-def linked_root(giver: str, reader: str, topic: str, file: Path | None = None) -> Path | None:
-    path = file or links_file()
+def _answers(path: Path) -> tuple[Path, dict[tuple[str, str, str], bool]] | None:
+    """The folder and each exchange's answer, or None when the file is not there or cannot be believed whole."""
     try:
         raw = json.loads(path.read_text(encoding="utf-8")) if path.stat().st_size <= MAX_BYTES else None
     except (OSError, ValueError, RecursionError):
@@ -40,7 +40,10 @@ def linked_root(giver: str, reader: str, topic: str, file: Path | None = None) -
     links, folder = raw.get("links"), raw.get("folder")
     if not isinstance(links, list) or not all(map(_usable, links)) or not isinstance(folder, str) or not Path(folder).is_absolute():
         return None
-    said = [(a["from"], a["to"], a["topic"]) for a in links]
-    if len(set(said)) < len(said):  # two answers to one question: neither is believed
-        return None
-    return Path(folder) if any(a["allowed"] for a, s in zip(links, said) if s == (giver, reader, topic)) else None
+    said = {(a["from"], a["to"], a["topic"]): a["allowed"] for a in links}
+    return (Path(folder), said) if len(said) == len(links) else None  # two answers to one question: neither is believed
+
+
+def linked_root(giver: str, reader: str, topic: str, file: Path | None = None) -> Path | None:
+    answers = _answers(file or links_file())
+    return answers[0] if answers and answers[1].get((giver, reader, topic)) else None
