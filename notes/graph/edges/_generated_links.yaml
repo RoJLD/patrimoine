@@ -103,10 +103,12 @@
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_loader_risk.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_loader_tax.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_market.py", type: tested_by}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_personal.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_positions.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_securities.py", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/app.test.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/pages.test.ts", type: tested_by}
+- {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/update.test.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/import.spec.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/pages.spec.ts", type: tested_by}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
@@ -134,6 +136,7 @@
 - {from: "test:patrimoine:tests/test_market.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_model.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_optimizer.py", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/test_personal.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_positions.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_proposal.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_provenance.py", to: "test:patrimoine:tests", type: part_of}
@@ -143,6 +146,7 @@
 - {from: "test:patrimoine:tests/test_statements.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_tax.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_valuation.py", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/update.test.ts", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/web", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/web/import.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: "test:patrimoine:tests/web/pages.spec.ts", to: "test:patrimoine:tests/web", type: part_of}

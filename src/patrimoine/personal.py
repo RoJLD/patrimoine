@@ -1,4 +1,4 @@
-"""The owner's own money matters (wi-patrimoine-personal): the safety reserve, the age and the quarters of retirement, and
+"""The owner's own money matters: the safety reserve, the age and the quarters of retirement, and
 what a year's tax return needs. Arithmetic on the owner's figures and a list to check: never advice, never a filing.
 
 ``personal.yaml`` (format personal v1): ``{v: 1, personal: {monthly_expenses_eur, reserve_months, birth_date, quarters,
@@ -28,7 +28,7 @@ FILE = "personal.yaml"
 # The day these rules were last compared with their sources, and the sources.
 RULES_CHECKED = dt.date(2027, 1, 2)
 RETIREMENT_SOURCE = "Circulaire Cnav 2026-07 (loi n° 2025-1403), retraites à partir du 1er septembre 2026"
-TAX_SOURCE = "Formulaires 2042, 2042 C et 2086 de 2026 (revenus 2025)"
+TAX_SOURCE = "Formulaires 2042, 2042 C, 2086 et 3916 de 2026 (revenus 2025)"
 
 # Born from this day on: the legal age (years, months) and the quarters asked for the full rate. General case only:
 # no early leave (long career, disability, hardship), no special scheme.

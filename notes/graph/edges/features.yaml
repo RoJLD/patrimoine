@@ -28,3 +28,4 @@
 
 # 2026-12-26: feat-patrimoine-app-api (brain features)
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/loader.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/latent.py", type: implemented_by}

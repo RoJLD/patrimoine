@@ -2,16 +2,19 @@
 
 # Work board (generated from the graph)
 
-40 work items: todo 2, done 36, dropped 2. Startable now: 2. Cannot proceed: 0.
+42 work items: doing 1, todo 3, done 36, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first
+- [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded
 
 ## No milestone
 
+- [ ] wi-patrimoine-pea-tax — A person's PEA has its own latent tax, and the Bilan shows the latent tax of what the pages entered  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
+- [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable
 - [ ] wi-patrimoine-stooq-real-run — Stooq's real network path never run (CI uses injected fetchers): one real run on invented tickers, its result recorded  ← startable
 - [x] wi-patrimoine-advice-boundary — propose and optimize compute rebalancing figures from the owner's declared target: keep them as computations (never advice, never an order) or retire them from the app
 - [x] wi-patrimoine-allocation-drift — Allocation drift: declared target allocation vs consolidated actual, euro deltas, CLI allocate

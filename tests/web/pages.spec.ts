@@ -61,7 +61,12 @@ const PERSONAL = { verb: "personal", root_id: "alex",
   tax_return: { year: 2026, source: "T", checked: "2027-01-02", income: [{ kind: "dividend", total_eur: 45, box: "2DC" }, { kind: "other", total_eur: 5, box: null }],
     checks: ["bank-statement", "securities-sold", "pea-withdrawal", "crypto-sold", "accounts-abroad", "rents"].map((id) => ({ id, accounts: ["Cash"] })) } };
 
+const TAX = { verb: "tax", as_of: "2026-06-30", latent_tax_eur: 111.6, after_tax_net_worth_eur: 1888.4, unknown_cost_basis: ["BTC"], lines: [
+  { label: "Mon PEA", account: "alex_pea", asset_class: "equity", regime: "IR", gain_eur: 600, rate: 0.186, tax_eur: 111.6, notes: ["ouvert avant 2018"], basis: { text: "18,6 %" } },
+  { label: "cash", account: null, asset_class: "cash", regime: "IR", gain_eur: 0, rate: 0, tax_eur: 0, notes: [], basis: null }] };
+
 const API: Record<string, unknown> = {
+  tax: TAX,
   summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT, personal: PERSONAL,
 };
 
@@ -100,7 +105,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "prices-refresh", "property-value", "reserve-set", "retirement-set", "source-set"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "pea-set", "prices-refresh", "property-value", "reserve-set", "retirement-set", "source-set"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
@@ -110,6 +115,23 @@ describe("the page document", () => {
     assert.deepEqual(p.loanEntry?.schema.properties.entity_id?.enum, ["alex", "sci"]);
     assert.deepEqual(p.incomeEntry?.schema.properties.kind?.enum, ["dividend", "rent", "interest", "other"]);
     assert.equal(p.entry?.value?.date, "2026-07-01");
+  });
+
+  it("asks a PEA's opening and payments only when there is one, with what is known", () => {
+    assert.equal(spec.panels.peaEntry, undefined);
+    const pea = { ...ACCOUNTS.accounts[0], id: "alex_pea", label: "PEA", kind: "pea", opened: "2019-03-01", contributions: null };
+    const p = pageSpec({ accounts: { ...ACCOUNTS, accounts: [...ACCOUNTS.accounts, pea] } });
+    assert.deepEqual(p.panels.peaEntry?.value, { id: "alex_pea", opened: "2019-03-01" });
+    assert.ok(p.tabs.find((t: { id: string }) => t.id === "comptes")?.panels.includes("peaEntry"));
+    assert.deepEqual(body.pea({ id: "alex_pea", contributions: "1400,5" }), { id: "alex_pea", contributions: 1400.5 });
+    assert.deepEqual(body.pea({ id: "alex_pea", opened: "2019-03-01" }), { id: "alex_pea", opened: "2019-03-01" });
+  });
+
+  it("shows the latent tax: its total, each rate with what was assumed, and the lines left out", () => {
+    const rows = shape.tax(TAX);
+    assert.deepEqual(rows.map((r: { quoi: string }) => r.quoi), ["Total", "PEA : Mon PEA", "BTC"]);
+    assert.deepEqual([rows[1]?.taux, rows[1]?.impot, rows[1]?.note], [18.6, 111.6, "18,6 % ; ouvert avant 2018"]);
+    assert.deepEqual(shape.tax({ lines: [], unknown_cost_basis: [] }), []);
   });
 
   it("offers today's prices once a line is there, and says which ones a silent source left", async () => {

@@ -1,4 +1,4 @@
-"""The reserve, the retirement and the tax return's list (wi-patrimoine-personal). Invented data only."""
+"""The reserve, the retirement and the tax return's list. Invented data only."""
 
 import datetime as dt
 import io

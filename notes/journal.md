@@ -115,3 +115,19 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - wi-patrimoine-imports: OFX and CSV read by the engine (import-read), reviewed on the Comptes page, merged by
   snapshot-add; one instrument held in two accounts now keeps one price
 - Tried in a browser on Linux with invented files; no bank's real file tested, Windows not tried
+
+## 2027-01-02 — The first real use: a PEA's tax, and the latent tax of what the pages entered
+
+- wi-patrimoine-pea-tax: the plan is taxed as one, « Préciser un PEA » asks its opening day and payments, and the
+  Bilan shows the latent tax; rates compared with public pages, no official text read for 2027.
+- patrimoine tax reads the latest snapshot; the other commands still read group.yaml alone
+  (wi-patrimoine-cli-snapshot).
+- First start tried in a browser from an empty data home with invented data: owner, account, line, PEA, Bilan.
+
+## 2027-01-02 — The reserve, the retirement and the tax return's list
+
+- Fifth tab « Réserve, retraite, impôts », engine verbs personal and personal-set, file personal.yaml v1; tried in a
+  browser on invented data
+- Rules read on 2027-01-02: the Cnav's circular 2026-07 for the ages and quarters, the 2026 forms for the boxes; to
+  read again when the 2027 forms are out
+- Left: the gain of each crypto sale (form 2086), and the month's expenses taken from Budget instead of typed

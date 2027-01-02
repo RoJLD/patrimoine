@@ -22,7 +22,7 @@ from .datahome import write_atomic
 from .formats import KNOWN, check_version
 from .income import Goal, IncomeRecord
 from .loans import Loan
-from .model import Account, Entity, EntityKind, FiscalRegime, Group
+from .model import Account, AccountKind, Entity, EntityKind, FiscalRegime, Group
 from .snapshots import FOLDER, Snapshot
 
 DATE_FIELDS = ("date", "by", "start", "price_date")
@@ -114,10 +114,42 @@ def add_account(data: Path, body: dict) -> dict:
     taken = {str(a["id"]) for a in raw["accounts"]}
     account = Account(id=_new_id(f"{entity_id} {label}", taken), entity_id=entity_id, kind=body.get("kind"),
                       label=label, currency=str(body.get("currency") or "EUR").upper())
-    raw["accounts"] = [*raw["accounts"], account.model_dump(mode="json")]
+    raw["accounts"] = [*raw["accounts"], account.model_dump(mode="json", exclude_none=True)]
     Group.model_validate(raw)
     write_atomic(path, yaml.safe_dump(raw, sort_keys=False, allow_unicode=True))
-    return {"added": account.model_dump(mode="json"), "started": started, "count": len(raw["accounts"])}
+    return {"added": account.model_dump(mode="json", exclude_none=True), "started": started, "count": len(raw["accounts"])}
+
+
+def _check_pea(account: Account, today: dt.date) -> None:
+    if account.kind is not AccountKind.PEA:
+        raise ValueError(f"account {account.id}: opened and contributions are a PEA's")
+    if account.opened is not None and account.opened > today:
+        raise ValueError(f"opened: {account.opened} is in the future")
+    if account.contributions is not None and not (math.isfinite(account.contributions) and account.contributions > 0.0):
+        raise ValueError("contributions: an amount above 0, in euros")
+
+
+def set_account(data: Path, body: dict, today: dt.date) -> dict:
+    """What the tax of a PEA rests on, ``{id, opened?, contributions?}``, written on its account in ``group.yaml``: the day it
+    was opened, and the euros paid in since. What the body does not name is kept; ``null`` removes it. The file's other
+    keys stay, its comments do not."""
+    path = data / "group.yaml"
+    raw = dict(yaml.safe_load(path.read_text(encoding="utf-8")) or {})
+    wanted = _named(body, "id", "the account's id")
+    at = next((i for i, a in enumerate(raw.get("accounts") or []) if str(a.get("id")) == wanted), None)
+    if at is None:
+        raise ValueError(f"no account {wanted!r}")
+    given = {k: body[k] for k in ("opened", "contributions") if k in body}
+    if not given:
+        raise ValueError("opened, contributions: nothing to change")
+    account = Account.model_validate({**raw["accounts"][at], **given})
+    _check_pea(account, today)
+    entry = {k: v for k, v in raw["accounts"][at].items() if k not in given}
+    entry.update({k: getattr(account, k) for k in given if getattr(account, k) is not None})
+    raw["accounts"] = [*raw["accounts"][:at], entry, *raw["accounts"][at + 1:]]
+    Group.model_validate(raw)
+    write_atomic(path, yaml.safe_dump(raw, sort_keys=False, allow_unicode=True))
+    return {"set": account.model_dump(mode="json", exclude_none=True)}
 
 
 # --- income, goals, loans ----------------------------------------------------------------------------------------
