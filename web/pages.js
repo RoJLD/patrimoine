@@ -569,7 +569,7 @@ function accountForm(title, who, whoField, whoLabels, verb, submitLabel, more) {
       required: [who, "label", "kind"],
       properties: {
         [who]: whoField,
-        label: { type: "string", title: "Nom du compte", minLength: 1, maxLength: 80, pattern: ".*\\S.*" },
+        label: { type: "string", title: "Nom du compte", maxLength: 80, pattern: ".*\\S.*" },
         kind: { enum: ACCOUNT_KINDS, title: "Type" },
         currency: CURRENCY,
       },
@@ -590,11 +590,11 @@ function startSpec() {
     title: "Patrimoine",
     about: ABOUT,
     panels: {
-      start: accountForm("Votre premier compte", "owner", { type: "string", title: "Votre nom", minLength: 1, maxLength: 80, pattern: ".*\\S.*" }, null, "account-start", "Commencer", {
-        help: "Vous ajouterez ensuite vos autres comptes et leurs montants dans l'onglet Comptes. Tout reste sur cet ordinateur. Si vous aviez déjà des données, ne commencez pas ici : l'app lit un autre dossier (PATRIMOINE_DATA).",
+      start: accountForm("Votre premier compte", "owner", { type: "string", title: "Votre nom", maxLength: 80, pattern: ".*\\S.*" }, null, "account-start", "Commencer", {
+        help: "Tout reste sur cet ordinateur. Vous aviez déjà saisi des comptes ? Ne commencez pas ici : l'app ne regarde pas dans le bon dossier.",
       }),
     },
-    tabs: [{ id: "bilan", label: "Commencer", question: "Par quel compte commencer ?", panels: ["start"] }],
+    tabs: [{ id: "bilan", label: "Commencer", panels: ["start"] }],
     status: { health: "/api/health" },
   };
 }
@@ -638,18 +638,14 @@ export function pageSpec(docs, o = {}) {
   const panels = {
     // ---- Bilan
     net: {
-      kind: "stat", title: "Patrimoine", rows: { verb: "bilan-stats" },
-      help: "Au dernier instantané, à ses prix figés ; la tendance suit les instantanés. Actualiser enregistre l'instantané du jour, avec les cours du moment.",
+      // drawn by web/overview.js: the total, its curve, what it is made of, the accounts
+      kind: "markdown", title: "Patrimoine", text: "", wide: true,
       ...(acc.some((a) => a.lines && a.lines.length) ? { actions: [{ verb: "prices-refresh", label: "Actualiser aux cours du jour" }] } : {}),
     },
     curve: {
-      kind: "chart", title: "Évolution", preset: "line", rows: { verb: "bilan-history" },
+      kind: "chart", title: "Actifs, dettes et net", preset: "line", rows: { verb: "bilan-history" },
       options: { x: "date", y: "eur", series: "serie", yTitle: "€" }, label: "Patrimoine net, actifs et passifs par instantané",
       help: "Un point par instantané, valorisé à ses propres prix : la courbe ne bouge pas quand les cours du jour bougent.",
-    },
-    classes: {
-      kind: "chart", title: "Par classe d'actif", preset: "bars", rows: { verb: "bilan-classes" },
-      options: { x: "classe", y: "eur", valueTitle: "€" }, label: "Actifs par classe d'actif, en euros", wide: false,
     },
     prices: {
       title: "Cours et taux utilisés", rows: { verb: "bilan-prices" }, search: true,
@@ -678,7 +674,7 @@ export function pageSpec(docs, o = {}) {
     },
     // ---- Risque
     risk: {
-      kind: "stat", title: "Risque global", rows: { verb: "risque-stats" },
+      kind: "stat", title: "Risque global", wide: true, rows: { verb: "risque-stats" },
       help: "Actions, cryptos et argent réel placé dans un fonds, additionnés au dernier instantané, moins les dettes qui suivent leur cours. Un fonds simulé sur papier n'est pas compté.",
     },
     riskStress: {
@@ -953,7 +949,7 @@ export function pageSpec(docs, o = {}) {
     };
   }
 
-  const bilan = ["net", "curve", "classes", "entities", "split", "drift", "tax", "prices"];
+  const bilan = ["net", "curve", "drift", "tax", "entities", "split", "prices"];
   if (o.problem) {
     panels.setup = {
       kind: "markdown", title: "Le moteur ne répond pas",
