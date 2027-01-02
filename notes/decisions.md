@@ -491,3 +491,24 @@ price source.
 - Leaves open: another source of prices for the tokens Aave does not list; other protocols
 
 **Revisit if.** the API closes or asks for a key, or most positions have no price
+
+## 2027-01-02 — The gain of each crypto sale is computed by the lines of form 2086, from purchases and sales the owner enters
+
+**Context.** The tax return's list named form 2086 and left its computation out: the gain of a sale depends on every
+purchase and sale before it.
+
+**Decision.** The engine gains the verbs crypto-sales, crypto-add and crypto-remove and the file crypto_sales.yaml
+(format crypto-sales v1): operations, each a purchase (what was paid) or a sale (its price, its fees, what the whole
+portfolio was worth just before). The gains are computed at each read and never stored. The sale's portfolio value is
+typed: no past price is guessed.
+
+**Scope.** the format crypto-sales v1, the three verbs, sales from 2019 on, up to version 1
+
+**Why.** The law counts the whole portfolio, not the coin sold, so a file of operations is enough and a removal
+corrects every later sale.
+
+**Target compatibility.**
+- Leaves open: an exchange with a cash adjustment, cryptos received as a gift or earned, the household's other sales,
+  the import of a platform's file
+
+**Revisit if.** a finance law or a new form 2086 changes the lines or the 305 euros

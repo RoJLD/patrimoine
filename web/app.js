@@ -9,18 +9,18 @@ const host = document.getElementById("app");
 
 let handle = null;
 
-// The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans, the collection's setting, the owner's own figures),
+// The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans, the collection's setting, the owner's own figures, the crypto sales),
 // read through the runtime, so the panels reading the same verbs share the answers. The goals only for their names
 // (offline): the page is there at once, whatever time the prices take.
 // `done` ({verb, out}): the write just made, whose outcome is written again beside its form or its button once the page is
 // built again (the old one, and its message, are gone).
 async function draw(rt, tab, done) {
   const read = (path) => rt.doc(path).catch((e) => ({ failed: e && e.message ? e.message : String(e) }));
-  const [accounts, income, goals, loans, collect, personal] = await Promise.all(["accounts", "income", "goals?offline=1", "loans", "collect", "personal"].map(read));
+  const [accounts, income, goals, loans, collect, personal, crypto] = await Promise.all(["accounts", "income", "goals?offline=1", "loans", "collect", "personal", "crypto-sales"].map(read));
   const ok = (d) => (d && !d.failed ? d : null);
   const problem = accounts && accounts.failed ? accounts.failed : null;
   const y = globalThis.scrollY;
-  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect), personal: ok(personal) }, { problem });
+  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect), personal: ok(personal), crypto: ok(crypto) }, { problem });
   handle = hubui.page(host, spec, { rt, tab });
   host.removeAttribute("aria-busy");
   const importHost = spec.panels[IMPORT_PANEL] ? host.querySelector(`[data-panel="${IMPORT_PANEL}"] .ui-page-body`) : null;

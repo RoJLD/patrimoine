@@ -157,3 +157,10 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   contracts
 - The market arithmetic gives the same amounts as Morpho's npm package on 300 invented markets; no real address was
   read
+
+## 2027-01-02 — The gain of each crypto sale
+
+- Form 2086's lines computed from the purchases and sales entered; the 2026 form and its notice's worked example are
+  the reference. A sale's portfolio value is typed, no past price is guessed.
+- The BOFiP and the code's text could not be read from here: the exempt sales' part is counted in the next sales, as
+  the notice's wording suggests.
