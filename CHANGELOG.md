@@ -6,6 +6,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- The « Risque » tab, `patrimoine exposure` and the verb `exposure` (`GET /api/exposure`): shares, cryptos and real money in a fund added
+  up, the largest lines, what declared shocks would take from the net worth, the volatility and the limits
+  (`wi-patrimoine-global-risk`). `risk_model.yaml` may hold `correlations` and `scenarios`.
+- The asset class `fund`, for real money paid into a fund. Counted as illiquid, taxed by convention as a security.
 - The page says that a new version is out, with what is new and « Mettre à jour et relancer », when the app is not linked to the hub.
 - « Importer un relevé » on the Comptes page (`wi-patrimoine-imports`, engine verb `import-read`, `POST /api/import-read`): a bank's or a
   broker's OFX or CSV file, reviewed line by line, then merged into the day's snapshot. Nothing is written before that, and the

@@ -40,7 +40,7 @@ const ACCOUNTS = {
     { id: "sci_immo", label: "Appartement", kind: "real_estate", entity_id: "sci", entity_name: "SCI", currency: "EUR", value_eur: 300000,
       lines: [{ account_id: "sci_immo", instrument: "APPT_A", quantity: 1, asset_class: "real_estate", price: 300000, currency: "EUR", price_source: "manuel", price_date: "2026-03-31", value_eur: 300000 }] },
   ],
-  asset_classes: ["crypto", "equity", "cash", "real_estate", "other"],
+  asset_classes: ["crypto", "equity", "cash", "real_estate", "fund", "other"],
 };
 const LOANS = { verb: "loans", loans: [{ id: "l1", entity_id: "sci", label: "Prêt", currency: "EUR", principal: 1200, annual_rate: 0.035, months: 12,
   start: "2026-01-01", end: "2027-01-01", payment: 101.9, payments_made: 5, remaining: 707.3,
@@ -53,8 +53,15 @@ const GOALS = { verb: "goals", goals: [{ id: "g1", label: "Cible", target_net_wo
 const COLLECT = { verb: "collect", mode: "delegated", mapped: 2, by_etl: ["AAPL"], by_app: ["BTC"],
   instruments: [{ name: "AAPL", asset_class: "equity", ref: null }, { name: "BTC", asset_class: "crypto", ref: "binance:BTC/EUR" }, { name: "OLD", asset_class: null, ref: "euronext:PAR.FR0000000001" }], etl: { used: true, why: null, written_at: "2026-06-30T20:00:00Z" } };
 
+const EXPOSURE = { verb: "exposure", complete: true, unpriced: [], market: { eur: 41000, of_gross: 0.170124, of_net: 0.271523 },
+  by_class: { equity: 11000, crypto: 30000, fund: 0, cash: 20000, real_estate: 180000 },
+  top_lines: [{ instrument: "APPT_A", asset_class: "real_estate", eur: 180000, of_gross: 0.746888 }],
+  stress: [{ id: "equity", label: "Actions −40 %", change_eur: -4400, change_of_net: -0.029139, net_worth_after_eur: 146600, by_class: { equity: -4400 }, unshocked: ["real_estate", "crypto"] },
+    { id: "all", label: "Tout à la fois", change_eur: -62900, change_of_net: -0.416556, net_worth_after_eur: 88100, by_class: {}, unshocked: [] }],
+  volatility: null, vols_missing: ["equity"], limits: [{ kind: "class_max", label: "real_estate", limit: 0.5, actual: 0.746888, breached: true }] };
+
 const API: Record<string, unknown> = {
-  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT,
+  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, exposure: EXPOSURE, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT,
 };
 
 interface Call { url: string; method: string; body?: unknown }
@@ -73,14 +80,36 @@ function api(fail: Record<string, [number, string]> = {}) {
   return { fetch, calls };
 }
 
+describe("the risk tab", () => {
+  it("shows the exposure, the shocks and the limits, and says which volatility is missing", async () => {
+    const rt = runtime({ fetch: api().fetch });
+    const rows = async (verb: string) => (await rt.call(verb)).out;
+    const stats = await rows("risque-stats");
+    assert.deepEqual(stats.map((s: { value: unknown }) => s.value), [41000, 17, -62900, "—"]);
+    assert.equal(stats[2].label, "Pire choc : Tout à la fois");
+    assert.equal(stats[3].unit, "à déclarer : Actions");
+    assert.deepEqual((await rows("risque-classes"))[2], { classe: "Fonds", eur: 0, risque: null });
+    assert.deepEqual((await rows("risque-chocs"))[0], { choc: "Actions −40 %", eur: -4400, part: -2.9, apres: 146600, sans: "Immobilier, Crypto" });
+    assert.deepEqual(await rows("risque-lignes"), [{ instrument: "APPT_A", classe: "Immobilier", eur: 180000, part: 74.7 }]);
+    assert.deepEqual(await rows("risque-limites"), [{ etat: "Dépassée", limite: "Immobilier, au plus", seuil: 50, actuel: 74.7 }]);
+  });
+
+  it("marks incomplete figures, and gives each class its share of the risk once it is known", () => {
+    const vol = { eur: 9000, contributions: { crypto: 0.8, equity: 0.2 } };
+    const stats = shape.riskStats({ ...EXPOSURE, complete: false, volatility: vol, vols_missing: [] });
+    assert.ok(stats.every((s: { label: string }) => s.label.endsWith("(incomplet)")));
+    assert.equal(shape.riskClasses({ ...EXPOSURE, volatility: vol })[1].risque, 80);
+  });
+});
+
 describe("the page document", () => {
   const DOCS = { accounts: ACCOUNTS, income: INCOME, goals: GOALS, loans: LOANS, collect: COLLECT };
   const spec = pageSpec(DOCS, { today: "2026-07-01" });
 
-  it("has the four tabs, each panel declared once and in a tab", () => {
+  it("has the five tabs, each panel declared once and in a tab", () => {
     const tabs: { id: string; label: string; panels: string[] }[] = spec.tabs;
     assert.deepEqual(tabs.map((t) => t.id), TABS);
-    assert.deepEqual(tabs.map((t) => t.label), ["Bilan", "Comptes", "Immobilier", "Revenus et objectifs"]);
+    assert.deepEqual(tabs.map((t) => t.label), ["Bilan", "Risque", "Comptes", "Immobilier", "Revenus et objectifs"]);
     const placed = tabs.flatMap((t) => t.panels);
     assert.deepEqual([...placed].sort(), Object.keys(spec.panels).sort());
     assert.equal(new Set(placed).size, placed.length);

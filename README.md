@@ -16,7 +16,7 @@ patrimoine consolidate --data <dir> --offline
 (`BRAIN_HOME` else `~/.brain`), a folder outside the repo (`src/patrimoine/datahome.py`, `wi-patrimoine-data-home`).
 
 `--root` names the entity to consolidate from; without it, the group's one root (the entity no other entity owns)
-is used, and a group with several roots fails loud. The other commands (`allocate`, `tax`, `risk`, `optimize`,
+is used, and a group with several roots fails loud. The other commands (`allocate`, `tax`, `risk`, `exposure`, `optimize`,
 `propose`) read the same `--data` folder; `patrimoine <command> --help` lists their options. Every figure they print
 is a computation from the data and the targets you declare: Patrimoine never trades, never moves money and gives no
 investment advice.
@@ -35,7 +35,7 @@ no network, ships no text and says nothing about your own case.
 
 The engine side of v1 is merged (snapshots and history, the split by currency, loans, income and goals, the
 JSON API below). The hub kit's web app is adopted (`wi-patrimoine-kit-adopt`, merged in #5): its Node server answers one route per
-verb and calls the engine (« The app's server » below). The four pages are in (`wi-patrimoine-pages`, « The pages »
+verb and calls the engine (« The app's server » below). The pages are in (`wi-patrimoine-pages`, « The pages »
 below), and so are the file imports (« Importing a file »).
 
 Patrimoine is becoming a personal-wealth app in the spirit of Finary: net worth and its evolution, allocation,
@@ -52,6 +52,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `summary` | the latest snapshot at its frozen prices (else today's `group.yaml` priced now): net worth, assets, liabilities, by entity, asset class, liquidity and currency, each price's source and date |
 | `history` | one point per snapshot: date, net worth, assets, liabilities (`wi-patrimoine-history`) |
 | `allocation` | the weights by asset class, currency and liquidity, and the gaps to `target.yaml` |
+| `exposure` | the whole risk: shares, cryptos and real money in a fund added up, the largest lines, what declared shocks would take from the net worth, the volatility when it is declared, the limits of `limits.yaml` (« The whole risk » below) |
 | `loans` | each loan's payment, principal left and end (`--schedule`: every payment) (`wi-patrimoine-loans`) |
 | `income` | income received by month, kind and entity (`wi-patrimoine-income-goals`), and every record as entered (`records`) |
 | `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast |
@@ -96,6 +97,22 @@ cash balance needs none. Every other line keeps its
 frozen price, source and price date, and the snapshot keeps its base's liabilities. So updating one account never
 re-prices the others: their price date says how old each figure is.
 
+## The whole risk
+
+`patrimoine exposure` and the « Risque » tab answer one question: what would a fall of the markets cost, everything added up
+(`wi-patrimoine-global-risk`)? Both show the figures of the latest snapshot, else of `group.yaml` priced now.
+
+- **Exposure**: the shares, the cryptos and the fund together, as a share of the assets and of the net worth, and the five largest
+  lines, an instrument held in several accounts counted once.
+- **Shocks**: each takes a share of each class it names. The debts stay whole, so the loss is set against the net worth. A class
+  held that a shock says nothing of is named. Until you declare yours, five round ones are used: shares −40 %, cryptos −75 %, real estate
+  −20 %, a fund lost whole, and all at once. Nobody estimated them, and they are no forecast.
+- **Volatility** over a year, and each class's part in it, once `vols` gives a figure for every class held. Two classes without a declared
+  correlation are taken as moving together, so a silence never lowers the risk shown.
+
+Money really paid into a fund is a line of the class `fund`, at the value the owner enters. A fund run on paper holds no money: do
+not enter it. There is no value at risk here, as no price history is read. Your own assumptions go in `risk_model.yaml` (`docs/formats.md`).
+
 ## Importing a file
 
 On the Comptes page, « Importer un relevé » reads a file downloaded from a bank or a broker (`wi-patrimoine-imports`). The
@@ -125,7 +142,7 @@ Each route runs `python -m patrimoine api <verb>` once and gives its JSON back a
 | Route | Engine |
 |---|---|
 | `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
-| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect` | the verb of the same name |
+| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/exposure`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect` | the verb of the same name |
 | `POST /api/import-read`, `/api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
 
 Every other GET answered without a `Cache-Control` (the page, `pages.js`, the kit's `ui/` files) is sent
@@ -172,7 +189,7 @@ checks, `tests/app.test.ts` and `tests/pages.test.ts`, which the hub's local CI 
 ## The pages
 
 The page (`web/index.html`, `web/app.js`) is one document of the hub kit's declarative page (`hubui.page`,
-`ui/page.js`), written in `web/pages.js`: four tabs whose panels are the kit's tables, charts, stat tiles and forms.
+`ui/page.js`), written in `web/pages.js`: five tabs whose panels are the kit's tables, charts, stat tiles and forms.
 `web/import.js` draws the import's panel, which the kit's forms cannot: a file, then its lines to review.
 These four files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
 extension point); every other file of `web/` stays the kit's.

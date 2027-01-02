@@ -30,6 +30,7 @@ class AssetClass(str, Enum):
     EQUITY = "equity"
     CASH = "cash"
     REAL_ESTATE = "real_estate"
+    FUND = "fund"   # real money paid into a fund; a fund run on paper is no asset
     OTHER = "other"
 
 

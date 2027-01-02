@@ -10,6 +10,7 @@ LIQUIDITY: dict[AssetClass, LiquidityTier] = {
     AssetClass.EQUITY: LiquidityTier.LIQUID,
     AssetClass.CASH: LiquidityTier.LIQUID,
     AssetClass.REAL_ESTATE: LiquidityTier.ILLIQUID,
+    AssetClass.FUND: LiquidityTier.ILLIQUID,
     AssetClass.OTHER: LiquidityTier.ILLIQUID,
 }
 
@@ -80,6 +81,7 @@ class ConsolidatedReport:
     by_asset_class: dict[AssetClass, float]
     by_liquidity: dict[LiquidityTier, float]
     by_currency: dict[str, float] = field(default_factory=dict)   # by the currency of each line's price
+    by_line: dict[tuple[str, AssetClass], float] = field(default_factory=dict)   # an instrument over all its accounts
     unpriced: list[Unpriced] = field(default_factory=list)   # empty unless ``partial``: the figures lack these lines
 
     @property
@@ -95,6 +97,7 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
     by_asset_class: dict[AssetClass, float] = {}
     by_liquidity: dict[LiquidityTier, float] = {}
     by_currency: dict[str, float] = {}
+    by_line: dict[tuple[str, AssetClass], float] = {}
     gross_assets = 0.0
     source = _OncePerInstrument(source)
     liabilities_total = 0.0
@@ -122,6 +125,7 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
             by_entity[e.id] += v
             gross_assets += v
             by_asset_class[p.asset_class] = by_asset_class.get(p.asset_class, 0.0) + v
+            by_line[p.instrument, p.asset_class] = by_line.get((p.instrument, p.asset_class), 0.0) + v
             tier = LIQUIDITY[p.asset_class]
             by_liquidity[tier] = by_liquidity.get(tier, 0.0) + v
             ccy = source.unit_price(p.instrument).currency
@@ -142,5 +146,6 @@ def consolidate(group: Group, root_id: str, source: PriceSource, fx: FxConverter
         by_asset_class=by_asset_class,
         by_liquidity=by_liquidity,
         by_currency=by_currency,
+        by_line=by_line,
         unpriced=list(unpriced.values()),
     )

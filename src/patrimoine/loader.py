@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 
 from .allocation import TargetAllocation
+from .exposure import RiskAssumptions
 from .model import AssetClass, FiscalRegime, Group
 from .optimizer import RiskModel
 from .risk import LimitSet
@@ -63,6 +64,11 @@ def load_limits(path: str | Path) -> LimitSet:
 def load_risk_model(path: str | Path) -> RiskModel:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     return RiskModel.model_validate(raw)
+
+
+def load_assumptions(path: str | Path) -> RiskAssumptions:
+    """``risk_model.yaml`` for the whole-risk view; without the file, the default shocks and no volatility."""
+    return RiskAssumptions.model_validate(_optional(path))
 
 
 @dataclass

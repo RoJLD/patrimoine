@@ -6,7 +6,7 @@
 // A plain ES module with no DOM, so Node's test runner tests it (tests/web/pages.spec.ts) and the page imports it.
 
 export const LABELS = {
-  asset_class: { crypto: "Crypto", equity: "Actions", cash: "Liquidités", real_estate: "Immobilier", other: "Autre" },
+  asset_class: { crypto: "Crypto", equity: "Actions", cash: "Liquidités", real_estate: "Immobilier", fund: "Fonds", other: "Autre" },
   liquidity: { liquid: "Liquide", illiquid: "Illiquide" },
   account_kind: { cto: "CTO", pea: "PEA", crypto_wallet: "Portefeuille crypto", bank: "Banque", real_estate: "Immobilier", loan: "Prêt" },
   income_kind: { dividend: "Dividendes", rent: "Loyers", interest: "Intérêts", other: "Autres" },
@@ -100,6 +100,38 @@ export const shape = {
       cible: pct(d.target_weight),
       ecart_pp: d.drift_pp,
       ecart_eur: d.gap_eur,
+    }));
+  },
+  // Risque: the whole exposure, then what the declared shocks would take.
+  riskStats(doc) {
+    const m = doc.market, vol = doc.volatility;
+    const part = (text) => (doc.complete === false ? `${text} (incomplet)` : text);
+    const worst = (doc.stress || []).reduce((a, s) => (a === null || s.change_eur < a.change_eur ? s : a), null);
+    return [
+      { label: part("Exposé aux marchés"), value: m.eur, unit: "€" },
+      { label: part("Part des actifs"), value: pct(m.of_gross), unit: "%" },
+      ...(worst && worst.change_eur < 0 ? [{ label: part(`Pire choc : ${worst.label}`), value: worst.change_eur, unit: "€" }] : []),
+      vol ? { label: part("Volatilité sur un an"), value: vol.eur, unit: "€" }
+        : { label: "Volatilité sur un an", value: "—", unit: doc.vols_missing.length ? `à déclarer : ${doc.vols_missing.map((k) => label(LABELS.asset_class, k)).join(", ")}` : "" },
+    ];
+  },
+  riskClasses(doc) {
+    const share = doc.volatility ? doc.volatility.contributions : {};
+    return Object.entries(doc.by_class || {}).map(([k, v]) => ({ classe: label(LABELS.asset_class, k), eur: v, risque: pct(share[k]) }));
+  },
+  riskStress(doc) {
+    return (doc.stress || []).map((s) => ({
+      choc: s.label, eur: s.change_eur, part: pct(s.change_of_net), apres: s.net_worth_after_eur,
+      sans: s.unshocked.map((k) => label(LABELS.asset_class, k)).join(", "),
+    }));
+  },
+  riskLines(doc) {
+    return (doc.top_lines || []).map((l) => ({ instrument: l.instrument, classe: label(LABELS.asset_class, l.asset_class), eur: l.eur, part: pct(l.of_gross) }));
+  },
+  riskLimits(doc) {
+    return (doc.limits || []).map((l) => ({
+      etat: l.breached ? "Dépassée" : "Respectée", limite: l.kind === "min_liquidity" ? "Liquidité, au moins" : `${label(LABELS.asset_class, l.label)}, au plus`,
+      seuil: pct(l.limit), actuel: pct(l.actual),
     }));
   },
   // Comptes: one row per account, then one per line, at the latest snapshot's frozen prices.
@@ -332,6 +364,11 @@ const READS = {
   "bilan-split": [["allocation", "summary"], (a, s) => shape.split(a, s)],
   "bilan-entities": [["summary"], (s) => shape.entities(s)],
   "bilan-drift": [["allocation"], (a) => shape.drift(a)],
+  "risque-stats": [["exposure"], (e) => shape.riskStats(e)],
+  "risque-classes": [["exposure"], (e) => shape.riskClasses(e)],
+  "risque-chocs": [["exposure"], (e) => shape.riskStress(e)],
+  "risque-lignes": [["exposure"], (e) => shape.riskLines(e)],
+  "risque-limites": [["exposure"], (e) => shape.riskLimits(e)],
   "comptes-accounts": [["accounts"], (d) => shape.accounts(d)],
   "comptes-lines": [["accounts"], (d) => shape.lines(d)],
   "comptes-sources": [["collect"], (d) => shape.sources(d)],
@@ -554,6 +591,33 @@ export function pageSpec(docs, o = {}) {
         { key: "ecart_pp", title: "Écart (points)", num: true, digits: 1 }, { key: "ecart_eur", title: "Écart à la cible", ...EUR }],
       empty: "Aucune cible déclarée (target.yaml dans le dossier de données).",
       help: "L'écart entre votre répartition et la cible que vous avez déclarée (en euros : positif sous la cible, négatif au-dessus) : un constat, pas un conseil ni un ordre.",
+    },
+    // ---- Risque
+    risk: {
+      kind: "stat", title: "Risque global", rows: { verb: "risque-stats" },
+      help: "Actions, cryptos et argent réel placé dans un fonds, additionnés au dernier instantané. Un fonds simulé sur papier n'est pas compté.",
+    },
+    riskStress: {
+      title: "Si les marchés chutaient", rows: { verb: "risque-chocs" },
+      columns: [{ key: "choc", title: "Choc" }, { key: "eur", title: "Effet", ...EUR }, { key: "part", title: "Part du patrimoine net", ...PCT },
+        { key: "apres", title: "Patrimoine net après", ...EUR }, { key: "sans", title: "Classes non touchées" }],
+      empty: "Aucun choc déclaré.",
+      help: "Des chutes supposées, pas prévues. Les dettes ne baissent pas avec les actifs. Pour vos propres chocs : scenarios, dans risk_model.yaml.",
+    },
+    riskClasses: {
+      title: "D'où vient le risque", rows: { verb: "risque-classes" }, wide: false,
+      columns: [{ key: "classe", title: "Classe" }, { key: "eur", title: "Montant", ...EUR }, { key: "risque", title: "Part du risque", ...PCT }],
+      help: "La part du risque demande une volatilité pour chaque classe détenue (vols, dans risk_model.yaml). Deux classes sans corrélation déclarée sont supposées bouger ensemble.",
+    },
+    riskLines: {
+      title: "Plus grosses lignes", rows: { verb: "risque-lignes" }, wide: false,
+      columns: [{ key: "instrument", title: "Instrument" }, { key: "classe", title: "Classe" }, { key: "eur", title: "Montant", ...EUR }, { key: "part", title: "Part des actifs", ...PCT }],
+      empty: "Aucune ligne hors liquidités.", help: "Une ligne tenue dans plusieurs comptes est additionnée.",
+    },
+    riskLimits: {
+      title: "Vos limites", rows: { verb: "risque-limites" },
+      columns: [{ key: "etat", title: "État" }, { key: "limite", title: "Limite" }, { key: "seuil", title: "Seuil", ...PCT }, { key: "actuel", title: "Actuel", ...PCT }],
+      empty: "Aucune limite déclarée (limits.yaml dans le dossier de données).",
     },
     // ---- Comptes
     accounts: {
@@ -792,6 +856,7 @@ export function pageSpec(docs, o = {}) {
     panels,
     tabs: [
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
+      { id: "risque", label: "Risque", question: "Que perdrais-je si les marchés chutaient ?", panels: ["risk", "riskStress", "riskClasses", "riskLines", "riskLimits"] },
       { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
@@ -800,4 +865,4 @@ export function pageSpec(docs, o = {}) {
   };
 }
 
-export const TABS = ["bilan", "comptes", "immobilier", "revenus"];
+export const TABS = ["bilan", "risque", "comptes", "immobilier", "revenus"];

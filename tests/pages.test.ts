@@ -19,7 +19,7 @@ const hubui = (globalThis as unknown as { hubui: Hubui }).hubui;
 const ACCOUNTS = {
   entities: [{ id: "alex", name: "Alex", kind: "personne_physique" }],
   accounts: [{ id: "alex_bank", label: "Cash", kind: "bank", entity_id: "alex", entity_name: "Alex", currency: "EUR", value_eur: 1, lines: [] }],
-  asset_classes: ["crypto", "equity", "cash", "real_estate", "other"],
+  asset_classes: ["crypto", "equity", "cash", "real_estate", "fund", "other"],
 };
 
 describe("the pages, read by the kit", () => {
@@ -27,7 +27,7 @@ describe("the pages, read by the kit", () => {
     for (const spec of [pageSpec({ accounts: ACCOUNTS }), pageSpec(null, { problem: "missing file group.yaml" })]) {
       const page = hubui.page.read(spec);
       expect(page.notes).toEqual([]);
-      expect(page.tabs.map((t) => t.id)).toEqual(["bilan", "comptes", "immobilier", "revenus"]);
+      expect(page.tabs.map((t) => t.id)).toEqual(["bilan", "risque", "comptes", "immobilier", "revenus"]);
       expect(page.panels.every((p) => p.known)).toBe(true);
     }
   });

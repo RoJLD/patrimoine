@@ -25,6 +25,7 @@ DEFAULT_RATES: dict[AssetClass, dict[FiscalRegime, float]] = {
     AssetClass.EQUITY: {FiscalRegime.IR: 0.314, FiscalRegime.IS: 0.25},
     AssetClass.REAL_ESTATE: {FiscalRegime.IR: 0.362, FiscalRegime.IS: 0.25},
     AssetClass.CASH: {FiscalRegime.IR: 0.0, FiscalRegime.IS: 0.0},
+    AssetClass.FUND: {FiscalRegime.IR: 0.314, FiscalRegime.IS: 0.25},
     AssetClass.OTHER: {FiscalRegime.IR: 0.314, FiscalRegime.IS: 0.25},
 }
 
@@ -51,11 +52,14 @@ RATE_BASIS: dict[tuple[AssetClass, FiscalRegime], RateBasis] = {
     (AssetClass.REAL_ESTATE, FiscalRegime.IR): RateBasis(
         "19 % d'impôt + 17,2 % de prélèvements sociaux, sans abattement pour durée de détention",
         ("CGI 150 U", "CGI 200 B", "CSS L. 136-7", "CSS L. 136-8", "CGI 235 ter")),
+    (AssetClass.FUND, FiscalRegime.IR): RateBasis(
+        "par convention, le taux des titres ; le vôtre dépend de la forme du fonds", ()),
     (AssetClass.OTHER, FiscalRegime.IR): RateBasis(
         "par convention, le taux des titres ; le vôtre peut être différent", ()),
     (AssetClass.CRYPTO, FiscalRegime.IS): _IS,
     (AssetClass.EQUITY, FiscalRegime.IS): _IS,
     (AssetClass.REAL_ESTATE, FiscalRegime.IS): _IS,
+    (AssetClass.FUND, FiscalRegime.IS): _IS,
     (AssetClass.OTHER, FiscalRegime.IS): _IS,
 }
 
