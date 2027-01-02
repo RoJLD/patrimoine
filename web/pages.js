@@ -493,7 +493,7 @@ async function answer(res) {
 // use (the page's, a test's); o.base the API's prefix (/api/); o.onWrite(verb, out) runs after a write succeeds;
 // o.confirm(message) is asked before a removal (false: nothing is sent).
 // The panels of a page read the same engine verbs (summary four times): each path is asked once and its answer shared
-// until a write or rt.forget(), so a page load starts one engine process per verb, not one per panel.
+// until a write or rt.forget(), so a page load asks the engine once per verb, not once per panel.
 export function runtime(o = {}) {
   const f = o.fetch || globalThis.fetch.bind(globalThis);
   const base = o.base || "/api/";

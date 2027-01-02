@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-50 work items: doing 3, todo 4, done 41, dropped 2. Startable now: 3. Cannot proceed: 3.
+52 work items: doing 3, todo 4, done 43, dropped 2. Startable now: 3. Cannot proceed: 3.
 
 ## Startable now
 
@@ -37,6 +37,7 @@
 - [x] wi-patrimoine-design — Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)
 - [x] wi-patrimoine-etl-prices — The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)
 - [x] wi-patrimoine-euronext-closes — Closing prices from Euronext's free trade files, by ISIN, without a key
+- [x] wi-patrimoine-fast-open — The app opens without waiting: the engine kept loaded, the Bilan shown before the other tabs' answers
 - [x] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab
 - [x] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack
 - [x] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation
@@ -51,6 +52,7 @@
 - [x] wi-patrimoine-licence — LICENSE says proprietary and confidential while the repo is public: the owner chooses the licence (a one-way door: an ADR)
 - [x] wi-patrimoine-live-prices — Live price routing with provenance: Stooq EOD close for securities, pinned spot venue for crypto, fail loud when a mapped source has no price
 - [x] wi-patrimoine-loans — Loans: constant-payment schedule, principal left at a date, a snapshot's loan liabilities derived from them (v: 1 format)
+- [x] wi-patrimoine-look — A look for the app and a first screen: colours, title face, the net worth first, an example at the first start
 - [x] wi-patrimoine-missing-price — The balance still shows when a line has no price: the line is named as unpriced and the total marked incomplete, never a silent fallback
 - [x] wi-patrimoine-optimizer — Declarative risk-budget optimizer (inverse-vol diagonal, sensitivity band), CLI optimize
 - [x] wi-patrimoine-pages — The pages: Bilan (net worth, curve, split), Comptes (snapshot form), Immobilier (property and loan), Revenus et objectifs

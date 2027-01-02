@@ -201,7 +201,9 @@ tracked; the block between `# >>> hub kit` and `# <<< hub kit` in `.gitignore`, 
 `adopt`, keeps every other kit file out of git. The app's own code is `src/app.ts` (its routes on the kit's Hono
 server), `src/server/api.ts` (the routes, no framework) and `src/server/engine.ts` (the engine's runner).
 
-Each route runs `python -m patrimoine api <verb>` once and gives its JSON back as it is; the server computes nothing:
+Each route gives back as it is the JSON of `python -m patrimoine api <verb>`; the server computes nothing. The engine is kept
+loaded (`src/patrimoine/worker.py`): one Python process from the server's start, three at most while a page asks for several
+verbs, each answering one request at a time; the others stop after a minute without a request, all of them with the server:
 
 | Route | Engine |
 |---|---|
@@ -216,7 +218,7 @@ heuristic cache kept. The API keeps its `no-store`.
 Query parameters, each passed as the verb's flag: `at` (`YYYY-MM-DD`), `root` (an entity id), `offline` and
 `schedule` (`1`/`true` or `0`/`false`); any other is refused (400) before the engine runs, and so is a wrong method
 (405, with `Allow`). The engine's failure is loud: 503 when it cannot start, 502 when it fails (its last error line)
-or answers no JSON, 504 past 60 s. The engine runs from this repo (`src/` first on `PYTHONPATH`, UTF-8 both ways)
+or answers no JSON, 504 past four minutes. The engine runs from this repo (`src/` first on `PYTHONPATH`, UTF-8 both ways)
 with `PATRIMOINE_PYTHON` (else the `.venv` `setup.mjs` made, else `python`, `python3` off Windows) and reads the data home itself (`PATRIMOINE_DATA`,
 else `<BRAIN_HOME>/app-data/patrimoine`): never the repo.
 
