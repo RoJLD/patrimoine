@@ -115,3 +115,11 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - wi-patrimoine-imports: OFX and CSV read by the engine (import-read), reviewed on the Comptes page, merged by
   snapshot-add; one instrument held in two accounts now keeps one price
 - Tried in a browser on Linux with invented files; no bank's real file tested, Windows not tried
+
+## 2027-01-02 — The first real use: a PEA's tax, and the latent tax of what the pages entered
+
+- wi-patrimoine-pea-tax: the plan is taxed as one, « Préciser un PEA » asks its opening day and payments, and the
+  Bilan shows the latent tax; rates compared with public pages, no official text read for 2027.
+- patrimoine tax reads the latest snapshot; the other commands still read group.yaml alone
+  (wi-patrimoine-cli-snapshot).
+- First start tried in a browser from an empty data home with invented data: owner, account, line, PEA, Bilan.

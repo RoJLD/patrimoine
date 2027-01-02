@@ -27,3 +27,5 @@
    title: src/patrimoine/sources/securities.py}
 - {id: "code:patrimoine:src/patrimoine/loader.py", type: CodeRef, status: active,
    title: src/patrimoine/loader.py}
+- {id: "code:patrimoine:src/patrimoine/latent.py", type: CodeRef, status: active,
+   title: src/patrimoine/latent.py}
