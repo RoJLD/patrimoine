@@ -369,9 +369,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 37 test module(s), 338 test(s)",
+   title: "tests/: 38 test module(s), 350 test(s)",
    anchor: "tests#tests",
-   props: {modules: 37, cases: 338}}
+   props: {modules: 38, cases: 350}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -485,6 +485,11 @@
    title: tests/test_optimizer.py,
    anchor: "tests/test_optimizer.py#tests",
    props: {framework: pytest, cases: 4, covers: [src/patrimoine/model.py, src/patrimoine/optimizer.py]}}
+- {id: "test:patrimoine:tests/test_personal.py", type: Test, status: active,
+   title: "tests/test_personal.py: The reserve, the retirement and the tax return's list. Invented data only.",
+   anchor: "tests/test_personal.py#tests",
+   props: {framework: pytest, cases: 9,
+           covers: [src/patrimoine/api.py, src/patrimoine/formats.py, src/patrimoine/personal.py, web/personal.js]}}
 - {id: "test:patrimoine:tests/test_positions.py", type: Test, status: active,
    title: "tests/test_positions.py: The shares told to the owner's other apps, in the common folder. Invented …",
    anchor: "tests/test_positions.py#tests",
@@ -529,9 +534,9 @@
    anchor: "tests/update.test.ts#tests",
    props: {framework: js, cases: 1, covers: [web/app.js]}}
 - {id: "test:patrimoine:tests/web", type: Test, status: active,
-   title: "tests/web/: 2 test module(s), 32 test(s)",
+   title: "tests/web/: 2 test module(s), 35 test(s)",
    anchor: "tests/web#tests",
-   props: {modules: 2, cases: 32}}
+   props: {modules: 2, cases: 35}}
 - {id: "test:patrimoine:tests/web/import.spec.ts", type: Test, status: active,
    title: tests/web/import.spec.ts,
    anchor: "tests/web/import.spec.ts#tests",
@@ -539,7 +544,7 @@
 - {id: "test:patrimoine:tests/web/pages.spec.ts", type: Test, status: active,
    title: tests/web/pages.spec.ts,
    anchor: "tests/web/pages.spec.ts#tests",
-   props: {framework: js, cases: 24, covers: [web/app.js, web/pages.js]}}
+   props: {framework: js, cases: 27, covers: [web/app.js, web/pages.js]}}
 - {id: "workflow:patrimoine:.github/workflows/ci.yml::test", type: Workflow, status: active,
    title: "ci: test",
    anchor: ".github/workflows/ci.yml#test",

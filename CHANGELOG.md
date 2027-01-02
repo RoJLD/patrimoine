@@ -8,6 +8,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 - Each exchange with another app is asked once, on the page, and can be cut in « Réglages : les échanges avec vos autres apps »
   (`wi-patrimoine-app-links`): Budget's months, the shares, the crypto-assets and the cash. The answers are in `~/.brain/app-links.json`.
+- The « Réserve, retraite, impôts » tab (engine verbs `personal` and `personal-set`, file `personal.yaml`
+  v1): the cash at hand in months of expenses against the target you choose; the legal age and the quarters left, by the rules read on
+  2027-01-02; the income entered last year with its tax box, and the forms your accounts may call for. It files nothing and advises
+  nothing. The boxes are those of the 2026 forms: to be read again when the 2027 ones are out.
 - The « Risque » tab, `patrimoine exposure` and the verb `exposure` (`GET /api/exposure`): shares, cryptos and real money in a fund added
   up, the largest lines, what declared shocks would take from the net worth, the volatility and the limits
   (`wi-patrimoine-global-risk`). `risk_model.yaml` may hold `correlations` and `scenarios`.

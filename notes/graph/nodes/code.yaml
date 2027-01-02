@@ -15,6 +15,8 @@
    title: src/server/engine.ts}
 - {id: "code:patrimoine:web/pages.js", type: CodeRef, status: active,
    title: web/pages.js}
+- {id: "code:patrimoine:web/personal.js", type: CodeRef, status: active,
+   title: web/personal.js}
 - {id: "code:patrimoine:web/app.js", type: CodeRef, status: active,
    title: web/app.js}
 - {id: "code:patrimoine:web/index.html", type: CodeRef, status: active,
@@ -31,6 +33,8 @@
    title: src/patrimoine/exposure.py}
 - {id: "code:patrimoine:src/patrimoine/latent.py", type: CodeRef, status: active,
    title: src/patrimoine/latent.py}
+- {id: "code:patrimoine:src/patrimoine/personal.py", type: CodeRef, status: active,
+   title: src/patrimoine/personal.py}
 - {id: "code:patrimoine:src/patrimoine/budget.py", type: CodeRef, status: active,
    title: src/patrimoine/budget.py}
 - {id: "code:patrimoine:src/patrimoine/links.py", type: CodeRef, status: active,

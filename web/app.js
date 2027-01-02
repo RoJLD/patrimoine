@@ -1,4 +1,4 @@
-// Patrimoine's page: the four tabs of web/pages.js drawn by the hub kit's declarative page (ui/page.js, hubui.page),
+// Patrimoine's page: the tabs of web/pages.js drawn by the hub kit's declarative page (ui/page.js, hubui.page),
 // their panels reading and writing the app's API through the runtime pages.js gives. It also registers the service
 // worker (/sw.js, the kit's PWA piece: the shell offline, the install by the browser) and offers the app's
 // notifications (the kit's push helper, /kit/push.js, the hub's ADR-038) when the browser and the server can.
@@ -19,18 +19,18 @@ function showAsk() {
   box.dataset.tab = handle ? handle.tab : "";
 }
 
-// The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans, the collection's setting),
+// The page from the engine's answers its forms choose from (the accounts, the income records, the goals, the loans, the collection's setting, the owner's own figures),
 // read through the runtime, so the panels reading the same verbs share the answers. The goals only for their names
 // (offline): the page is there at once, whatever time the prices take.
 // `done` ({verb, out}): the write just made, whose outcome is written again beside its form or its button once the page is
 // built again (the old one, and its message, are gone).
 async function draw(rt, tab, done) {
   const read = (path) => rt.doc(path).catch((e) => ({ failed: e && e.message ? e.message : String(e) }));
-  const [accounts, income, goals, loans, collect] = await Promise.all(["accounts", "income", "goals?offline=1", "loans", "collect"].map(read));
+  const [accounts, income, goals, loans, collect, personal] = await Promise.all(["accounts", "income", "goals?offline=1", "loans", "collect", "personal"].map(read));
   const ok = (d) => (d && !d.failed ? d : null);
   const problem = accounts && accounts.failed ? accounts.failed : null;
   const y = globalThis.scrollY;
-  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect) }, { problem });
+  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect), personal: ok(personal) }, { problem });
   handle = hubui.page(host, spec, { rt, tab });
   started = !!(ok(accounts) && ok(accounts).accounts.length);
   showAsk();
