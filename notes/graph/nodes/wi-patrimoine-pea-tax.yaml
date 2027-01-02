@@ -1,0 +1,6 @@
+- {id: wi-patrimoine-pea-tax, type: WorkItem, status: doing,
+   title: "A person's PEA has its own latent tax, and the Bilan shows the latent tax of what the pages entered",
+   props: {priority: P2,
+           priority_reason: "the first real use: a PEA counted as an ordinary account overstates its tax, and the app showed none",
+           theme: tax, created: "2027-01-02",
+           size_reason: "one rule, two engine verbs, a form and a table, their tests", size: M}}

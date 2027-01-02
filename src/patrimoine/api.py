@@ -2,7 +2,7 @@
 
 ``patrimoine api <verb> [--data DIR] [--root ID] [--offline] [--at DATE]`` prints one JSON document on stdout;
 a write verb (``WRITES``) reads its JSON on stdin. Every figure is computed here, never in the app. ``import-read`` reads
-a file on stdin too, and writes nothing. Read only, except the writes: ``snapshot-add`` and ``snapshot-refresh`` write one snapshot file, ``account-add``, ``income-add``, ``goal-set``, ``loan-set`` and the three
+a file on stdin too, and writes nothing. Read only, except the writes: ``snapshot-add`` and ``snapshot-refresh`` write one snapshot file, ``account-add``, ``account-set``, ``income-add``, ``goal-set``, ``loan-set`` and the three
 ``*-remove`` their file (``entries``), all in the data folder. ``snapshot-add`` and ``accounts`` also keep the shares told
 to the owner's other apps up to date in the common folder, when there is one (``positions``).
 """
@@ -29,11 +29,13 @@ from .entries import (
     remove_goal,
     remove_income,
     remove_loan,
+    set_account,
     set_goal,
     set_loan,
 )
 from .imports import preview
 from .income import load_goals, load_income, monthly, progress
+from .latent import latent_tax, line_json
 from .loader import SourceRoutes, load_group, load_sources, load_target
 from .loans import load_loans
 from .market import Rates, frozen, price_source, prices_now, rates
@@ -299,11 +301,20 @@ def _accounts(c: Ctx) -> dict:
         priced = fx is not None
         accounts.append({"id": a.id, "label": a.label, "kind": a.kind.value, "entity_id": a.entity_id,
                          "entity_name": names.get(a.entity_id, a.entity_id), "currency": a.currency,
+                         "opened": a.opened.isoformat() if a.opened else None, "contributions": a.contributions,
                          "value_eur": round(sum(r["value_eur"] for r in mine), 2) if priced else None,
                          "lines": mine})
     entities = [{"id": e.id, "name": e.name, "kind": e.kind.value} for e in c.group.entities]
     return {**meta, "root_id": c.root, "entities": entities, "accounts": accounts,
             "asset_classes": [k.value for k in AssetClass], "note": NOTE}
+
+
+def _tax(c: Ctx) -> dict:
+    """The latent tax, as an order of magnitude: each rate, what it bears on and what was assumed (``patrimoine.tax``)."""
+    t, _, _, as_of = latent_tax(c.data, c.group, c.root, c.offline, c.today)
+    return {"as_of": as_of, "latent_gain_eur": round(t.latent_gain_eur, 2), "latent_tax_eur": round(t.latent_tax_eur, 2),
+            "after_tax_net_worth_eur": round(t.after_tax_net_worth_eur, 2), "lines": [line_json(x) for x in t.lines],
+            "unknown_cost_basis": t.unknown_cost_basis, "note": NOTE}
 
 
 def _no_accounts() -> dict:
@@ -385,15 +396,16 @@ def _collect_set(c: Ctx) -> dict:
 
 
 HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "loans": _loans,
-            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect,
+            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect, "tax": _tax,
             "import-read": _import_read, "snapshot-add": _snapshot_add, "snapshot-refresh": _snapshot_refresh,
             "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},
+            "account-set": lambda c: {**set_account(c.data, _body(c), c.today), "note": NOTE},
             "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set, "collect-set": _collect_set,
             "source-set": _source_set,
             "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
             "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
             "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
-WRITES = ("import-read", "snapshot-add", "snapshot-refresh", "account-add", "income-add", "goal-set", "loan-set", "income-remove",
+WRITES = ("import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove",
           "goal-remove", "loan-remove", "collect-set", "source-set")
 VERBS = tuple(HANDLERS)
 

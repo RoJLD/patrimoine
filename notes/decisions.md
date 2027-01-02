@@ -367,3 +367,23 @@ kit would be a large change to review.
 - Leaves open: GitHub's CI running the tests bound to the kit
 
 **Revisit if.** GitHub's CI needs the kit's files, or app-kit is published as a package
+
+## 2027-01-02 — A PEA is taxed as one plan, and its opening day and payments are kept on the account
+
+**Context.** A person's PEA was taxed line by line at the ordinary rate, and nothing recorded when it was opened or
+what was paid in.
+
+**Decision.** An account may carry opened and contributions, both optional and a PEA's alone; the engine gains the
+verbs tax and account-set; the plan's gain is its value, cash included, less the payments, at pea_after_5_years from
+its fifth anniversary on and the ordinary rate before.
+
+**Scope.** the fields opened and contributions, the rate pea_after_5_years, the verbs tax and account-set, up to
+version 1
+
+**Why.** The law taxes the plan, not the line; optional fields leave every file written before readable, and a missing
+fact takes the higher rate and is said.
+
+**Target compatibility.**
+- Leaves open: the lower levies on gains made before 2018, the exempt early withdrawals, a PEA-PME sharing its ceiling
+
+**Revisit if.** a finance law changes the rates or the five years
