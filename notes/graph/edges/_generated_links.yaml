@@ -149,6 +149,7 @@
 - {from: "test:patrimoine:tests/web/import.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: "test:patrimoine:tests/web/pages.spec.ts", to: "test:patrimoine:tests/web", type: part_of}
 - {from: wi-patrimoine-api, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
+- {from: wi-patrimoine-avoirs-feed, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-brain, to: "doc:patrimoine:docs/templates/adr.md::the-adr-template", type: documented_in}
 - {from: wi-patrimoine-data-home, to: "doc:patrimoine:README.md::patrimoine", type: documented_in}
 - {from: wi-patrimoine-etl-prices, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
