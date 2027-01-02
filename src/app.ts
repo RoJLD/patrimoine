@@ -1,10 +1,12 @@
 // Patrimoine's routes on the hub kit's server. The kit's Node entry (src/node/server.ts, installed with the kit and
 // git-ignored) imports createApp and adds its own routes after these. Each route is one of src/server/api.ts's: the
 // health route and one per engine verb, never a catch-all, so the kit's own /api/ routes stay reachable.
+import { linksRoutes } from "@hub/web-kit/links/node";
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { ROUTES, handleApi } from "./server/api.ts";
-import { createEngine, type Engine } from "./server/engine.ts";
+import { createEngine, findRepo, type Engine } from "./server/engine.ts";
+import { afterAnswer, APP, LINKS } from "./server/links.ts";
 
 /** What a file served without its own Cache-Control gets: the browser asks again (a 304 when unchanged), so a new
  * page, script or style reaches it after an update instead of a copy its heuristic cache kept. */
@@ -32,5 +34,8 @@ export function createApp(engine: Engine = createEngine()): Hono {
       return c.json(res.body, res.status as ContentfulStatusCode);
     });
   }
+  // What the owner said of each exchange with another app: GET and POST /api/app/links, for this computer's own page alone.
+  const root = findRepo(import.meta.dirname);
+  app.route("/", linksRoutes({ app: APP, links: LINKS, root, onAnswer: (link, allowed) => afterAnswer(engine, link, allowed) }));
   return app;
 }

@@ -451,6 +451,28 @@ never entered.
 
 **Revisit if.** a reader needs the wallets one by one
 
+## 2027-01-02 — Nothing goes between this app and another one without the owner's yes, one per exchange
+
+**Context.** A common folder set for the computer was enough for positions.json, avoirs.json and the budget's months
+to go from one app to another; the owner was never asked.
+
+**Decision.** The three exchanges each need a yes, kept by the app kit in app-links.json beside the brain's folder;
+the engine asks it before each write and each read, through links.py, the kit's file copied as it is. No answer, a
+damaged file and a newer format are a no. The folder is the one that file names, no longer HUB_DATA. The collection of
+prices keeps its own setting.
+
+**Scope.** the exchanges budget/mois, patrimoine/positions and patrimoine/avoirs, app-links.json v1 as read by the
+engine, up to version 1
+
+**Why.** One file of answers for every app means one question per exchange, whichever app is opened first, and one
+place to cut it; the kit holds the format, so no app invents its own.
+
+**Target compatibility.**
+- Leaves open: other exchanges and other readers, each with its own question; a lock between the apps, which this is
+  not
+
+**Revisit if.** an app on another computer or another account needs an exchange
+
 ## 2027-01-02 — The gain of each crypto sale is computed by the lines of form 2086, from purchases and sales the owner enters
 
 **Context.** The tax return's list named form 2086 and left its computation out: the gain of a sale depends on every

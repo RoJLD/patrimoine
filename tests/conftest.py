@@ -45,6 +45,23 @@ def web(monkeypatch) -> Web:
     return site
 
 
+@pytest.fixture(autouse=True)
+def brain_home(tmp_path_factory, monkeypatch) -> Path:
+    """The folder of the owner's answers to the apps, empty: no test reads the ones of the computer it runs on."""
+    home = tmp_path_factory.mktemp("brain")
+    monkeypatch.setenv("BRAIN_HOME", str(home))
+    return home
+
+
+@pytest.fixture
+def allow(brain_home):
+    """The owner's answers as the kit writes them: ``allow(folder, (giver, reader, topic), ...)`` says yes to these alone."""
+    def write(folder, *links, allowed: bool = True) -> None:
+        said = [{"from": a, "to": b, "topic": t, "allowed": allowed, "at": "2027-01-02T09:00:00.000Z"} for a, b, t in links]
+        (brain_home / "app-links.json").write_text(json.dumps({"v": 1, "folder": str(folder), "links": said}), encoding="utf-8")
+    return write
+
+
 @pytest.fixture
 def synthetic_group():
     return _synthetic_group()

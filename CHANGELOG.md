@@ -6,6 +6,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- Each exchange with another app is asked once, on the page, and can be cut in « Réglages : les échanges avec vos autres apps »
+  (`wi-patrimoine-app-links`): Budget's months, the shares, the crypto-assets and the cash. The answers are in `~/.brain/app-links.json`.
 - The gain of each crypto sale, by the lines of form 2086, on the « Réserve, retraite, impôts » tab: purchases and sales are entered
   (engine verbs `crypto-sales`, `crypto-add`, `crypto-remove`; file `crypto_sales.yaml` v1). Not covered: an exchange with a cash
   adjustment, cryptos received as a gift or earned.
@@ -35,7 +37,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Changed
 
-- The kit is 0.79.2 (0.61.1 before) and comes from its public repo, app-kit: `node setup.mjs --apply` needs no address any more. On a
+- **Nothing is exchanged with Budget and Valeur contre cours until you say yes.** A common folder (`HUB_DATA`) was enough before. Aqueduc's
+  prices keep their own setting, « Qui collecte les cours ? ».
+- The kit is 0.114.0 (0.61.1 before) and comes from its public repo, app-kit: `node setup.mjs --apply` needs no address any more. On a
   computer already set up, `update` still asks the former address, which does not have this version. Once: `node tools/app.mjs copy`,
   `node tools/app.mjs stop`, `git pull`, then `node setup.mjs --apply`. Later updates work as before.
 - The copies of the data now go to `~/.brain/app-copies/patrimoine/`, outside the app's folder. Those made before stay in
