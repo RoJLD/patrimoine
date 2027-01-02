@@ -38,6 +38,19 @@ against its format's model, writes `v: 1` and the whole file atomically, and kee
 written, their unknown keys included; the file's YAML comments are not kept. A file of a higher `v` is refused, never
 overwritten. No format changed: no field was added.
 
+`risk_model.yaml` may have two more keys beside `vols`, both optional (`patrimoine.exposure`; `optimize` reads `vols` alone):
+
+```yaml
+vols: {equity: 0.18, crypto: 0.60, fund: 0.10, cash: 0.0}      # over a year, 0.18 is 18 %
+correlations: {equity/crypto: 0.5}                            # a pair left out: risks added up
+scenarios:                                                    # yours replace the default ones, all of them
+  - {id: crash, label: "Krach", shocks: {equity: -0.5, crypto: -0.8}}
+```
+
+An asset class may be `fund`, real money paid into a fund, or `stablecoin`, a token that follows a currency. A version from before
+2027-01-02 refuses a file that has one. A liability of `group.yaml` or of a snapshot may have `asset_class` (optional): the class its
+value moves with, `crypto` for ETH borrowed, with its `amount` in euros at the day's price. Without it, the debt is a fixed sum, as before.
+
 One file tells the owner's other apps which shares are held (`patrimoine.positions`), `<HUB_DATA>/patrimoine/shared/personal/patrimoine/positions.json`,
 in the hub kit's feed format 1: `v`, `topic` (`patrimoine/positions`), `owner` (`patrimoine`), `usage` (`personal`),
 `written_at` (UTC), `records`. Valeur contre cours reads it.
@@ -55,7 +68,7 @@ of the latest snapshot, at its frozen prices and rates, in euros:
 - `covers`: the parts Patrimoine answers for, among `cash` and `crypto`. A part is there once a line of it was ever entered, and
   stays: with no record it means nothing is held. A part not named says nothing, and the reader keeps its own figures.
 - a cash record: `kind` `cash`, `account_kind` (`cto` or `pea`), `amount`, `currency` `EUR`. A bank account is never told.
-- a crypto record, one per instrument, all wallets together: `kind` `crypto`, `instrument`, `quantity` (above 0), `price`,
+- a crypto record, one per instrument, stablecoins included, all wallets together: `kind` `crypto`, `instrument`, `quantity` (above 0), `price`,
   `currency` `EUR`, `price_date`, and `unit_cost` when every line has its cost. A wallet's cash is such a record, `instrument`
   its name.
 - Without a snapshot nothing is written; when a currency has no rate the last file stays.

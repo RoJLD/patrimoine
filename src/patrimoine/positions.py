@@ -52,8 +52,9 @@ def share_lines(data: Path, group: Group) -> list[dict]:
 
 
 def _holding(kind: AccountKind | None, asset_class: AssetClass) -> str | None:
-    """Which part of ``avoirs`` a line belongs to. The cash of a crypto wallet is part of the wallet."""
-    if asset_class is AssetClass.CRYPTO or (kind is AccountKind.CRYPTO_WALLET and asset_class is AssetClass.CASH):
+    """Which part of ``avoirs`` a line belongs to. The stablecoins are crypto-assets there, and the cash of a
+    crypto wallet is part of the wallet."""
+    if asset_class in (AssetClass.CRYPTO, AssetClass.STABLECOIN) or (kind is AccountKind.CRYPTO_WALLET and asset_class is AssetClass.CASH):
         return "crypto"
     return "cash" if kind in KINDS and asset_class is AssetClass.CASH else None
 

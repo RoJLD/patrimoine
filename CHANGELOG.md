@@ -8,6 +8,11 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 - The engine reads Aave v3 positions from a public address (`wi-patrimoine-defi-read`, verbs `defi`, `defi-set` and `defi-read`): supplied,
   borrowed, rates, health factor. Off by default, outside the balance sheet, and no page yet. Not tried on a real address.
+- The « Risque » tab, `patrimoine exposure` and the verb `exposure` (`GET /api/exposure`): shares, cryptos and real money in a fund added
+  up, the largest lines, what declared shocks would take from the net worth, the volatility and the limits
+  (`wi-patrimoine-global-risk`). `risk_model.yaml` may hold `correlations` and `scenarios`.
+- A debt may say the asset class it moves with (`asset_class`, as ETH borrowed), and stablecoins have their own class, `stablecoin`.
+- The asset class `fund`, for real money paid into a fund. Counted as illiquid, taxed by convention as a security.
 - « Épargne constatée, selon Budget » on the Revenus et objectifs page (`wi-patrimoine-budget-savings`): the months the budget app
   writes in the common folder, and their average beside what each goal asks per month.
 - The crypto-assets and the cash of the CTO and PEA accounts are told to the other apps too (`wi-patrimoine-avoirs-feed`), in

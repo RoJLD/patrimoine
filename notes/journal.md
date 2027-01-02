@@ -121,6 +121,12 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - wi-patrimoine-defi-read: Aave v3 read through a public node, off by default, outside the balance sheet
 - Tried on an invented node alone: no public node could be reached from the cloud machine, so no real address was read
 
+## 2027-01-02 — The whole risk in one view
+
+- wi-patrimoine-global-risk: exposure, shocks, volatility and limits, by the engine, a command and the tab Risque;
+  built and tried on invented data alone
+- Value at risk is left to the pricing library; a fund run on paper is never counted
+
 ## 2027-01-02 — The first real use: a PEA's tax, and the latent tax of what the pages entered
 
 - wi-patrimoine-pea-tax: the plan is taxed as one, « Préciser un PEA » asks its opening day and payments, and the

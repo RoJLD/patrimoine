@@ -36,11 +36,15 @@
 - {id: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: Doc, status: active,
    title: "README.md § The JSON API (for the app's server)",
    anchor: "README.md#the-json-api-for-the-apps-server",
-   props: {paths: [docs/formats.md, src/patrimoine/api.py, tests/fixtures/group.yaml, tests/fixtures/sources.yaml, tests/fixtures/target.yaml]}}
+   props: {paths: [docs/formats.md, src/patrimoine/api.py, tests/fixtures/group.yaml, tests/fixtures/limits.yaml, tests/fixtures/sources.yaml, tests/fixtures/target.yaml]}}
 - {id: "doc:patrimoine:README.md::the-pages", type: Doc, status: active,
    title: "README.md § The pages",
    anchor: "README.md#the-pages",
    props: {paths: [tests/fixtures/group.yaml]}}
+- {id: "doc:patrimoine:README.md::the-whole-risk", type: Doc, status: active,
+   title: "README.md § The whole risk",
+   anchor: "README.md#the-whole-risk",
+   props: {paths: [docs/formats.md, tests/fixtures/group.yaml, tests/fixtures/risk_model.yaml]}}
 - {id: "doc:patrimoine:docs/formats.md::formats-and-versions", type: Doc, status: active,
    title: "docs/formats.md § Formats and versions",
    anchor: "docs/formats.md#formats-and-versions",
@@ -368,9 +372,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 35 test module(s), 322 test(s)",
+   title: "tests/: 36 test module(s), 345 test(s)",
    anchor: "tests#tests",
-   props: {modules: 35, cases: 322}}
+   props: {modules: 36, cases: 345}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -435,6 +439,11 @@
    anchor: "tests/test_entries.py#tests",
    props: {framework: pytest, cases: 22,
            covers: [src/patrimoine/api.py, src/patrimoine/entries.py, src/patrimoine/formats.py, src/patrimoine/income.py, src/patrimoine/latent.py, src/patrimoine/loans.py, src/patrimoine/snapshots.py]}}
+- {id: "test:patrimoine:tests/test_exposure.py", type: Test, status: active,
+   title: tests/test_exposure.py,
+   anchor: "tests/test_exposure.py#tests",
+   props: {framework: pytest, cases: 20,
+           covers: [src/patrimoine/api.py, src/patrimoine/exposure.py, src/patrimoine/loader.py, src/patrimoine/model.py, src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_harness.py", type: Test, status: active,
    title: "tests/test_harness.py: The harness's own tests (tests/conftest.py): they show how to use it, and ke…",
    anchor: "tests/test_harness.py#tests",
@@ -479,7 +488,7 @@
 - {id: "test:patrimoine:tests/test_positions.py", type: Test, status: active,
    title: "tests/test_positions.py: The shares told to the owner's other apps, in the common folder. Invented …",
    anchor: "tests/test_positions.py#tests",
-   props: {framework: pytest, cases: 9,
+   props: {framework: pytest, cases: 10,
            covers: [src/patrimoine/api.py, src/patrimoine/loader.py, src/patrimoine/positions.py, src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_proposal.py", type: Test, status: active,
    title: tests/test_proposal.py,
@@ -520,9 +529,9 @@
    anchor: "tests/update.test.ts#tests",
    props: {framework: js, cases: 1, covers: [web/app.js]}}
 - {id: "test:patrimoine:tests/web", type: Test, status: active,
-   title: "tests/web/: 2 test module(s), 30 test(s)",
+   title: "tests/web/: 2 test module(s), 32 test(s)",
    anchor: "tests/web#tests",
-   props: {modules: 2, cases: 30}}
+   props: {modules: 2, cases: 32}}
 - {id: "test:patrimoine:tests/web/import.spec.ts", type: Test, status: active,
    title: tests/web/import.spec.ts,
    anchor: "tests/web/import.spec.ts#tests",
@@ -530,7 +539,7 @@
 - {id: "test:patrimoine:tests/web/pages.spec.ts", type: Test, status: active,
    title: tests/web/pages.spec.ts,
    anchor: "tests/web/pages.spec.ts#tests",
-   props: {framework: js, cases: 22, covers: [web/app.js, web/pages.js]}}
+   props: {framework: js, cases: 24, covers: [web/app.js, web/pages.js]}}
 - {id: "workflow:patrimoine:.github/workflows/ci.yml::test", type: Workflow, status: active,
    title: "ci: test",
    anchor: ".github/workflows/ci.yml#test",

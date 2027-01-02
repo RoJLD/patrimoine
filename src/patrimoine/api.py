@@ -36,14 +36,23 @@ from .entries import (
     set_goal,
     set_loan,
 )
+from .exposure import ExposureReport, compute_exposure
 from .imports import preview
 from .income import load_goals, load_income, monthly, progress
 from .latent import latent_tax, line_json
-from .loader import SourceRoutes, load_group, load_sources, load_target
+from .loader import (
+    SourceRoutes,
+    load_assumptions,
+    load_group,
+    load_limits,
+    load_sources,
+    load_target,
+)
 from .loans import load_loans
 from .market import Rates, frozen, price_source, prices_now, rates
 from .model import AssetClass, Group, Liability
 from .positions import share
+from .risk import compute_risk
 from .routes import set_route
 from .snapshots import Snapshot, capture, history, load_snapshots, one_price, save_snapshot, value
 from .valuation import PriceUnavailable, ProvenanceSource
@@ -144,6 +153,43 @@ def _allocation(c: Ctx) -> dict:
         out["drift"] = [{"asset_class": d.asset_class.value, "actual_weight": round(d.actual_weight, 6),
                          "target_weight": round(d.target_weight, 6), "drift_pp": round(d.drift_pp, 4),
                          "gap_eur": round(d.delta_eur, 2)} for d in drift.drifts]
+    return out
+
+
+def _share(x: float | None) -> float | None:
+    return None if x is None else round(x, 6)
+
+
+def _exposure_json(e: ExposureReport) -> dict:
+    vol = e.volatility
+    return {
+        "gross_assets_eur": round(e.gross_assets_eur, 2), "net_worth_eur": round(e.net_worth_eur, 2),
+        "market": {"eur": round(e.market_eur, 2), "of_gross": _share(e.market_of_gross), "of_net": _share(e.market_of_net)},
+        "by_class": {k.value: round(v, 2) for k, v in e.by_class.items()},
+        "debt_by_class": {k.value: round(v, 2) for k, v in e.debt_by_class.items()},
+        "top_lines": [{"instrument": x.instrument, "asset_class": x.asset_class.value, "eur": round(x.eur, 2),
+                       "of_gross": _share(x.share_of_gross)} for x in e.top_lines],
+        "foreign_currency_of_gross": _share(e.foreign_currency_of_gross),
+        "stress": [{"id": s.id, "label": s.label, "change_eur": round(s.change_eur, 2), "change_of_net": _share(s.change_of_net),
+                    "net_worth_after_eur": round(s.net_worth_after_eur, 2),
+                    "by_class": {k.value: round(v, 2) for k, v in s.by_class.items()},
+                    "unshocked": [k.value for k in s.unshocked]} for s in e.stress],
+        "scenarios_from": "default" if e.default_scenarios else "risk_model.yaml",
+        "volatility": None if vol is None else {
+            "eur": round(vol.eur, 2), "of_net": _share(vol.of_net), "undiversified_eur": round(vol.undiversified_eur, 2),
+            "contributions": {k.value: _share(v) for k, v in vol.contributions.items()}, "assumed_one": vol.assumed_one},
+        "vols_missing": [k.value for k in e.vols_missing],
+    }
+
+
+def _exposure(c: Ctx) -> dict:
+    """The whole risk: what moves with the markets added up, the largest lines, the shocks, the declared limits."""
+    report, meta = c.latest()
+    out = {**meta, **_exposure_json(compute_exposure(report, load_assumptions(c.data / "risk_model.yaml"))), "limits": None,
+           "note": "Chocs et volatilités supposés, pas prévus. Calcul indicatif : pas un conseil, aucun ordre."}
+    if (c.data / "limits.yaml").exists():
+        out["limits"] = [{"kind": k.kind.value, "label": k.label, "limit": k.limit, "actual": round(k.actual, 6),
+                          "breached": k.breached} for k in compute_risk(report, load_limits(c.data / "limits.yaml")).checks]
     return out
 
 
@@ -424,7 +470,7 @@ def _defi_read(c: Ctx) -> dict:
     return _defi(c)
 
 
-HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "loans": _loans,
+HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "exposure": _exposure, "loans": _loans,
             "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect, "tax": _tax, "defi": _defi,
             "import-read": _import_read, "snapshot-add": _snapshot_add, "snapshot-refresh": _snapshot_refresh,
             "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},

@@ -141,3 +141,8 @@ def test_a_missing_rate_leaves_the_last_file(data, hub):
     assert "XXX" in snap.read_text(encoding="utf-8")
     share(data, load_group(data / "group.yaml"))
     assert told(hub) == before
+
+
+def test_a_stablecoin_is_told_among_the_cryptos(data, hub):
+    merge(data, "alex_crypto", "USDC", 100.0, asset_class="stablecoin", price=0.9)
+    assert [(r["kind"], r["instrument"]) for r in told(hub)["records"] if r["instrument"] == "USDC"] == [("crypto", "USDC")]

@@ -79,7 +79,7 @@ describe("the file and the verbs", () => {
 
   it("has its panel in Comptes only when an account can take a file", () => {
     const view = (kind: string) => pageSpec({ accounts: { from: "snapshot", entities: [], accounts: [{ id: "a", label: "A", kind, entity_name: "Alex", lines: [] }] } });
-    assert.ok(view("bank").panels[IMPORT_PANEL] && view("bank").tabs[1].panels.includes(IMPORT_PANEL));
+    assert.ok(view("bank").panels[IMPORT_PANEL] && view("bank").tabs.find((t: { id: string }) => t.id === "comptes").panels.includes(IMPORT_PANEL));
     assert.equal(view("real_estate").panels[IMPORT_PANEL], undefined);
   });
 });

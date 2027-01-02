@@ -36,5 +36,9 @@
 - {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/reading.py", type: implemented_by}
 - {from: wi-patrimoine-defi-read, to: feat-patrimoine-defi, type: delivers}
 
+
+# 2027-01-02: feat-patrimoine-global-risk (brain features)
+- {from: feat-patrimoine-global-risk, to: "code:patrimoine:src/patrimoine/exposure.py", type: implemented_by}
+- {from: wi-patrimoine-global-risk, to: feat-patrimoine-global-risk, type: delivers}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/latent.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/budget.py", type: implemented_by}
