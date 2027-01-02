@@ -5,6 +5,7 @@
 // percentage, a long table for a chart. No figure is computed here: every amount is the engine's.
 // A plain ES module with no DOM, so Node's test runner tests it (tests/web/pages.spec.ts) and the page imports it.
 import { defiConfirm, defiPanels, defiReads, defiShape, defiWrites } from "./defi.js";
+import { CRYPTO_PANELS, cryptoBody, cryptoPanels, cryptoShape } from "./crypto.js";
 import { personalPanels, personalShape } from "./personal.js";
 
 export const LABELS = {
@@ -282,6 +283,7 @@ export const shape = {
   },
   ...personalShape,
   ...defiShape,
+  ...cryptoShape,
   // Impôts: the income entered for the year with its box.
   taxIncome(doc) {
     return doc.tax_return.income.map((i) => ({ type: label(LABELS.income_kind, i.kind), eur: i.total_eur, case: i.box || "selon le cas" }));
@@ -299,6 +301,7 @@ function orNull(v, read = (x) => x) {
 }
 
 export const body = {
+  ...cryptoBody,
   // An account's line, merged into the snapshot of its date (its own, else the latest before it): the other lines
   // keep their frozen prices. No price: the engine prices it (the manual prices, else the mapped live source).
   accountLine(d) {
@@ -403,6 +406,7 @@ const CONFIRM = {
     const r = JSON.parse(String(d.record));
     return `Supprimer le revenu du ${r.date} (${label(LABELS.income_kind, r.kind)}, ${r.amount} ${r.currency || "EUR"}) ? Cette suppression est définitive.`;
   },
+  "crypto-remove": () => "Supprimer cette saisie ? Cette suppression est définitive.",
   "goal-remove": (d) => `Supprimer l'objectif « ${d.id} » ? Cette suppression est définitive.`,
   "loan-remove": (d) => `Supprimer le prêt « ${d.id} » ? Son capital restant dû ne sera plus compté dans les instantanés qui ne l'ont pas figé. Cette suppression est définitive.`,
 };
@@ -443,6 +447,9 @@ const READS = {
   "perso-revenus": [["personal"], (d) => shape.taxIncome(d)],
   "perso-declaration": [["personal"], (d) => numbered(shape.taxChecks(d))],
   ...defiReads,
+  "perso-cryptos-annees": [["crypto-sales"], (d) => shape.cryptoYears(d)],
+  "perso-cryptos-ventes": [["crypto-sales"], (d) => shape.cryptoSales(d)],
+  "perso-cryptos-saisies": [["crypto-sales"], (d) => shape.cryptoOperations(d)],
   "objectifs-savings": [["goals"], (d) => shape.savings(d)],
 };
 
@@ -463,6 +470,9 @@ const WRITES = {
   "reserve-set": ["personal-set", body.reserve],
   "retirement-set": ["personal-set", body.retirement],
   ...defiWrites,
+  "crypto-purchase": ["crypto-add", body.cryptoPurchase],
+  "crypto-sale": ["crypto-add", body.cryptoSale],
+  "crypto-remove": ["crypto-remove", body.byId],
   "income-remove": ["income-remove", body.incomeRecord],
   "goal-remove": ["goal-remove", body.byId],
   "loan-remove": ["loan-remove", body.byId],
@@ -590,7 +600,7 @@ function startSpec() {
 }
 
 // The page from the engine's answers the forms choose from: docs.accounts (the entities and accounts), docs.income
-// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), docs.personal and docs.defi (what their forms are filled with), each null when it could not be read. `problem` is the
+// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), docs.personal (what its forms are filled with), docs.crypto (its purchases and sales), docs.defi (its settings and wallets), each null when it could not be read. `problem` is the
 // engine's failure when the accounts could not be read: the page then says so and keeps its panels. The page is
 // built again after each write (web/app.js), so these choices follow what was added or removed.
 export function pageSpec(docs, o = {}) {
@@ -871,6 +881,7 @@ export function pageSpec(docs, o = {}) {
   Object.assign(panels, personalPanels(docs && docs.personal ? docs.personal : null));
   const defi = defiPanels(docs && docs.defi ? docs.defi : null, removal);
   Object.assign(panels, defi);
+  Object.assign(panels, cryptoPanels(docs && docs.crypto ? docs.crypto : null, removal));
 
   panels.accountEntry = accountForm("Ajouter un compte", "entity_id", entityField, entities.labels, "account-add", "Ajouter le compte", {
     wide: false,
@@ -963,7 +974,7 @@ export function pageSpec(docs, o = {}) {
       { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", ...(peas.length ? ["peaEntry"] : []), "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "savings", "goalEntry", "goalRemove"] },
-      { id: "perso", label: "Réserve, retraite, impôts", question: "Ai-je de quoi tenir, quand puis-je partir, et que dois-je déclarer ?", panels: ["reserve", "reserveEntry", "retirement", "retirementEntry", "taxIncome", "taxChecks"] },
+      { id: "perso", label: "Réserve, retraite, impôts", question: "Ai-je de quoi tenir, quand puis-je partir, et que dois-je déclarer ?", panels: ["reserve", "reserveEntry", "retirement", "retirementEntry", "taxIncome", "taxChecks", ...CRYPTO_PANELS] },
     ],
     status: { health: "/api/health" },
   };

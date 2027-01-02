@@ -164,12 +164,16 @@ def tax_return(group: Group, root: str, records: list[IncomeRecord], fx: FxConve
             "source": TAX_SOURCE, "checked": RULES_CHECKED.isoformat()}
 
 
+def check_person(group: Group, root: str) -> None:
+    """Refuse a company: it files a return of its own."""
+    if next(e.kind for e in group.entities if e.id == root) is not EntityKind.PERSONNE_PHYSIQUE:
+        raise ValueError(f"{root!r} is not a person: name one with --root")
+
+
 def personal_view(p: Personal, group: Group, root: str, snap: Snapshot | None, records: list[IncomeRecord],
                   fx: FxConverter, today: dt.date) -> dict:
     """The three parts, for the root when it is a person; the tax return is the one on last year's income."""
-    kind = next(e.kind for e in group.entities if e.id == root)
-    if kind is not EntityKind.PERSONNE_PHYSIQUE:
-        raise ValueError(f"{root!r} is not a person: name one with --root")
+    check_person(group, root)
     return {"root_id": root, "entered": p.model_dump(mode="json", include=set(FIELDS)),
             "reserve": reserve(p, group, root, snap), "retirement": retirement(p, today),
             "tax_return": tax_return(group, root, records, fx, today.year - 1)}

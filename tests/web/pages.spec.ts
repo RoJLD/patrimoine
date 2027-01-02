@@ -67,13 +67,19 @@ const EXPOSURE = { verb: "exposure", complete: true, unpriced: [], market: { eur
     { id: "all", label: "Tout à la fois", change_eur: -62900, change_of_net: -0.416556, net_worth_after_eur: 88100, by_class: {}, unshocked: [] }],
   volatility: null, vols_missing: ["equity"], limits: [{ kind: "class_max", label: "real_estate", limit: 0.5, actual: 0.746888, breached: true }] };
 
+const CRYPTO = { verb: "crypto-sales", root_id: "alex", source: "F", checked: "2027-01-02",
+  sales: [{ id: "sale_2026_03_01", date: "2026-03-01", label: "", portfolio_eur: 1200, price_eur: 450, fees_eur: 0, net_eur: 450, paid_eur: 1000, used_eur: 0, cost_left_eur: 1000, cost_share_eur: 375, gain_eur: 75, no_purchase: false }],
+  years: [{ year: 2026, sales: 1, total_eur: 450, gain_eur: 75, exempt: false, box: "3AN" }, { year: 2025, sales: 1, total_eur: 300, gain_eur: 20, exempt: true, box: null }],
+  operations: [{ id: "sale_2026_03_01", entity_id: "alex", date: "2026-03-01", kind: "sale", amount_eur: 450, fees_eur: 0, portfolio_eur: 1200, label: "" },
+    { id: "purchase_2026_01_01", entity_id: "alex", date: "2026-01-01", kind: "purchase", amount_eur: 1000, fees_eur: 0, portfolio_eur: null, label: "plateforme" }] };
+
 const TAX = { verb: "tax", as_of: "2026-06-30", latent_tax_eur: 111.6, after_tax_net_worth_eur: 1888.4, unknown_cost_basis: ["BTC"], lines: [
   { label: "Mon PEA", account: "alex_pea", asset_class: "equity", regime: "IR", gain_eur: 600, rate: 0.186, tax_eur: 111.6, notes: ["ouvert avant 2018"], basis: { text: "18,6 %" } },
   { label: "cash", account: null, asset_class: "cash", regime: "IR", gain_eur: 0, rate: 0, tax_eur: 0, notes: [], basis: null }] };
 
 const API: Record<string, unknown> = {
   tax: TAX,
-  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, exposure: EXPOSURE, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT, personal: PERSONAL,
+  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, exposure: EXPOSURE, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT, personal: PERSONAL, "crypto-sales": CRYPTO,
 };
 
 interface Call { url: string; method: string; body?: unknown }
@@ -134,7 +140,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "defi-now", "defi-remove", "defi-settings", "defi-wallet", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "pea-set", "prices-refresh", "property-value", "reserve-set", "retirement-set", "source-set"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "crypto-purchase", "crypto-remove", "crypto-sale", "defi-now", "defi-remove", "defi-settings", "defi-wallet", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "pea-set", "prices-refresh", "property-value", "reserve-set", "retirement-set", "source-set"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
@@ -321,6 +327,26 @@ describe("the reserve, the retirement and the tax return", () => {
     assert.deepEqual(p.retirementEntry?.value, { birth_date: "1990-05-10", quarters: 40 });
     assert.deepEqual(body.reserve({ expenses: "1800,5", months: "" }), { monthly_expenses_eur: 1800.5, reserve_months: null });
     assert.deepEqual(body.retirement({ birth_date: "1990-05-10" }), { birth_date: "1990-05-10", quarters: null, quarters_on: null });
+  });
+});
+
+describe("the crypto sales", () => {
+  it("show each sale by the form's lines and each year with its box", async () => {
+    const rt = runtime({ fetch: api().fetch });
+    const sales = (await rt.call("perso-cryptos-ventes")).out as Record<string, unknown>[];
+    assert.deepEqual(sales, [{ date: "2026-03-01", portefeuille: 1200, prix: 450, frais: 0, paye: 1000, deja: 0, gain: 75, note: "" }]);
+    const years = (await rt.call("perso-cryptos-annees")).out as { case: string }[];
+    assert.equal(years[0]?.case, "3AN");
+    assert.match(years[1]?.case ?? "", /foyer/);
+    assert.match(shape.cryptoSales({ sales: [{ ...CRYPTO.sales[0], no_purchase: true }] })[0].note, /Aucun achat/);
+  });
+
+  it("post a purchase and a sale to the same engine verb, and name what can be removed", () => {
+    assert.deepEqual(body.cryptoPurchase({ date: "2026-01-01", amount: "1000,5" }), { kind: "purchase", date: "2026-01-01", amount_eur: 1000.5 });
+    assert.deepEqual(body.cryptoSale({ date: "2026-03-01", price: 450, portfolio: 1200, label: "x" }),
+      { kind: "sale", date: "2026-03-01", amount_eur: 450, fees_eur: 0, portfolio_eur: 1200, label: "x" });
+    const p = pageSpec({ accounts: ACCOUNTS, crypto: CRYPTO }).panels as Record<string, { schema?: { properties: Record<string, { enum?: string[] }> } }>;
+    assert.deepEqual(p.cryptoRemove?.schema?.properties.id?.enum, ["sale_2026_03_01", "purchase_2026_01_01"]);
   });
 });
 

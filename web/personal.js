@@ -6,7 +6,7 @@ const TAX_CHECK = {
   "bank-statement": ["Relevés des banques et courtiers", "L'imprimé fiscal unique (IFU) de chaque établissement fait foi : comparez-le aux totaux ci-dessus. Un dividende se déclare brut, avant prélèvement. Les intérêts d'un livret A ne se déclarent pas."],
   "securities-sold": ["Titres vendus dans l'année", "Gain net en case 3VG, perte nette en case 3VH. Formulaire 2074 si l'établissement n'a pas tout calculé."],
   "pea-withdrawal": ["Retrait ou clôture d'un PEA", "Seulement s'il y en a eu dans l'année : le montant à reprendre est sur l'IFU."],
-  "crypto-sold": ["Cryptos vendues contre des euros, ou dépensées", "Formulaire 2086, puis case 3AN (gain) ou 3BN (perte). Exonéré si toutes les ventes de l'année font 305 € au plus. Un échange entre cryptos ne compte pas."],
+  "crypto-sold": ["Cryptos vendues contre des euros, ou dépensées", "Formulaire 2086, puis case 3AN (gain) ou 3BN (perte) : la plus-value de chaque vente est calculée plus bas, une fois saisie. Exonéré si toutes les ventes de l'année font 305 € au plus. Un échange entre cryptos ne compte pas."],
   "accounts-abroad": ["Comptes ouverts, utilisés ou clos à l'étranger", "Un formulaire 3916-3916 bis par compte, plateforme crypto comprise, même sans aucune vente. Patrimoine ne sait pas lesquels sont à l'étranger."],
   rents: ["Loyers reçus en nom propre", "Revenus fonciers pour un logement vide ; un logement meublé suit un autre régime."],
 };
