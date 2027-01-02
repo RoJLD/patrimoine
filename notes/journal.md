@@ -135,6 +135,14 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   (wi-patrimoine-cli-snapshot).
 - First start tried in a browser from an empty data home with invented data: owner, account, line, PEA, Bilan.
 
+## 2027-01-02 — The reserve, the retirement and the tax return's list
+
+- Fifth tab « Réserve, retraite, impôts », engine verbs personal and personal-set, file personal.yaml v1; tried in a
+  browser on invented data
+- Rules read on 2027-01-02: the Cnav's circular 2026-07 for the ages and quarters, the 2026 forms for the boxes; to
+  read again when the 2027 forms are out
+- Left: the gain of each crypto sale (form 2086), and the month's expenses taken from Budget instead of typed
+
 ## 2027-01-02 — The crypto-assets and the cash are told too
 
 - wi-patrimoine-avoirs-feed: avoirs.json beside positions.json, read by Valeur contre cours; invented data only.

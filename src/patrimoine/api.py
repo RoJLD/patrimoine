@@ -51,6 +51,8 @@ from .loader import (
 from .loans import load_loans
 from .market import Rates, frozen, price_source, prices_now, rates
 from .model import AssetClass, Group, Liability
+from .personal import FILE as PERSONAL
+from .personal import load_personal, personal_view, set_personal
 from .positions import share
 from .risk import compute_risk
 from .routes import set_route
@@ -221,6 +223,14 @@ def _goals(c: Ctx) -> dict:
     goals = [progress(g, report.net_worth_eur, c.today) for g in load_goals(c.data / "goals.yaml")]
     return {"as_of": meta["as_of"], "complete": meta["complete"], "unpriced": meta["unpriced"], "goals": goals, "savings": savings(),
             "note": "Arithmétique sur tes chiffres : pas une prévision, pas un conseil."}
+
+
+def _personal(c: Ctx) -> dict:
+    """The reserve, the retirement and the tax return's list (``personal``), from the latest snapshot: no price is asked."""
+    snaps = load_snapshots(c.data)
+    view = personal_view(load_personal(c.data / PERSONAL), c.group, c.root, snaps[-1] if snaps else None,
+                         load_income(c.data / "income.yaml"), rates(c.data, c.offline), c.today)
+    return {**view, "note": NOTE}
 
 
 def _body(c: Ctx) -> dict:
@@ -471,17 +481,18 @@ def _defi_read(c: Ctx) -> dict:
 
 
 HANDLERS = {"summary": _summary, "history": _history, "allocation": _allocation, "exposure": _exposure, "loans": _loans,
-            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect, "tax": _tax, "defi": _defi,
+            "income": _income, "goals": _goals, "accounts": _accounts, "collect": _collect, "tax": _tax, "personal": _personal, "defi": _defi,
             "import-read": _import_read, "snapshot-add": _snapshot_add, "snapshot-refresh": _snapshot_refresh,
             "account-add": lambda c: {**add_account(c.data, _body(c)), "note": NOTE},
             "account-set": lambda c: {**set_account(c.data, _body(c), c.today), "note": NOTE},
             "income-add": _income_add, "goal-set": _goal_set, "loan-set": _loan_set, "collect-set": _collect_set,
             "source-set": _source_set, "defi-set": _defi_set, "defi-read": _defi_read,
+            "personal-set": lambda c: {**set_personal(c.data, _body(c), c.today), "note": NOTE},
             "income-remove": lambda c: {**remove_income(c.data, _body(c)), "note": NOTE},
             "goal-remove": lambda c: {**remove_goal(c.data, _body(c)), "note": NOTE},
             "loan-remove": lambda c: {**remove_loan(c.data, _body(c)), "note": NOTE}}
 WRITES = ("import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove",
-          "goal-remove", "loan-remove", "collect-set", "source-set", "defi-set", "defi-read")
+          "goal-remove", "loan-remove", "collect-set", "source-set", "personal-set", "defi-set", "defi-read")
 NO_GROUP = ("defi", "defi-set", "defi-read")   # they read no account: they work before any is entered
 VERBS = tuple(HANDLERS)
 

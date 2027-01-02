@@ -76,7 +76,7 @@ describe("the engine's runner, on a stand-in", () => {
   });
 
   it("knows the engine's verbs, the reads then the writes", () => {
-    assert.deepEqual([...VERBS], ["summary", "history", "allocation", "exposure", "loans", "income", "goals", "accounts", "collect", "tax", "defi", "import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set", "source-set", "defi-set", "defi-read"]);
+    assert.deepEqual([...VERBS], ["summary", "history", "allocation", "exposure", "loans", "income", "goals", "accounts", "collect", "tax", "personal", "defi", "import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set", "source-set", "personal-set", "defi-set", "defi-read"]);
   });
 });
 

@@ -53,6 +53,13 @@ const GOALS = { verb: "goals", goals: [{ id: "g1", label: "Cible", target_net_wo
 const COLLECT = { verb: "collect", mode: "delegated", mapped: 2, by_etl: ["AAPL"], by_app: ["BTC"],
   instruments: [{ name: "AAPL", asset_class: "equity", ref: null }, { name: "BTC", asset_class: "crypto", ref: "binance:BTC/EUR" }, { name: "OLD", asset_class: null, ref: "euronext:PAR.FR0000000001" }], etl: { used: true, why: null, written_at: "2026-06-30T20:00:00Z" } };
 
+const PERSONAL = { verb: "personal", root_id: "alex",
+  entered: { monthly_expenses_eur: 2000, reserve_months: 12, birth_date: "1990-05-10", quarters: 40, quarters_on: null },
+  reserve: { as_of: "2026-06-30", accounts: ["Cash"], cash_eur: 20000, monthly_expenses_eur: 2000, months_covered: 10, target_months: 12, target_eur: 24000, gap_eur: 4000 },
+  retirement: { known: true, reason: null, source: "S", checked: "2027-01-02", legal_age: { years: 64, months: 0 }, legal_on: "2054-05-10", quarters_asked: 172,
+    full_rate_age: 67, full_rate_on: "2057-05-10", quarters: 40, quarters_on: "2026-12-31", quarters_left: 132, quarters_at_legal: 149 },
+  tax_return: { year: 2026, source: "T", checked: "2027-01-02", income: [{ kind: "dividend", total_eur: 45, box: "2DC" }, { kind: "other", total_eur: 5, box: null }],
+    checks: ["bank-statement", "securities-sold", "pea-withdrawal", "crypto-sold", "accounts-abroad", "rents"].map((id) => ({ id, accounts: ["Cash"] })) } };
 const EXPOSURE = { verb: "exposure", complete: true, unpriced: [], market: { eur: 41000, of_gross: 0.170124, of_net: 0.271523 },
   by_class: { equity: 11000, crypto: 30000, fund: 0, cash: 20000, real_estate: 180000 },
   top_lines: [{ instrument: "APPT_A", asset_class: "real_estate", eur: 180000, of_gross: 0.746888 }],
@@ -66,7 +73,7 @@ const TAX = { verb: "tax", as_of: "2026-06-30", latent_tax_eur: 111.6, after_tax
 
 const API: Record<string, unknown> = {
   tax: TAX,
-  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, exposure: EXPOSURE, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT,
+  summary: SUMMARY, history: HISTORY, allocation: ALLOCATION, exposure: EXPOSURE, accounts: ACCOUNTS, loans: LOANS, "loans?schedule=1": LOANS, income: INCOME, goals: GOALS, collect: COLLECT, personal: PERSONAL,
 };
 
 interface Call { url: string; method: string; body?: unknown }
@@ -112,10 +119,10 @@ describe("the page document", () => {
   const DOCS = { accounts: ACCOUNTS, income: INCOME, goals: GOALS, loans: LOANS, collect: COLLECT };
   const spec = pageSpec(DOCS, { today: "2026-07-01" });
 
-  it("has the five tabs, each panel declared once and in a tab", () => {
+  it("has the six tabs, each panel declared once and in a tab", () => {
     const tabs: { id: string; label: string; panels: string[] }[] = spec.tabs;
     assert.deepEqual(tabs.map((t) => t.id), TABS);
-    assert.deepEqual(tabs.map((t) => t.label), ["Bilan", "Risque", "Comptes", "Immobilier", "Revenus et objectifs"]);
+    assert.deepEqual(tabs.map((t) => t.label), ["Bilan", "Risque", "Comptes", "Immobilier", "Revenus et objectifs", "Réserve, retraite, impôts"]);
     const placed = tabs.flatMap((t) => t.panels);
     assert.deepEqual([...placed].sort(), Object.keys(spec.panels).sort());
     assert.equal(new Set(placed).size, placed.length);
@@ -127,7 +134,7 @@ describe("the page document", () => {
       if (p.kind === "form") assert.ok(VERBS.writes.includes(p.submit?.verb ?? ""), name);
       else if (p.kind !== "markdown") assert.ok(VERBS.reads.includes(p.rows?.verb ?? ""), name);
     }
-    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "pea-set", "prices-refresh", "property-value", "source-set"]);
+    assert.deepEqual([...VERBS.writes].sort(), ["account-add", "account-line", "account-start", "collect-set", "goal-remove", "goal-set", "import-save", "income-add", "income-remove", "loan-remove", "loan-set", "pea-set", "prices-refresh", "property-value", "reserve-set", "retirement-set", "source-set"]);
   });
 
   it("offers the group's accounts and entities in the forms, real-estate accounts for a property", () => {
@@ -281,6 +288,39 @@ describe("the runtime's reads", () => {
     await rt.call("bilan-entities");
     assert.equal(calls.filter((c) => c.url === "/api/summary").length, 2);
     assert.deepEqual(await rt.call("trade"), { ok: false, err: "verbe inconnu : trade" });
+  });
+});
+
+describe("the reserve, the retirement and the tax return", () => {
+  const rt = runtime({ fetch: api().fetch });
+  const out = async (verb: string) => (await rt.call(verb)).out as { sujet: string; valeur: string; quoi: string }[];
+
+  it("say the engine's figures in words, and what is still to enter", async () => {
+    const reserve = await out("perso-reserve");
+    assert.equal(reserve.find((r) => r.sujet === "Mois couverts")?.valeur, "10");
+    assert.match(reserve.at(-1)?.valeur ?? "", /^il manque 4\s000 €$/);
+    const blank = { ...PERSONAL.reserve, cash_eur: null, as_of: null, monthly_expenses_eur: null, months_covered: null, target_eur: null, gap_eur: null };
+    assert.equal(shape.reserve({ reserve: blank }).length, 3);
+    assert.match(shape.reserve({ reserve: { ...PERSONAL.reserve, gap_eur: -500 } }).at(-1).valeur, /^atteinte, 500 € au-delà$/);
+    const retirement = await out("perso-retraite");
+    assert.equal(retirement[0]?.valeur, "64 ans, le 10/05/2054");
+    assert.equal(retirement.at(-1)?.valeur, "149 trimestres");
+    assert.match(shape.retirement({ retirement: { known: false, reason: "no-birth-date" } })[0].valeur, /date de naissance/);
+  });
+
+  it("name each income's box and explain every check the engine gives", async () => {
+    assert.deepEqual(await out("perso-revenus"), [{ type: "Dividendes", eur: 45, case: "2DC" }, { type: "Autres", eur: 5, case: "selon le cas" }]);
+    const checks = await out("perso-declaration");
+    assert.equal(checks.length, 6);
+    assert.ok(checks.every((c) => c.quoi.length > 20));
+  });
+
+  it("fill the forms with what is kept, and clear a field left empty", () => {
+    const p = pageSpec({ accounts: ACCOUNTS, personal: PERSONAL }).panels as Record<string, { value?: Record<string, unknown> }>;
+    assert.deepEqual(p.reserveEntry?.value, { expenses: 2000, months: 12 });
+    assert.deepEqual(p.retirementEntry?.value, { birth_date: "1990-05-10", quarters: 40 });
+    assert.deepEqual(body.reserve({ expenses: "1800,5", months: "" }), { monthly_expenses_eur: 1800.5, reserve_months: null });
+    assert.deepEqual(body.retirement({ birth_date: "1990-05-10" }), { birth_date: "1990-05-10", quarters: null, quarters_on: null });
   });
 });
 
