@@ -1,5 +1,5 @@
-// Patrimoine's four pages (wi-patrimoine-pages; spec-patrimoine-app-v1 §2, §4): one hubui.page/v1 document (the hub
-// kit's declarative page, ui/page.js) with four tabs, Bilan, Comptes, Immobilier, Revenus et objectifs, and the
+// Patrimoine's pages (wi-patrimoine-pages; spec-patrimoine-app-v1 §2, §4): one hubui.page/v1 document (the hub
+// kit's declarative page, ui/page.js) with five tabs, Bilan, Comptes, Immobilier, Revenus et objectifs, Réserve, retraite, impôts, and the
 // runtime its panels call (rt.call(verb, args)). Each of the runtime's verbs reads or writes the app's API
 // (/api/<engine verb>) and reshapes the engine's answer into the rows a panel draws: labels in French, a weight as a
 // percentage, a long table for a chart. No figure is computed here: every amount is the engine's.
@@ -23,12 +23,24 @@ export const LABELS = {
     ahead: "le fichier de l'ETL est daté du futur", "newer-format": "le fichier de l'ETL est d'un format plus récent", invalid: "le fichier de l'ETL est illisible",
   },
   from: { snapshot: "instantané", "group.yaml": "positions du groupe, prix du jour" },
+  // what the tax return calls for (the engine's checks): the forms of 2026, never what someone should do
+  tax_check: {
+    "bank-statement": ["Relevés des banques et courtiers", "L'imprimé fiscal unique (IFU) de chaque établissement fait foi : comparez-le aux totaux ci-dessus. Un dividende se déclare brut, avant prélèvement. Les intérêts d'un livret A ne se déclarent pas."],
+    "securities-sold": ["Titres vendus dans l'année", "Gain net en case 3VG, perte nette en case 3VH. Formulaire 2074 si l'établissement n'a pas tout calculé."],
+    "pea-withdrawal": ["Retrait ou clôture d'un PEA", "Seulement s'il y en a eu dans l'année : le montant à reprendre est sur l'IFU."],
+    "crypto-sold": ["Cryptos vendues contre des euros, ou dépensées", "Formulaire 2086, puis case 3AN (gain) ou 3BN (perte). Exonéré si toutes les ventes de l'année font 305 € au plus. Un échange entre cryptos ne compte pas."],
+    "accounts-abroad": ["Comptes ouverts, utilisés ou clos à l'étranger", "Un formulaire 3916-3916 bis par compte, plateforme crypto comprise, même sans aucune vente. Patrimoine ne sait pas lesquels sont à l'étranger."],
+    rents: ["Loyers reçus en nom propre", "Revenus fonciers pour un logement vide ; un logement meublé suit un autre régime."],
+  },
 };
 
 // The accounts the forms add (a loan has a form of its own).
 const ACCOUNT_KINDS = ["bank", "pea", "cto", "crypto_wallet", "real_estate"];
 const INCOME_KINDS = ["dividend", "rent", "interest", "other"];
 const EUR = { num: true, unit: "€", digits: 0 };
+const euros = (v) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} €`;
+const fr = (v) => v.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+const day = (iso) => iso.split("-").reverse().join("/");
 const PCT = { num: true, unit: "%", digits: 1 };
 
 function label(map, key) {
@@ -223,12 +235,52 @@ export const shape = {
       taux_mensuel: g.monthly_rate === null || g.monthly_rate === undefined ? null : Math.round(g.monthly_rate * 100000) / 1000,
     }));
   },
+  // Réserve: the cash at hand in months of expenses, and the gap to the number of months the owner chose.
+  reserve(doc) {
+    const r = doc.reserve;
+    const rows = [{ sujet: "Comptes comptés", valeur: r.accounts.join(", ") || "aucun compte bancaire à votre nom" }];
+    rows.push({ sujet: "Liquidités sur ces comptes", valeur: r.cash_eur === null ? "à saisir dans l'onglet Comptes" : `${euros(r.cash_eur)} au ${day(r.as_of)}` });
+    rows.push({ sujet: "Dépenses d'un mois", valeur: r.monthly_expenses_eur === null ? "à saisir ci-dessous" : euros(r.monthly_expenses_eur) });
+    if (r.months_covered !== null) rows.push({ sujet: "Mois couverts", valeur: fr(r.months_covered) });
+    if (r.target_eur !== null) rows.push({ sujet: "Votre cible", valeur: `${fr(r.target_months)} mois, soit ${euros(r.target_eur)}` });
+    if (r.gap_eur !== null) rows.push({ sujet: "Écart à la cible", valeur: r.gap_eur > 0 ? `il manque ${euros(r.gap_eur)}` : `atteinte, ${euros(-r.gap_eur)} au-delà` });
+    return rows;
+  },
+  // Retraite: the legal age, the quarters asked and left. Dates by today's rules, never an amount.
+  retirement(doc) {
+    const r = doc.retirement;
+    if (!r.known) return [{ sujet: "Âge légal", valeur: r.reason === "no-birth-date" ? "saisissez votre date de naissance ci-dessous" : "génération non couverte ici (né avant septembre 1961)" }];
+    const age = `${r.legal_age.years} ans${r.legal_age.months ? ` et ${r.legal_age.months} mois` : ""}`;
+    const rows = [
+      { sujet: "Âge légal", valeur: `${age}, le ${day(r.legal_on)}` },
+      { sujet: "Taux plein sans condition de trimestres", valeur: `${r.full_rate_age} ans, le ${day(r.full_rate_on)}` },
+      { sujet: "Trimestres demandés", valeur: String(r.quarters_asked) },
+    ];
+    if (r.quarters === null) rows.push({ sujet: "Trimestres validés", valeur: "à saisir ci-dessous" });
+    else rows.push({ sujet: "Trimestres validés", valeur: `${r.quarters} au ${day(r.quarters_on)}, il en reste ${r.quarters_left}` },
+      { sujet: "À l'âge légal, avec quatre trimestres par an", valeur: `${r.quarters_at_legal} trimestres` });
+    return rows;
+  },
+  // Impôts: the income entered for the year with its box, then what to look for, account by account.
+  taxIncome(doc) {
+    return doc.tax_return.income.map((i) => ({ type: label(LABELS.income_kind, i.kind), eur: i.total_eur, case: i.box || "selon le cas" }));
+  },
+  taxChecks(doc) {
+    return doc.tax_return.checks.map((c) => {
+      const [sujet, quoi] = LABELS.tax_check[c.id] || [c.id, ""];
+      return { sujet, quoi, comptes: c.accounts.join(", ") };
+    });
+  },
 };
 
 // ---------------------------------------------------------------- the bodies each form posts (form data in, engine body out)
 
 function money(v) {
   return typeof v === "number" ? v : Number(String(v).replace(",", "."));
+}
+
+function orNull(v, read = (x) => x) {
+  return v === undefined || v === null || v === "" ? null : read(v);
 }
 
 export const body = {
@@ -279,6 +331,13 @@ export const body = {
   },
   collect(d) {
     return { mode: d.mode };
+  },
+  // The form is filled with what is kept, so a field left empty is one the owner emptied: null clears it.
+  reserve(d) {
+    return { monthly_expenses_eur: orNull(d.expenses, money), reserve_months: orNull(d.months, money) };
+  },
+  retirement(d) {
+    return { birth_date: orNull(d.birth_date), quarters: orNull(d.quarters, money), quarters_on: orNull(d.quarters_on) };
   },
   // An instrument's source: the engine checks the code and completes it (BTC is asked as BTC/EUR).
   source(d) {
@@ -343,6 +402,10 @@ const READS = {
   "revenus-months": [["income"], (d) => shape.incomeMonths(d)],
   "revenus-records": [["income", "accounts"], (d, a) => shape.incomeRecords(d, Object.fromEntries((a.entities || []).map((e) => [e.id, e.name])))],
   "objectifs-list": [["goals"], (d) => shape.goals(d)],
+  "perso-reserve": [["personal"], (d) => shape.reserve(d)],
+  "perso-retraite": [["personal"], (d) => shape.retirement(d)],
+  "perso-revenus": [["personal"], (d) => shape.taxIncome(d)],
+  "perso-declaration": [["personal"], (d) => shape.taxChecks(d)],
 };
 
 // What each write verb posts: the engine's verb and the body built from the form's data.
@@ -358,6 +421,8 @@ const WRITES = {
   "goal-set": ["goal-set", body.goal],
   "collect-set": ["collect-set", body.collect],
   "source-set": ["source-set", body.source],
+  "reserve-set": ["personal-set", body.reserve],
+  "retirement-set": ["personal-set", body.retirement],
   "income-remove": ["income-remove", body.incomeRecord],
   "goal-remove": ["goal-remove", body.byId],
   "loan-remove": ["loan-remove", body.byId],
@@ -485,7 +550,7 @@ function startSpec() {
 }
 
 // The page from the engine's answers the forms choose from: docs.accounts (the entities and accounts), docs.income
-// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), each null when it could not be read. `problem` is the
+// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), docs.personal (what its forms are filled with), each null when it could not be read. `problem` is the
 // engine's failure when the accounts could not be read: the page then says so and keeps its panels. The page is
 // built again after each write (web/app.js), so these choices follow what was added or removed.
 export function pageSpec(docs, o = {}) {
@@ -723,6 +788,57 @@ export function pageSpec(docs, o = {}) {
     "Retire le prêt de loans.yaml. Les instantanés qui ont figé ce passif le gardent ; les autres ne le comptent plus.");
   panels.goalRemove = removal("Supprimer un objectif", "id", goalEnum, "goal-remove", "Retire l'objectif de goals.yaml.");
 
+  // ---- Réserve, retraite, impôts: computed on the owner's figures; neither a number of months nor a date is advised
+  const mine = docs && docs.personal ? docs.personal : null;
+  const kept = mine ? Object.fromEntries(Object.entries(mine.entered).filter(([, v]) => v !== null)) : {};
+  const filled = (pairs) => Object.fromEntries(pairs.filter(([, v]) => v !== undefined));
+  const FACTS = [{ key: "sujet", title: "Quoi" }, { key: "valeur", title: "Valeur" }];
+  const sourced = (part) => (mine ? ` Source : ${mine[part].source}, lue le ${day(mine[part].checked)}.` : "");
+  panels.reserve = {
+    title: "Épargne de précaution", rows: { verb: "perso-reserve" }, columns: FACTS, wide: false,
+    help: "Les liquidités de vos comptes bancaires personnels au dernier instantané, ni PEA, ni titres, ni cryptos.",
+  };
+  panels.reserveEntry = {
+    kind: "form", title: "Mes dépenses et ma cible", submit: { verb: "reserve-set" }, submitLabel: "Enregistrer la réserve", wide: false,
+    schema: {
+      type: "object",
+      properties: {
+        expenses: { type: "number", title: "Dépenses d'un mois (€)", minimum: 1 },
+        months: { type: "number", title: "Mois à couvrir", minimum: 0.5, maximum: 60, description: "Votre choix : l'app n'en propose pas." },
+      },
+    },
+    value: filled([["expenses", kept.monthly_expenses_eur], ["months", kept.reserve_months]]),
+  };
+  panels.retirement = {
+    title: "Retraite", rows: { verb: "perso-retraite" }, columns: FACTS, wide: false,
+    help: `Cas général, aux règles d'aujourd'hui, qui peuvent changer ; ni carrière longue, ni régime spécial, ni montant.${sourced("retirement")}`,
+  };
+  panels.retirementEntry = {
+    kind: "form", title: "Ma carrière", submit: { verb: "retirement-set" }, submitLabel: "Enregistrer la carrière", wide: false,
+    schema: {
+      type: "object",
+      properties: {
+        birth_date: { type: "string", format: "date", title: "Date de naissance" },
+        quarters: { type: "integer", title: "Trimestres validés", minimum: 0, maximum: 300, description: "Sur votre relevé de carrière, info-retraite.fr." },
+        quarters_on: { type: "string", format: "date", title: "Relevé du" },
+      },
+    },
+    value: filled([["birth_date", kept.birth_date], ["quarters", kept.quarters], ["quarters_on", kept.quarters_on]]),
+  };
+  const year = mine ? ` ${mine.tax_return.year}` : "";
+  panels.taxIncome = {
+    title: `Déclaration : revenus${year} saisis`, rows: { verb: "perso-revenus" }, wide: false,
+    columns: [{ key: "type", title: "Type" }, { key: "eur", title: "Total", ...EUR, digits: 2 }, { key: "case", title: "Case" }],
+    empty: "Aucun revenu saisi pour cette année à votre nom (onglet Revenus et objectifs).",
+    help: "Seulement ce que vous avez reçu en nom propre : une société fait sa propre déclaration, et le salaire n'est pas ici.",
+  };
+  panels.taxChecks = {
+    title: "Déclaration : à vérifier", rows: { verb: "perso-declaration" }, wide: true,
+    columns: [{ key: "sujet", title: "Sujet" }, { key: "quoi", title: "Ce que demande la déclaration" }, { key: "comptes", title: "Comptes concernés" }],
+    empty: "Aucun compte à votre nom.",
+    help: `Une liste à relire, rien n'est envoyé : vous déclarez vous-même sur impots.gouv.fr. À revoir à la parution des formulaires de l'année.${sourced("tax_return")}`,
+  };
+
   panels.accountEntry = accountForm("Ajouter un compte", "entity_id", entityField, entities.labels, "account-add", "Ajouter le compte", {
     wide: false,
     help: "Pour saisir ce qu'il contient, choisissez-le ensuite dans « Saisir une ligne de compte ».",
@@ -795,9 +911,10 @@ export function pageSpec(docs, o = {}) {
       { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
+      { id: "perso", label: "Réserve, retraite, impôts", question: "Ai-je de quoi tenir, quand puis-je partir, et que dois-je déclarer ?", panels: ["reserve", "reserveEntry", "retirement", "retirementEntry", "taxIncome", "taxChecks"] },
     ],
     status: { health: "/api/health" },
   };
 }
 
-export const TABS = ["bilan", "comptes", "immobilier", "revenus"];
+export const TABS = ["bilan", "comptes", "immobilier", "revenus", "perso"];

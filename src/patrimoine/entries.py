@@ -70,7 +70,7 @@ def _upsert(items: list, entry: dict) -> tuple[list, bool]:
 def is_fresh(data: Path) -> bool:
     """Whether nothing was entered in ``data`` yet. Entries without their ``group.yaml`` are a file lost or a wrong
     folder, never a first start: a new group would hide them."""
-    if any((data / f"{n}.yaml").exists() for n in ("group", "loans", "income", "goals")):
+    if any((data / f"{n}.yaml").exists() for n in ("group", "loans", "income", "goals", "personal")):
         return False
     return not any((data / FOLDER).glob("*.yaml"))
 

@@ -6,6 +6,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- A fifth tab, « Réserve, retraite, impôts » (`wi-patrimoine-personal`, engine verbs `personal` and `personal-set`, file `personal.yaml`
+  v1): the cash at hand in months of expenses against the target you choose; the legal age and the quarters left, by the rules read on
+  2027-01-02; the income entered last year with its tax box, and the forms your accounts may call for. It files nothing and advises
+  nothing. The boxes are those of the 2026 forms: to be read again when the 2027 ones are out.
 - The page says that a new version is out, with what is new and « Mettre à jour et relancer », when the app is not linked to the hub.
 - « Importer un relevé » on the Comptes page (`wi-patrimoine-imports`, engine verb `import-read`, `POST /api/import-read`): a bank's or a
   broker's OFX or CSV file, reviewed line by line, then merged into the day's snapshot. Nothing is written before that, and the
