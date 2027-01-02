@@ -128,3 +128,11 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - patrimoine tax reads the latest snapshot; the other commands still read group.yaml alone
   (wi-patrimoine-cli-snapshot).
 - First start tried in a browser from an empty data home with invented data: owner, account, line, PEA, Bilan.
+
+## 2027-01-02 — The crypto-assets and the cash are told too
+
+- wi-patrimoine-avoirs-feed: avoirs.json beside positions.json, read by Valeur contre cours; invented data only.
+
+## 2027-01-02 — The budget's months beside the goals
+
+- wi-patrimoine-budget-savings: budget/mois v1 is read, never copied nor added to income.yaml; invented data only.

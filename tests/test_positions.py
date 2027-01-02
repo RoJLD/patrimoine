@@ -10,7 +10,8 @@ from pathlib import Path
 import pytest
 
 from patrimoine.api import run
-from patrimoine.positions import FILE
+from patrimoine.loader import load_group
+from patrimoine.positions import FILE, HOLDINGS_FILE, share
 
 FIXTURES = Path(__file__).parent / "fixtures"
 DAY = dt.date(2026, 6, 30)
@@ -99,3 +100,49 @@ def test_another_data_folder_never_replaces_the_owners_positions(data, hub, tmp_
     monkeypatch.setenv("PATRIMOINE_DATA", str(tmp_path / "home"))
     call("accounts", data)
     assert list(hub.iterdir()) == []
+
+
+def told(hub):
+    return json.loads((hub / HOLDINGS_FILE).read_text(encoding="utf-8"))
+
+
+def test_the_crypto_and_the_securities_accounts_cash_are_told_and_no_bank_balance(data, hub):
+    merge(data, "alex_pea", "EUR", 50.0, asset_class="cash", price=1.0)
+    merge(data, "alex_crypto", "BTC", 0.5, asset_class="crypto", price=40000.0, cost_basis=10000.0)
+    merge(data, "alex_crypto", "EURO", 20.0, asset_class="cash", price=1.0)
+    doc = told(hub)
+    assert (doc["v"], doc["topic"], doc["owner"], doc["covers"]) == (1, "patrimoine/avoirs", "patrimoine", ["cash", "crypto"])
+    assert doc["records"] == [   # the bank's 20 000 € are not there
+        {"kind": "cash", "account_kind": "pea", "amount": 50.0, "currency": "EUR"},
+        {"kind": "crypto", "instrument": "BTC", "quantity": 0.5, "currency": "EUR", "price": 40000.0, "price_date": "2026-06-30",
+         "unit_cost": 20000.0},
+        {"kind": "crypto", "instrument": "EURO", "quantity": 20.0, "currency": "EUR", "price": 1.0, "price_date": "2026-06-30"}]
+    assert {r["instrument"] for r in records(hub)} == {"CW8", "AAPL"}
+
+
+def test_a_part_never_entered_is_not_covered_and_one_sold_stays_covered(data, hub):
+    only = {"merge": False, "lines": [{"account_id": "alex_pea", "instrument": "CW8", "quantity": 1, "asset_class": "equity", "price": 10}]}
+    call("snapshot-add", data, only)
+    assert not (hub / HOLDINGS_FILE).exists()
+    day = dt.date(2026, 7, 1)
+    coin = {"account_id": "alex_crypto", "instrument": "BTC", "quantity": 1, "asset_class": "crypto", "price": 10}
+    call("snapshot-add", data, {"merge": True, "lines": [coin]})
+    assert told(hub)["covers"] == ["crypto"]
+    sold = {"merge": True, "date": day.isoformat(), "lines": [{**coin, "quantity": 0}]}
+    run("snapshot-add", data, offline=True, today=day, stdin=io.StringIO(json.dumps(sold)))
+    assert (told(hub)["covers"], told(hub)["records"]) == (["crypto"], [])
+
+
+def test_a_missing_rate_leaves_the_last_file(data, hub):
+    merge(data, "alex_crypto", "BTC", 0.5, asset_class="crypto", price=10.0)
+    before = told(hub)
+    snap = next((data / "snapshots").glob("*.yaml"))
+    snap.write_text(snap.read_text(encoding="utf-8").replace("price: 10.0\n  currency: EUR", "price: 10.0\n  currency: XXX"), encoding="utf-8")
+    assert "XXX" in snap.read_text(encoding="utf-8")
+    share(data, load_group(data / "group.yaml"))
+    assert told(hub) == before
+
+
+def test_a_stablecoin_is_told_among_the_cryptos(data, hub):
+    merge(data, "alex_crypto", "USDC", 100.0, asset_class="stablecoin", price=0.9)
+    assert [(r["kind"], r["instrument"]) for r in told(hub)["records"] if r["instrument"] == "USDC"] == [("crypto", "USDC")]

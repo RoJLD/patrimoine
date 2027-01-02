@@ -413,3 +413,20 @@ fact takes the higher rate and is said.
 - Leaves open: the lower levies on gains made before 2018, the exempt early withdrawals, a PEA-PME sharing its ceiling
 
 **Revisit if.** a finance law changes the rates or the five years
+
+## 2027-01-02 — The crypto-assets and the cash are told in a second file, which names the parts it covers
+
+**Context.** positions.json v1 says it holds shares alone, and its readers refuse any other kind of account.
+
+**Decision.** avoirs.json v1, beside it, holds the crypto-assets and the cash of the CTO and PEA accounts, in euros at
+the latest snapshot's frozen prices and rates; covers names the parts ever entered; a bank's balance is never told.
+
+**Scope.** avoirs.json v1, its records and covers, up to version 1
+
+**Why.** A second file leaves every reader of the first working; covers tells an app apart a part sold and a part
+never entered.
+
+**Target compatibility.**
+- Leaves open: other assets, the payments, one wallet apart from another
+
+**Revisit if.** a reader needs the wallets one by one

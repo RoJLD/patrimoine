@@ -227,6 +227,12 @@ describe("the runtime's reads", () => {
       [["BTC", "Absent", null], ["1 USD en euros", "Taux", "2026-06-29"], ["1 SEK en euros", "Taux", "non datée"], ["CW8", "Cours", "2026-06-29"]]);
     assert.deepEqual(shape.prices(SUMMARY), []);
     assert.match(shape.goals({ ...GOALS, complete: false })[0].objectif, /bilan incomplet/);
+    const savings = { problem: null, averaged: ["2026-11"], average_net_eur: 400, average_expenses_eur: 1600,
+      months: [{ month: "2026-12", income: 10, expenses: 5, net: 5, complete: false }, { month: "2026-11", income: 2000, expenses: 1600, net: 400, complete: true }] };
+    assert.equal(shape.goals({ ...GOALS, savings })[0].epargne, 400);
+    assert.deepEqual(shape.savings({ savings }).map((r: { mois: string; epargne: number }) => [r.mois, r.epargne]), [["Moyenne de 1 mois", 400], ["2026-12 (incomplet)", 5], ["2026-11", 400]]);
+    assert.deepEqual(shape.savings({ savings: null }), []);
+    assert.match(shape.savings({ savings: { problem: "invalid" } })[0].mois, /illisible/);
   });
 
   it("give each panel its rows from the API's answers, one request per engine verb", async () => {
