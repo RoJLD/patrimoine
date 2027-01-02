@@ -47,6 +47,7 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Changed
 
+- The CI names its actions by their commit, and its token can only read the repo.
 - **The app opens faster** (`wi-patrimoine-fast-open`). Its server keeps the engine loaded instead of starting a Python process for each
   answer, and the Bilan is shown as soon as its own figures are there, without waiting for what the other tabs' forms need. The
   first start asks for nothing more than the accounts.
