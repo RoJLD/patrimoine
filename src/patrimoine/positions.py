@@ -1,11 +1,12 @@
 """What is held in shares, told to the owner's other apps (wi-patrimoine-vcc-source): Patrimoine is the one source of the
 positions as soon as it is there.
 
-The file is ``patrimoine/shared/personal/patrimoine/positions.json`` in the common folder ``HUB_DATA`` names, the hub
+The file is ``patrimoine/shared/personal/patrimoine/positions.json`` in the folder the owner's apps share, the hub
 kit's feed format 1 (docs/formats.md). It stays on this computer, readable by its owner alone, and holds the shares of
 the securities accounts and nothing else: no account name, no owner, no value. A second file beside it, ``avoirs.json``
 (wi-patrimoine-avoirs-feed), holds the crypto-assets and the cash waiting in the securities accounts, never a bank's
-balance. Without that folder nothing is written, and Patrimoine works the same.
+balance. Each file is an exchange of its own, written only while the owner allows it (``links``, asked before each
+write); without a yes nothing is written, and Patrimoine works the same.
 """
 
 from __future__ import annotations
@@ -14,8 +15,9 @@ import datetime as dt
 import json
 from pathlib import Path
 
-from .collect import common_root, wanted
+from .collect import wanted
 from .datahome import data_home, write_atomic
+from .links import linked_root
 from .loader import SourceRoutes, load_sources
 from .model import AccountKind, AssetClass, Group
 from .snapshots import Snapshot, load_snapshots
@@ -25,6 +27,7 @@ TOPIC = "patrimoine/positions"
 FILE = Path("patrimoine") / "shared" / "personal" / f"{TOPIC}.json"
 HOLDINGS_TOPIC = "patrimoine/avoirs"
 HOLDINGS_FILE = Path("patrimoine") / "shared" / "personal" / f"{HOLDINGS_TOPIC}.json"
+READER = "valeur-contre-cours"
 VERSION = 1
 KINDS = (AccountKind.CTO, AccountKind.PEA)
 
@@ -125,23 +128,31 @@ def _share_holdings(root: Path, data: Path, group: Group, now: dt.datetime | Non
         _tell(root / HOLDINGS_FILE, HOLDINGS_TOPIC, {"covers": covers, "records": records}, now)
 
 
+def _allowed(topic: str) -> Path | None:
+    """The folder the exchange goes through, while the owner allows it. A disk not mounted: nothing is made in its place."""
+    root = linked_root("patrimoine", READER, topic)
+    return root if root is not None and root.is_dir() else None
+
+
+def _share_positions(root: Path, data: Path, group: Group, now: dt.datetime | None) -> bool:
+    records, path = share_lines(data, group), root / FILE
+    if not records and not path.exists():
+        return False
+    _tell(path, TOPIC, {"records": records}, now)
+    return True
+
+
 def share(data: Path, group: Group, now: dt.datetime | None = None) -> bool:
-    """Write the files when what is held changed; True when the shares' one is up to date. That one is never made for a
-    first empty list (the other apps would take it for « nothing is held »), but emptied once every share is sold. Only
-    the owner's own data home is told: a folder tried with ``--data`` never replaces it. A folder that refuses fails
-    nothing else."""
+    """Write the files the owner allows when what is held changed; True when the shares' one is up to date. That one is
+    never made for a first empty list (the other apps would take it for « nothing is held »), but emptied once every share
+    is sold. Only the owner's own data home is told: a folder tried with ``--data`` never replaces it. A folder that
+    refuses fails nothing else."""
     if data.resolve() != data_home().resolve():
         return False
-    records = share_lines(data, group)
     try:
-        root = common_root()
-        if root is None or not root.is_dir():   # a disk not mounted: nothing is made in its place
-            return False
-        _share_holdings(root, data, group, now)
-        path = root / FILE
-        if not records and not path.exists():
-            return False
-        _tell(path, TOPIC, {"records": records}, now)
+        holdings_root, positions_root = _allowed(HOLDINGS_TOPIC), _allowed(TOPIC)
+        if holdings_root is not None:
+            _share_holdings(holdings_root, data, group, now)
+        return positions_root is not None and _share_positions(positions_root, data, group, now)
     except (OSError, ValueError):
         return False
-    return True

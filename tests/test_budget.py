@@ -8,8 +8,8 @@ from patrimoine.budget import FILE, savings
 
 
 @pytest.fixture
-def hub(tmp_path, monkeypatch):
-    monkeypatch.setenv("HUB_DATA", str(tmp_path))
+def hub(tmp_path, allow):
+    allow(tmp_path, ("budget", "patrimoine", "budget/mois"))
     return tmp_path
 
 
@@ -24,9 +24,16 @@ def put(hub, *records, **kw):
                                 "written_at": "2027-01-02T08:00:00Z", "records": list(records), **kw}), encoding="utf-8")
 
 
-def test_nothing_without_the_budget_app(hub, monkeypatch):
+def test_nothing_without_the_budget_app(hub):
     assert savings() is None
-    monkeypatch.delenv("HUB_DATA")
+
+
+def test_nothing_is_read_without_a_yes(hub, brain_home, allow):
+    put(hub, month("2026-11", 100))
+    assert savings()["average_net_eur"] == 100.0
+    allow(hub, ("budget", "patrimoine", "budget/mois"), allowed=False)
+    assert savings() is None
+    (brain_home / "app-links.json").unlink()
     assert savings() is None
 
 

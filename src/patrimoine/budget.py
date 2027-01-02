@@ -1,9 +1,10 @@
 """What is saved each month, as the owner's budget app says it (wi-patrimoine-budget-savings).
 
-The budget app writes ``budget/shared/personal/budget/mois.json`` in the common folder ``HUB_DATA`` names, the hub kit's
+The budget app writes ``budget/shared/personal/budget/mois.json`` in the folder the owner's apps share, the hub kit's
 feed format 1: one record per month and compartment, in euros, transfers between the owner's own accounts left out
 (docs/formats.md). The personal compartment alone is read here: a business's money is not the household's savings. The
-file is read only, copied nowhere, and never added to ``income.yaml``. Without it nothing changes.
+file is read only while the owner allows it (``links``, asked before each reading), copied nowhere, and never added to
+``income.yaml``. Without it nothing changes.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import math
 import re
 from pathlib import Path
 
-from .collect import common_root
+from .links import linked_root
 
 TOPIC = "budget/mois"
 FILE = Path("budget") / "shared" / "personal" / f"{TOPIC}.json"
@@ -53,11 +54,8 @@ def _records(path: Path) -> tuple[list[dict], str | None]:
 
 def savings() -> dict | None:
     """The personal months, newest first, and the averages of the last complete ones; None when the budget app is not
-    there. ``problem`` says why its file is not used."""
-    try:
-        root = common_root()
-    except ValueError:
-        return None
+    there or the owner did not allow it. ``problem`` says why its file is not used."""
+    root = linked_root("budget", "patrimoine", TOPIC)
     if root is None or not (root / FILE).exists():
         return None
     records, problem = _records(root / FILE)

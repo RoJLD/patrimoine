@@ -1,0 +1,5 @@
+- {id: wi-patrimoine-app-links, type: WorkItem, status: done,
+   title: "Each exchange with another app waits for the owner's yes, kept with the apps' settings",
+   props: {priority: P1, priority_reason: "the owner, 2027-01-02: every exchange between apps asks first",
+           theme: data, created: "2027-01-02", size_reason: "three exchanges, the engine, the server and the page",
+           size: M, pr: "patrimoine #42", done: "2027-01-02"}}

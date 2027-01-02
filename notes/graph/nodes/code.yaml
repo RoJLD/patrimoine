@@ -49,3 +49,7 @@
    title: src/patrimoine/personal.py}
 - {id: "code:patrimoine:src/patrimoine/budget.py", type: CodeRef, status: active,
    title: src/patrimoine/budget.py}
+- {id: "code:patrimoine:src/patrimoine/links.py", type: CodeRef, status: active,
+   title: src/patrimoine/links.py}
+- {id: "code:patrimoine:src/server/links.ts", type: CodeRef, status: active,
+   title: src/server/links.ts}
