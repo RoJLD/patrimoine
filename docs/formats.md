@@ -18,6 +18,7 @@ format, listed below with its version. The rule is tolerant readers, strict writ
 | income | `<data>/income.yaml` | `v: 1` (`patrimoine.income.IncomeRecord`) | kept on read | refused |
 | goals | `<data>/goals.yaml` | `v: 1` (`patrimoine.income.Goal`) | kept on read | refused |
 | personal | `<data>/personal.yaml` | `v: 1` (`patrimoine.personal.Personal`: `monthly_expenses_eur`, `reserve_months`, `birth_date`, `quarters`, `quarters_on`, each optional) | kept on read and on write | refused, never overwritten |
+| crypto-sales | `<data>/crypto_sales.yaml` | `v: 1` (`patrimoine.crypto_sales.CryptoOperation`: `id`, `entity_id`, `date`, `kind` `purchase` or `sale`, `amount_eur`, and for a sale `portfolio_eur`, `fees_eur`) | kept on read and on write | refused, never overwritten |
 | collect | `<data>/collect.yaml` | `v: 1` (`patrimoine.collect`: `mode`, `own` or `delegated`) | kept on read and on write | refused, never overwritten |
 
 The snapshots, their history and the loans are `wi-patrimoine-history` and `wi-patrimoine-loans`; income and goals

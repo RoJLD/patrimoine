@@ -151,3 +151,10 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
   (app-links.json); HUB_DATA serves for prices alone. Tried in a browser on invented data: nothing written before the
   yes, the file erased after the cut.
 - The kit's commit is the one of its pull request 63, to replace by the merged one before this is merged.
+
+## 2027-01-02 — The gain of each crypto sale
+
+- Form 2086's lines computed from the purchases and sales entered; the 2026 form and its notice's worked example are
+  the reference. A sale's portfolio value is typed, no past price is guessed.
+- The BOFiP and the code's text could not be read from here: the exempt sales' part is counted in the next sales, as
+  the notice's wording suggests.

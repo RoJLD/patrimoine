@@ -18,6 +18,8 @@ from pathlib import Path
 
 import yaml
 
+from .crypto_sales import FILE as CRYPTO_SALES
+from .crypto_sales import CryptoOperation, check_operation
 from .datahome import write_atomic
 from .formats import KNOWN, check_version
 from .income import Goal, IncomeRecord
@@ -70,7 +72,7 @@ def _upsert(items: list, entry: dict) -> tuple[list, bool]:
 def is_fresh(data: Path) -> bool:
     """Whether nothing was entered in ``data`` yet. Entries without their ``group.yaml`` are a file lost or a wrong
     folder, never a first start: a new group would hide them."""
-    if any((data / f"{n}.yaml").exists() for n in ("group", "loans", "income", "goals", "personal")):
+    if any((data / f"{n}.yaml").exists() for n in ("group", "loans", "income", "goals", "personal", "crypto_sales")):
         return False
     return not any((data / FOLDER).glob("*.yaml"))
 
@@ -168,6 +170,20 @@ def add_income(data: Path, group: Group, body: dict) -> dict:
     return {"added": rec.model_dump(mode="json", exclude_none=True), "count": len(items)}
 
 
+def add_crypto_operation(data: Path, group: Group, root: str, body: dict, today: dt.date) -> dict:
+    """Append one purchase or sale of cryptos to ``crypto_sales.yaml``, the root's when the body names no entity; its id
+    is made here."""
+    op = CryptoOperation.model_validate({"entity_id": root, **body, "id": ""})
+    _entity(group, op.entity_id, f"crypto {op.date}")
+    check_operation(op, today)
+    path = data / CRYPTO_SALES
+    raw = _read(path, "crypto-sales")
+    items = list(raw.get("operations") or [])
+    op.id = _new_id(f"{op.kind.value} {op.date}", {str(it.get("id")) for it in items if isinstance(it, dict)})
+    _write(path, "crypto-sales", raw, "operations", [*items, _plain(op)])
+    return {"id": op.id, "count": len(items) + 1}
+
+
 def set_goal(data: Path, body: dict) -> dict:
     """Add the goal to ``goals.yaml``, or replace the one of the same id."""
     goal = Goal.model_validate(body)
@@ -239,6 +255,11 @@ def remove_loan(data: Path, body: dict) -> dict:
     """Remove the loan of the body's ``id`` from ``loans.yaml``; none such: refused. The snapshots already taken keep
     what they froze; the loan's principal left is no longer added to any snapshot's liabilities."""
     return _remove_by_id(data / "loans.yaml", "loans", "loans", body)
+
+
+def remove_crypto_operation(data: Path, body: dict) -> dict:
+    """Remove the purchase or the sale of the body's ``id``; the sales after it are computed again at the next read."""
+    return _remove_by_id(data / CRYPTO_SALES, "crypto-sales", "operations", body)
 
 
 # --- an account's lines merged into a date's snapshot --------------------------------------------------------------

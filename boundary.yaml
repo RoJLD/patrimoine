@@ -38,6 +38,7 @@ rules:
   - {glob: "web/app.js", side: engine, target: "web/", why: "the page's boot, taken from the kit's template as its own (git add -f)"}
   - {glob: "web/import.js", side: engine, target: "web/", why: "the panel that reviews a bank's or a broker's file (wi-patrimoine-imports)"}
   - {glob: "web/pages.js", side: engine, target: "web/", why: "the pages' document and runtime (wi-patrimoine-pages)"}
+  - {glob: "web/crypto.js", side: engine, target: "web/", why: "the panels of the crypto sales (form 2086)"}
   - {glob: "web/personal.js", side: engine, target: "web/", why: "the panels of the reserve, the retirement and the tax return's list"}
   # --- the repo existed before its brain (brain project new, 2026-12-09); public by its owner's choice ---
   - {glob: "LICENSE", side: personal, why: "the licence, its owner's choice"}

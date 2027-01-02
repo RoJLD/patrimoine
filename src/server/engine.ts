@@ -8,11 +8,11 @@ import { fileURLToPath } from "node:url";
 
 // The reads, then the writes (a JSON body on stdin): python -m patrimoine api's VERBS and WRITES, in its order.
 export const VERBS = [
-  "summary", "history", "allocation", "exposure", "loans", "income", "goals", "accounts", "collect", "tax", "personal",
-  "import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set", "source-set", "personal-set",
+  "summary", "history", "allocation", "exposure", "loans", "income", "goals", "accounts", "collect", "tax", "personal", "crypto-sales",
+  "import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set", "source-set", "personal-set", "crypto-add", "crypto-remove",
 ] as const;
 export type Verb = (typeof VERBS)[number];
-export const WRITES: readonly Verb[] = ["import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set", "source-set", "personal-set"];
+export const WRITES: readonly Verb[] = ["import-read", "snapshot-add", "snapshot-refresh", "account-add", "account-set", "income-add", "goal-set", "loan-set", "income-remove", "goal-remove", "loan-remove", "collect-set", "source-set", "personal-set", "crypto-add", "crypto-remove"];
 
 export interface EngineCall {
   verb: Verb;

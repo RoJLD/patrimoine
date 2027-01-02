@@ -14,6 +14,8 @@
 
 # 2026-12-10: feat-patrimoine-app-pages (brain features)
 - {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/pages.js", type: implemented_by}
+- {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/crypto.js", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/crypto_sales.py", type: implemented_by}
 - {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/personal.js", type: implemented_by}
 - {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/app.js", type: implemented_by}
 - {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/index.html", type: implemented_by}
@@ -41,3 +43,6 @@
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/budget.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/links.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/server/links.ts", type: implemented_by}
+
+# 2027-01-02: feat-patrimoine-app-api (brain adr new)
+- {from: feat-patrimoine-app-api, to: adr-2027-01-02-the-gain-of-each-crypto-sale-is-computed-by-the, type: decided_by}

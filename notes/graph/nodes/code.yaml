@@ -15,6 +15,10 @@
    title: src/server/engine.ts}
 - {id: "code:patrimoine:web/pages.js", type: CodeRef, status: active,
    title: web/pages.js}
+- {id: "code:patrimoine:web/crypto.js", type: CodeRef, status: active,
+   title: web/crypto.js}
+- {id: "code:patrimoine:src/patrimoine/crypto_sales.py", type: CodeRef, status: active,
+   title: src/patrimoine/crypto_sales.py}
 - {id: "code:patrimoine:web/personal.js", type: CodeRef, status: active,
    title: web/personal.js}
 - {id: "code:patrimoine:web/app.js", type: CodeRef, status: active,
