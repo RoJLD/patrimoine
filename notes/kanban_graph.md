@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-52 work items: doing 4, todo 4, done 42, dropped 2. Startable now: 3. Cannot proceed: 3.
+52 work items: doing 3, todo 4, done 43, dropped 2. Startable now: 3. Cannot proceed: 3.
 
 ## Startable now
 
@@ -15,7 +15,6 @@
 - [ ] wi-patrimoine-defi-page — The DeFi tab: settings, wallets, positions, and the accounts that already hold the same crypto  ← doing; blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-protocols — Morpho's markets and vaults read from a public address; then the other protocols the owner uses  ← doing; blocked by wi-patrimoine-defi-read [doing]
 - [ ] wi-patrimoine-defi-read — DeFi positions read from a public address, Aave v3 first: amounts, rates, health factor; the engine alone  ← doing
-- [ ] wi-patrimoine-fast-open — The app opens without waiting: the engine kept loaded, the Bilan shown before the other tabs' answers  ← doing
 - [ ] wi-debt-patrimoine — patrimoine up to the standard (brain audit debt): by batches, production first  ← startable
 - [ ] wi-patrimoine-cli-snapshot — consolidate, allocate, risk and propose read group.yaml alone: on what the pages entered (snapshots) they print an empty balance  ← startable
 - [ ] wi-patrimoine-defi-bilan — A DeFi position in the balance sheet, on the owner's choice and counted once; a shock that reaches a liquidation  ← blocked by wi-patrimoine-defi-page [doing]
@@ -38,6 +37,7 @@
 - [x] wi-patrimoine-design — Design the Finary-like app with the owner: scope, data intake, form, what stays private (Phase 2)
 - [x] wi-patrimoine-etl-prices — The grand ETL's prices as the first source, by a setting, the mapped live sources as the fallback (PA-2 follow-up)
 - [x] wi-patrimoine-euronext-closes — Closing prices from Euronext's free trade files, by ISIN, without a key
+- [x] wi-patrimoine-fast-open — The app opens without waiting: the engine kept loaded, the Bilan shown before the other tabs' answers
 - [x] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab
 - [x] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack
 - [x] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation

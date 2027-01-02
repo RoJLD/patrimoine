@@ -1,4 +1,6 @@
-- {id: wi-patrimoine-fast-open, type: WorkItem, status: doing,
+- {id: wi-patrimoine-fast-open, type: WorkItem, status: done,
    title: "The app opens without waiting: the engine kept loaded, the Bilan shown before the other tabs' answers",
    props: {priority: P1, priority_reason: "opening took tens of seconds on the owner's busy computer", theme: app,
-           created: "2027-01-02", size_reason: "the engine's runner and the page's first drawing", size: M}}
+           created: "2027-01-02", size_reason: "the engine's runner and the page's first drawing", size: M,
+           pr: "patrimoine #49",
+           done: "2027-01-02 2027-01-02 The engine kept loaded, the Bilan drawn before the other tabs' answers; tried in a real install on Linux with invented data"}}
