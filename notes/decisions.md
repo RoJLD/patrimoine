@@ -368,6 +368,32 @@ kit would be a large change to review.
 
 **Revisit if.** GitHub's CI needs the kit's files, or app-kit is published as a package
 
+## 2027-01-02 — The whole risk lives in Patrimoine, on declared shocks, and a paper fund is never counted
+
+**Context.** Each tool had its own limits; none added up the shares, the cryptos and the money in a fund. This app's
+brief already plans guardrails and stress tests.
+
+**Decision.** Patrimoine shows it: a read verb and a command, exposure, and the tab Risque. It rests on declared
+shocks, yearly volatilities and correlations (risk_model.yaml), with round default shocks marked as such. A pair without a
+correlation has its risks added up, and a class a shock says nothing of is named. Real money paid into a fund is a line
+of a new asset class, fund: illiquid, taxed by convention as a
+security. A stablecoin has its own class, stablecoin, not shocked as a crypto. A debt is a fixed sum, unless it names the
+asset class it moves with, as ETH borrowed. A fund run on paper is never read nor
+counted.
+
+**Scope.** the asset classes fund and stablecoin in group.yaml and the snapshots (an older version refuses them); the optional key
+asset_class of a liability; the keys correlations
+and scenarios of risk_model.yaml; the command and the verb exposure
+
+**Why.** This app alone holds every asset, at prices already sourced and dated. Value at risk needs price histories
+and belongs to a pricing library: writing it here too would make two of them, and this public repo cannot depend on a
+private one.
+
+**Target compatibility.**
+- Leaves open: value at risk from a published library; the assumptions entered from the page; shocks on currencies and
+  interest rates; a fund's value read from its own tool; the protocol a token is placed in and a collateral's forced sale
+
+**Revisit if.** a fund holds real money and publishes its value, or the default shocks are taken for forecasts
 ## 2027-01-02 — A PEA is taxed as one plan, and its opening day and payments are kept on the account
 
 **Context.** A person's PEA was taxed line by line at the ordinary rate, and nothing recorded when it was opened or

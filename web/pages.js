@@ -1,12 +1,13 @@
 // Patrimoine's pages (wi-patrimoine-pages; spec-patrimoine-app-v1 §2, §4): one hubui.page/v1 document (the hub
-// kit's declarative page, ui/page.js) with five tabs, Bilan, Comptes, Immobilier, Revenus et objectifs, Réserve, retraite, impôts, and the
+// kit's declarative page, ui/page.js) with six tabs, Bilan, Risque, Comptes, Immobilier, Revenus et objectifs, Réserve, retraite, impôts, and the
 // runtime its panels call (rt.call(verb, args)). Each of the runtime's verbs reads or writes the app's API
 // (/api/<engine verb>) and reshapes the engine's answer into the rows a panel draws: labels in French, a weight as a
 // percentage, a long table for a chart. No figure is computed here: every amount is the engine's.
 // A plain ES module with no DOM, so Node's test runner tests it (tests/web/pages.spec.ts) and the page imports it.
+import { personalPanels, personalShape } from "./personal.js";
 
 export const LABELS = {
-  asset_class: { crypto: "Crypto", equity: "Actions", cash: "Liquidités", real_estate: "Immobilier", other: "Autre" },
+  asset_class: { crypto: "Crypto", stablecoin: "Stablecoins", equity: "Actions", cash: "Liquidités", real_estate: "Immobilier", fund: "Fonds", other: "Autre" },
   liquidity: { liquid: "Liquide", illiquid: "Illiquide" },
   account_kind: { cto: "CTO", pea: "PEA", crypto_wallet: "Portefeuille crypto", bank: "Banque", real_estate: "Immobilier", loan: "Prêt" },
   income_kind: { dividend: "Dividendes", rent: "Loyers", interest: "Intérêts", other: "Autres" },
@@ -23,24 +24,12 @@ export const LABELS = {
     ahead: "le fichier de l'ETL est daté du futur", "newer-format": "le fichier de l'ETL est d'un format plus récent", invalid: "le fichier de l'ETL est illisible",
   },
   from: { snapshot: "instantané", "group.yaml": "positions du groupe, prix du jour" },
-  // what the tax return calls for (the engine's checks): the forms of 2026, never what someone should do
-  tax_check: {
-    "bank-statement": ["Relevés des banques et courtiers", "L'imprimé fiscal unique (IFU) de chaque établissement fait foi : comparez-le aux totaux ci-dessus. Un dividende se déclare brut, avant prélèvement. Les intérêts d'un livret A ne se déclarent pas."],
-    "securities-sold": ["Titres vendus dans l'année", "Gain net en case 3VG, perte nette en case 3VH. Formulaire 2074 si l'établissement n'a pas tout calculé."],
-    "pea-withdrawal": ["Retrait ou clôture d'un PEA", "Seulement s'il y en a eu dans l'année : le montant à reprendre est sur l'IFU."],
-    "crypto-sold": ["Cryptos vendues contre des euros, ou dépensées", "Formulaire 2086, puis case 3AN (gain) ou 3BN (perte). Exonéré si toutes les ventes de l'année font 305 € au plus. Un échange entre cryptos ne compte pas."],
-    "accounts-abroad": ["Comptes ouverts, utilisés ou clos à l'étranger", "Un formulaire 3916-3916 bis par compte, plateforme crypto comprise, même sans aucune vente. Patrimoine ne sait pas lesquels sont à l'étranger."],
-    rents: ["Loyers reçus en nom propre", "Revenus fonciers pour un logement vide ; un logement meublé suit un autre régime."],
-  },
 };
 
 // The accounts the forms add (a loan has a form of its own).
 const ACCOUNT_KINDS = ["bank", "pea", "cto", "crypto_wallet", "real_estate"];
 const INCOME_KINDS = ["dividend", "rent", "interest", "other"];
 const EUR = { num: true, unit: "€", digits: 0 };
-const euros = (v) => `${v.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} €`;
-const fr = (v) => v.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
-const day = (iso) => iso.split("-").reverse().join("/");
 const PCT = { num: true, unit: "%", digits: 1 };
 
 function label(map, key) {
@@ -112,6 +101,41 @@ export const shape = {
       cible: pct(d.target_weight),
       ecart_pp: d.drift_pp,
       ecart_eur: d.gap_eur,
+    }));
+  },
+  // Risque: the whole exposure, then what the declared shocks would take.
+  riskStats(doc) {
+    const m = doc.market, vol = doc.volatility;
+    const part = (text) => (doc.complete === false ? `${text} (incomplet)` : text);
+    const worst = (doc.stress || []).reduce((a, s) => (a === null || s.change_eur < a.change_eur ? s : a), null);
+    return [
+      { label: part("Exposé aux marchés"), value: m.eur, unit: "€" },
+      { label: part("Part des actifs"), value: pct(m.of_gross), unit: "%" },
+      ...(worst && worst.change_eur < 0 ? [{ label: part(`Pire choc : ${worst.label}`), value: worst.change_eur, unit: "€" }] : []),
+      vol ? { label: part("Volatilité sur un an"), value: vol.eur, unit: "€" }
+        : { label: "Volatilité sur un an", value: "—", unit: doc.vols_missing.length ? `à déclarer : ${doc.vols_missing.map((k) => label(LABELS.asset_class, k)).join(", ")}` : "" },
+    ];
+  },
+  riskClasses(doc) {
+    const share = doc.volatility ? doc.volatility.contributions : {};
+    const held = doc.by_class || {}, owed = doc.debt_by_class || {};
+    return [...new Set([...Object.keys(held), ...Object.keys(owed)])].map((k) => ({
+      classe: label(LABELS.asset_class, k), eur: held[k] || 0, dette: owed[k] || null, risque: pct(share[k]),
+    }));
+  },
+  riskStress(doc) {
+    return (doc.stress || []).map((s) => ({
+      choc: s.label, eur: s.change_eur, part: pct(s.change_of_net), apres: s.net_worth_after_eur,
+      sans: s.unshocked.map((k) => label(LABELS.asset_class, k)).join(", "),
+    }));
+  },
+  riskLines(doc) {
+    return (doc.top_lines || []).map((l, i) => ({ rang: i + 1, instrument: l.instrument, classe: label(LABELS.asset_class, l.asset_class), eur: l.eur, part: pct(l.of_gross) }));
+  },
+  riskLimits(doc) {
+    return (doc.limits || []).map((l) => ({
+      etat: l.breached ? "Dépassée" : "Respectée", limite: l.kind === "min_liquidity" ? "Liquidité, au moins" : `${label(LABELS.asset_class, l.label)}, au plus`,
+      seuil: pct(l.limit), actuel: pct(l.actual),
     }));
   },
   // The latent tax: its total, then each rate and what it bears on, what was assumed, and the lines it leaves out.
@@ -255,41 +279,10 @@ export const shape = {
       taux_mensuel: g.monthly_rate === null || g.monthly_rate === undefined ? null : Math.round(g.monthly_rate * 100000) / 1000,
     }));
   },
-  // Réserve: the cash at hand in months of expenses, and the gap to the number of months the owner chose.
-  reserve(doc) {
-    const r = doc.reserve;
-    const rows = [{ sujet: "Comptes comptés", valeur: r.accounts.join(", ") || "aucun compte bancaire à votre nom" }];
-    rows.push({ sujet: "Liquidités sur ces comptes", valeur: r.cash_eur === null ? "à saisir dans l'onglet Comptes" : `${euros(r.cash_eur)} au ${day(r.as_of)}` });
-    rows.push({ sujet: "Dépenses d'un mois", valeur: r.monthly_expenses_eur === null ? "à saisir ci-dessous" : euros(r.monthly_expenses_eur) });
-    if (r.months_covered !== null) rows.push({ sujet: "Mois couverts", valeur: fr(r.months_covered) });
-    if (r.target_eur !== null) rows.push({ sujet: "Votre cible", valeur: `${fr(r.target_months)} mois, soit ${euros(r.target_eur)}` });
-    if (r.gap_eur !== null) rows.push({ sujet: "Écart à la cible", valeur: r.gap_eur > 0 ? `il manque ${euros(r.gap_eur)}` : `atteinte, ${euros(-r.gap_eur)} au-delà` });
-    return rows;
-  },
-  // Retraite: the legal age, the quarters asked and left. Dates by today's rules, never an amount.
-  retirement(doc) {
-    const r = doc.retirement;
-    if (!r.known) return [{ sujet: "Âge légal", valeur: r.reason === "no-birth-date" ? "saisissez votre date de naissance ci-dessous" : "génération non couverte ici (né avant septembre 1961)" }];
-    const age = `${r.legal_age.years} ans${r.legal_age.months ? ` et ${r.legal_age.months} mois` : ""}`;
-    const rows = [
-      { sujet: "Âge légal", valeur: `${age}, le ${day(r.legal_on)}` },
-      { sujet: "Taux plein sans condition de trimestres", valeur: `${r.full_rate_age} ans, le ${day(r.full_rate_on)}` },
-      { sujet: "Trimestres demandés", valeur: String(r.quarters_asked) },
-    ];
-    if (r.quarters === null) rows.push({ sujet: "Trimestres validés", valeur: "à saisir ci-dessous" });
-    else rows.push({ sujet: "Trimestres validés", valeur: `${r.quarters} au ${day(r.quarters_on)}, il en reste ${r.quarters_left}` },
-      { sujet: "À l'âge légal, avec quatre trimestres par an", valeur: `${r.quarters_at_legal} trimestres` });
-    return rows;
-  },
-  // Impôts: the income entered for the year with its box, then what to look for, account by account.
+  ...personalShape,
+  // Impôts: the income entered for the year with its box.
   taxIncome(doc) {
     return doc.tax_return.income.map((i) => ({ type: label(LABELS.income_kind, i.kind), eur: i.total_eur, case: i.box || "selon le cas" }));
-  },
-  taxChecks(doc) {
-    return doc.tax_return.checks.map((c) => {
-      const [sujet, quoi] = LABELS.tax_check[c.id] || [c.id, ""];
-      return { sujet, quoi, comptes: c.accounts.join(", ") };
-    });
   },
 };
 
@@ -422,6 +415,11 @@ const READS = {
   "bilan-entities": [["summary"], (s) => shape.entities(s)],
   "bilan-drift": [["allocation"], (a) => shape.drift(a)],
   "bilan-tax": [["tax"], (d) => shape.tax(d)],
+  "risque-stats": [["exposure"], (e) => shape.riskStats(e)],
+  "risque-classes": [["exposure"], (e) => shape.riskClasses(e)],
+  "risque-chocs": [["exposure"], (e) => shape.riskStress(e)],
+  "risque-lignes": [["exposure"], (e) => shape.riskLines(e)],
+  "risque-limites": [["exposure"], (e) => shape.riskLimits(e)],
   "comptes-accounts": [["accounts"], (d) => shape.accounts(d)],
   "comptes-lines": [["accounts"], (d) => shape.lines(d)],
   "comptes-sources": [["collect"], (d) => shape.sources(d)],
@@ -659,6 +657,34 @@ export function pageSpec(docs, o = {}) {
       empty: "Aucune plus-value à estimer : il faut le prix de revient de vos lignes.",
       help: "Un ordre de grandeur de l'impôt si tout était vendu aujourd'hui. Il n'est pas retiré du patrimoine net affiché plus haut. Ni une déclaration, ni un conseil.",
     },
+    // ---- Risque
+    risk: {
+      kind: "stat", title: "Risque global", rows: { verb: "risque-stats" },
+      help: "Actions, cryptos et argent réel placé dans un fonds, additionnés au dernier instantané, moins les dettes qui suivent leur cours. Un fonds simulé sur papier n'est pas compté.",
+    },
+    riskStress: {
+      title: "Si les marchés chutaient", rows: { verb: "risque-chocs" },
+      columns: [{ key: "choc", title: "Choc" }, { key: "eur", title: "Effet", ...EUR }, { key: "part", title: "Part du patrimoine net", ...PCT },
+        { key: "apres", title: "Patrimoine net après", ...EUR }, { key: "sans", title: "Classes non touchées" }],
+      sorts: ["eur", "choc"],
+      empty: "Aucun choc déclaré.",
+      help: "Des chutes supposées, pas prévues. Une dette en euros ne baisse pas ; une dette en crypto suit le marché, une fois déclarée comme telle (asset_class). La vente forcée d'une garantie n'est pas comptée. Pour vos propres chocs : scenarios, dans risk_model.yaml.",
+    },
+    riskClasses: {
+      title: "D'où vient le risque", rows: { verb: "risque-classes" },
+      columns: [{ key: "classe", title: "Classe" }, { key: "eur", title: "Montant", ...EUR }, { key: "dette", title: "Dette qui suit le marché", ...EUR }, { key: "risque", title: "Part du risque", ...PCT }],
+      help: "La part du risque demande une volatilité pour chaque classe détenue (vols, dans risk_model.yaml). Deux classes sans corrélation déclarée voient leurs risques additionnés.",
+    },
+    riskLines: {
+      title: "Plus grosses lignes", rows: { verb: "risque-lignes" },
+      columns: [{ key: "rang", title: "Rang", num: true, digits: 0 }, { key: "instrument", title: "Instrument" }, { key: "classe", title: "Classe" }, { key: "eur", title: "Montant", ...EUR }, { key: "part", title: "Part des actifs", ...PCT }],
+      empty: "Aucune ligne hors liquidités.", help: "Une ligne tenue dans plusieurs comptes est additionnée.",
+    },
+    riskLimits: {
+      title: "Vos limites", rows: { verb: "risque-limites" },
+      columns: [{ key: "etat", title: "État" }, { key: "limite", title: "Limite" }, { key: "seuil", title: "Seuil", ...PCT }, { key: "actuel", title: "Actuel", ...PCT }],
+      empty: "Aucune limite déclarée (limits.yaml dans le dossier de données).",
+    },
     // ---- Comptes
     accounts: {
       title: "Comptes", rows: { verb: "comptes-accounts" },
@@ -833,57 +859,7 @@ export function pageSpec(docs, o = {}) {
     "Retire le prêt de loans.yaml. Les instantanés qui ont figé ce passif le gardent ; les autres ne le comptent plus.");
   panels.goalRemove = removal("Supprimer un objectif", "id", goalEnum, "goal-remove", "Retire l'objectif de goals.yaml.");
 
-  // ---- Réserve, retraite, impôts: computed on the owner's figures; neither a number of months nor a date is advised
-  const mine = docs && docs.personal ? docs.personal : null;
-  const kept = mine ? Object.fromEntries(Object.entries(mine.entered).filter(([, v]) => v !== null)) : {};
-  const filled = (pairs) => Object.fromEntries(pairs.filter(([, v]) => v !== undefined));
-  const N = { key: "n", title: "N°" };
-  const FACTS = [N, { key: "sujet", title: "Quoi" }, { key: "valeur", title: "Valeur" }];
-  const sourced = (part) => (mine ? ` Source : ${mine[part].source}, lue le ${day(mine[part].checked)}.` : "");
-  panels.reserve = {
-    title: "Épargne de précaution", rows: { verb: "perso-reserve" }, columns: FACTS, wide: false,
-    help: "Les liquidités de vos comptes bancaires personnels au dernier instantané, ni PEA, ni titres, ni cryptos.",
-  };
-  panels.reserveEntry = {
-    kind: "form", title: "Mes dépenses et ma cible", submit: { verb: "reserve-set" }, submitLabel: "Enregistrer la réserve", wide: false,
-    schema: {
-      type: "object",
-      properties: {
-        expenses: { type: "number", title: "Dépenses d'un mois (€)", minimum: 1 },
-        months: { type: "number", title: "Mois à couvrir", minimum: 0.5, maximum: 60, description: "Votre choix : l'app n'en propose pas." },
-      },
-    },
-    value: filled([["expenses", kept.monthly_expenses_eur], ["months", kept.reserve_months]]),
-  };
-  panels.retirement = {
-    title: "Retraite", rows: { verb: "perso-retraite" }, columns: FACTS, wide: false,
-    help: `Cas général, aux règles d'aujourd'hui, qui peuvent changer ; ni carrière longue, ni régime spécial, ni montant.${sourced("retirement")}`,
-  };
-  panels.retirementEntry = {
-    kind: "form", title: "Ma carrière", submit: { verb: "retirement-set" }, submitLabel: "Enregistrer la carrière", wide: false,
-    schema: {
-      type: "object",
-      properties: {
-        birth_date: { type: "string", format: "date", title: "Date de naissance" },
-        quarters: { type: "integer", title: "Trimestres validés", minimum: 0, maximum: 300, description: "Sur votre relevé de carrière, info-retraite.fr." },
-        quarters_on: { type: "string", format: "date", title: "Relevé du" },
-      },
-    },
-    value: filled([["birth_date", kept.birth_date], ["quarters", kept.quarters], ["quarters_on", kept.quarters_on]]),
-  };
-  const year = mine ? ` ${mine.tax_return.year}` : "";
-  panels.taxIncome = {
-    title: `Déclaration : revenus${year} saisis`, rows: { verb: "perso-revenus" }, wide: false,
-    columns: [{ key: "type", title: "Type" }, { key: "eur", title: "Total", ...EUR, digits: 2 }, { key: "case", title: "Case" }],
-    empty: "Aucun revenu saisi pour cette année à votre nom (onglet Revenus et objectifs).",
-    help: "Seulement ce que vous avez reçu en nom propre : une société fait sa propre déclaration, et le salaire n'est pas ici.",
-  };
-  panels.taxChecks = {
-    title: "Déclaration : à vérifier", rows: { verb: "perso-declaration" }, wide: true,
-    columns: [N, { key: "sujet", title: "Sujet" }, { key: "quoi", title: "Ce que demande la déclaration" }, { key: "comptes", title: "Comptes concernés" }],
-    empty: "Aucun compte à votre nom.",
-    help: `Une liste à relire, rien n'est envoyé : vous déclarez vous-même sur impots.gouv.fr. À revoir à la parution des formulaires de l'année.${sourced("tax_return")}`,
-  };
+  Object.assign(panels, personalPanels(docs && docs.personal ? docs.personal : null));
 
   panels.accountEntry = accountForm("Ajouter un compte", "entity_id", entityField, entities.labels, "account-add", "Ajouter le compte", {
     wide: false,
@@ -971,6 +947,7 @@ export function pageSpec(docs, o = {}) {
     panels,
     tabs: [
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
+      { id: "risque", label: "Risque", question: "Que perdrais-je si les marchés chutaient ?", panels: ["risk", "riskStress", "riskClasses", "riskLines", "riskLimits"] },
       { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", ...(peas.length ? ["peaEntry"] : []), "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "savings", "goalEntry", "goalRemove"] },
@@ -980,4 +957,4 @@ export function pageSpec(docs, o = {}) {
   };
 }
 
-export const TABS = ["bilan", "comptes", "immobilier", "revenus", "perso"];
+export const TABS = ["bilan", "risque", "comptes", "immobilier", "revenus", "perso"];

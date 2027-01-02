@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-44 work items: doing 3, todo 3, done 36, dropped 2. Startable now: 3. Cannot proceed: 0.
+45 work items: doing 3, todo 3, done 37, dropped 2. Startable now: 3. Cannot proceed: 0.
 
 ## Startable now
 
@@ -36,6 +36,7 @@
 - [x] wi-patrimoine-first-start — A first start from the page: the owner's name and a first account make group.yaml, then an account is added from the Comptes tab
 - [x] wi-patrimoine-fx-auto — Exchange rates read by the app itself: the ECB's reference rates through Aqueduc's embedded readers (or its feed), with their date; fx.yaml stays for a currency they lack
 - [x] wi-patrimoine-gap-wording — optimize and propose worded as gaps to the owner's declared target (PA-7): « écart à ta cible », no « proposition », the tax as an annotation
+- [x] wi-patrimoine-global-risk — The whole risk in one view: shares, cryptos and real money in a fund added up, shocks, volatility, limits
 - [x] wi-patrimoine-history — Net worth over time: dated snapshots with frozen prices (snapshots/<date>.yaml, v: 1) and their consolidated series
 - [x] wi-patrimoine-imports — File imports: a bank CSV or OFX export, a broker statement, parsed into a snapshot reviewed before it is saved
 - [x] wi-patrimoine-income-goals — Income received (dividend, rent, interest) by month and entity, and goals (a net worth by a date: the gap and the implied monthly growth, as arithmetic)

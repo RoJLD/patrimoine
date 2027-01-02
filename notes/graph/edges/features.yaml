@@ -14,6 +14,7 @@
 
 # 2026-12-10: feat-patrimoine-app-pages (brain features)
 - {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/pages.js", type: implemented_by}
+- {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/personal.js", type: implemented_by}
 - {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/app.js", type: implemented_by}
 - {from: feat-patrimoine-app-pages, to: "code:patrimoine:web/index.html", type: implemented_by}
 - {from: feat-patrimoine-app-pages, to: spec-patrimoine-app-v1, type: specified_by}
@@ -28,6 +29,10 @@
 
 # 2026-12-26: feat-patrimoine-app-api (brain features)
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/loader.py", type: implemented_by}
+
+# 2027-01-02: feat-patrimoine-global-risk (brain features)
+- {from: feat-patrimoine-global-risk, to: "code:patrimoine:src/patrimoine/exposure.py", type: implemented_by}
+- {from: wi-patrimoine-global-risk, to: feat-patrimoine-global-risk, type: delivers}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/latent.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/personal.py", type: implemented_by}
 

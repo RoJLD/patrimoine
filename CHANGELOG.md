@@ -6,10 +6,15 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
-- A fifth tab, « Réserve, retraite, impôts » (engine verbs `personal` and `personal-set`, file `personal.yaml`
+- The « Réserve, retraite, impôts » tab (engine verbs `personal` and `personal-set`, file `personal.yaml`
   v1): the cash at hand in months of expenses against the target you choose; the legal age and the quarters left, by the rules read on
   2027-01-02; the income entered last year with its tax box, and the forms your accounts may call for. It files nothing and advises
   nothing. The boxes are those of the 2026 forms: to be read again when the 2027 ones are out.
+- The « Risque » tab, `patrimoine exposure` and the verb `exposure` (`GET /api/exposure`): shares, cryptos and real money in a fund added
+  up, the largest lines, what declared shocks would take from the net worth, the volatility and the limits
+  (`wi-patrimoine-global-risk`). `risk_model.yaml` may hold `correlations` and `scenarios`.
+- A debt may say the asset class it moves with (`asset_class`, as ETH borrowed), and stablecoins have their own class, `stablecoin`.
+- The asset class `fund`, for real money paid into a fund. Counted as illiquid, taxed by convention as a security.
 - « Épargne constatée, selon Budget » on the Revenus et objectifs page (`wi-patrimoine-budget-savings`): the months the budget app
   writes in the common folder, and their average beside what each goal asks per month.
 - The crypto-assets and the cash of the CTO and PEA accounts are told to the other apps too (`wi-patrimoine-avoirs-feed`), in
