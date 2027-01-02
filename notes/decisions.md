@@ -368,6 +368,26 @@ kit would be a large change to review.
 
 **Revisit if.** GitHub's CI needs the kit's files, or app-kit is published as a package
 
+## 2027-01-02 — DeFi positions are read from the protocols themselves, off by default
+
+**Context.** The owner wants to follow DeFi positions, for personal use and read only. An aggregator covers thousands
+of protocols, but needs a key and sees every address. Until now Patrimoine sent out public price references alone.
+
+**Decision.** Patrimoine reads each protocol's contracts through a public node, by public address, with eth_call
+alone. defi.yaml holds the addresses, in the data home; reading is off until turned on, and asks only when defi-read
+is called. The positions stay out of the balance sheet until a rule avoids counting them twice.
+
+**Scope.** the format defi v1; the verbs defi, defi-set and defi-read; the cache cache/defi.json
+
+**Why.** No account, no key and no single service that holds the list of the wallets. The price is one reader to write
+per protocol.
+
+**Target compatibility.**
+- Leaves open: the protocol and chain of a balance sheet line; an aggregator as one more source; the account a wallet
+  belongs to
+
+**Revisit if.** the owner uses more protocols than can be kept up, or public nodes stop answering
+
 ## 2027-01-02 — The whole risk lives in Patrimoine, on declared shocks, and a paper fund is never counted
 
 **Context.** Each tool had its own limits; none added up the shares, the cryptos and the money in a fund. This app's
@@ -394,6 +414,7 @@ private one.
   interest rates; a fund's value read from its own tool; the protocol a token is placed in and a collateral's forced sale
 
 **Revisit if.** a fund holds real money and publishes its value, or the default shocks are taken for forecasts
+
 ## 2027-01-02 — A PEA is taxed as one plan, and its opening day and payments are kept on the account
 
 **Context.** A person's PEA was taxed line by line at the ordinary rate, and nothing recorded when it was opened or

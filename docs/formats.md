@@ -20,6 +20,7 @@ format, listed below with its version. The rule is tolerant readers, strict writ
 | personal | `<data>/personal.yaml` | `v: 1` (`patrimoine.personal.Personal`: `monthly_expenses_eur`, `reserve_months`, `birth_date`, `quarters`, `quarters_on`, each optional) | kept on read and on write | refused, never overwritten |
 | crypto-sales | `<data>/crypto_sales.yaml` | `v: 1` (`patrimoine.crypto_sales.CryptoOperation`: `id`, `entity_id`, `date`, `kind` `purchase` or `sale`, `amount_eur`, and for a sale `portfolio_eur`, `fees_eur`) | kept on read and on write | refused, never overwritten |
 | collect | `<data>/collect.yaml` | `v: 1` (`patrimoine.collect`: `mode`, `own` or `delegated`) | kept on read and on write | refused, never overwritten |
+| defi | `<data>/defi.yaml` | `v: 1` (`patrimoine.defi.config.DefiConfig`) | kept on read and on write | refused, never overwritten |
 
 The snapshots, their history and the loans are `wi-patrimoine-history` and `wi-patrimoine-loans`; income and goals
 `wi-patrimoine-income-goals` (`spec-patrimoine-app-v1` §6), all four merged in #3. `<data>` is the data home (`patrimoine.datahome`): `--data`, else `PATRIMOINE_DATA`, else
@@ -119,3 +120,15 @@ copy of it is kept.
 
 A snapshot's `fx` may have beside it `fx_from` (optional): for each currency, the `source` of its rate and the `date` it is of,
 left out when it is not known (`fx.yaml`). An older snapshot has none and reads as it did.
+
+`defi.yaml` (`defi-set`), readable by its owner alone (Linux and macOS), holds no private key:
+
+```yaml
+v: 1
+enabled: false                 # nothing is asked while it is false
+wallets:
+  - {address: "0x…", label: Exemple, chains: [ethereum, base]}   # also arbitrum, optimism, polygon
+rpc: {ethereum: "https://…"}   # optional: a node of your own, instead of the public one
+```
+
+`<data>/cache/defi.json` keeps the last reading, with its own `v`; another version's is not read. It goes when a wallet is removed.

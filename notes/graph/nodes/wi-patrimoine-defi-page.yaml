@@ -1,0 +1,5 @@
+- {id: wi-patrimoine-defi-page, type: WorkItem, status: todo,
+   title: "The DeFi tab, and the rule that puts a position in the balance sheet without counting it twice; a shock that reaches a liquidation",
+   props: {priority: P2, priority_reason: "the reading has no screen yet", theme: defi,
+           idea: "the owner, 2027-01-02", created: "2027-01-02", size_reason: "one tab, a merge rule, the risk view",
+           size: M}}

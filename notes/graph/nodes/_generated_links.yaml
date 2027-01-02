@@ -4,6 +4,9 @@
    title: "README.md § Backlog and decisions",
    anchor: "README.md#backlog-and-decisions",
    props: {paths: [CLAUDE.md, notes/decisions.md, notes/journal.md, notes/kanban_graph.md]}}
+- {id: "doc:patrimoine:README.md::defi-positions", type: Doc, status: active,
+   title: "README.md § DeFi positions",
+   anchor: "README.md#defi-positions"}
 - {id: "doc:patrimoine:README.md::importing-a-file", type: Doc, status: active,
    title: "README.md § Importing a file",
    anchor: "README.md#importing-a-file"}
@@ -369,9 +372,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 39 test module(s), 360 test(s)",
+   title: "tests/: 40 test module(s), 374 test(s)",
    anchor: "tests#tests",
-   props: {modules: 39, cases: 360}}
+   props: {modules: 40, cases: 374}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -430,6 +433,11 @@
    anchor: "tests/test_crypto_sales.py#tests",
    props: {framework: pytest, cases: 8,
            covers: [src/patrimoine/api.py, src/patrimoine/crypto_sales.py, src/patrimoine/formats.py]}}
+- {id: "test:patrimoine:tests/test_defi.py", type: Test, status: active,
+   title: "tests/test_defi.py: DeFi positions read from a public address: invented wallets and an invented nod…",
+   anchor: "tests/test_defi.py#tests",
+   props: {framework: pytest, cases: 14,
+           covers: [src/patrimoine/api.py, src/patrimoine/defi/aave.py, src/patrimoine/defi/config.py, src/patrimoine/defi/reading.py, src/patrimoine/defi/rpc.py]}}
 - {id: "test:patrimoine:tests/test_engine_v1.py", type: Test, status: active,
    title: "tests/test_engine_v1.py: The v1 engine (spec-patrimoine-app-v1 §6): data home, snapshots and histor…",
    anchor: "tests/test_engine_v1.py#tests",

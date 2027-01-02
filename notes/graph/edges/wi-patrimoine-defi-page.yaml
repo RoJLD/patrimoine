@@ -1,0 +1,2 @@
+# 2027-01-02: wi-patrimoine-defi-page (brain item add)
+- {from: wi-patrimoine-defi-page, to: wi-patrimoine-defi-read, type: depends_on}

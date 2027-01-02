@@ -6,6 +6,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- The engine reads Aave v3 positions from a public address (`wi-patrimoine-defi-read`, verbs `defi`, `defi-set` and `defi-read`): supplied,
+  borrowed, rates, health factor. Off by default, outside the balance sheet, and no page yet. Not tried on a real address.
 - Each exchange with another app is asked once, on the page, and can be cut in « Réglages : les échanges avec vos autres apps »
   (`wi-patrimoine-app-links`): Budget's months, the shares, the crypto-assets and the cash. The answers are in `~/.brain/app-links.json`.
 - The gain of each crypto sale, by the lines of form 2086, on the « Réserve, retraite, impôts » tab: purchases and sales are entered

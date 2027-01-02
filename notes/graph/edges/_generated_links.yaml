@@ -98,6 +98,7 @@
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_cli.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_collect.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_crypto_sales.py", type: tested_by}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_defi.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_engine_v1.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_entries.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_exposure.py", type: tested_by}
@@ -116,6 +117,7 @@
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/update.test.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/import.spec.ts", type: tested_by}
 - {from: feat-patrimoine-app-pages, to: "test:patrimoine:tests/web/pages.spec.ts", type: tested_by}
+- {from: feat-patrimoine-defi, to: "test:patrimoine:tests/test_defi.py", type: tested_by}
 - {from: feat-patrimoine-global-risk, to: "test:patrimoine:tests/test_exposure.py", type: tested_by}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: spec-patrimoine-app-v1, to: "doc:patrimoine:docs/formats.md::formats-and-versions", type: documented_in}
@@ -134,6 +136,7 @@
 - {from: "test:patrimoine:tests/test_collect.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_consolidate.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_crypto_sales.py", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/test_defi.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_engine_v1.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_entries.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_exposure.py", to: "test:patrimoine:tests", type: part_of}
@@ -166,6 +169,7 @@
 - {from: wi-patrimoine-avoirs-feed, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-brain, to: "doc:patrimoine:docs/templates/adr.md::the-adr-template", type: documented_in}
 - {from: wi-patrimoine-data-home, to: "doc:patrimoine:README.md::patrimoine", type: documented_in}
+- {from: wi-patrimoine-defi-read, to: "doc:patrimoine:README.md::defi-positions", type: documented_in}
 - {from: wi-patrimoine-etl-prices, to: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: documented_in}
 - {from: wi-patrimoine-etl-prices, to: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::3", type: documented_in}
 - {from: wi-patrimoine-global-risk, to: "doc:patrimoine:README.md::the-whole-risk", type: documented_in}

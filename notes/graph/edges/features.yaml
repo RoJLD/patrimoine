@@ -32,6 +32,14 @@
 # 2026-12-26: feat-patrimoine-app-api (brain features)
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/loader.py", type: implemented_by}
 
+# 2027-01-02: feat-patrimoine-defi (brain features)
+- {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/config.py", type: implemented_by}
+- {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/rpc.py", type: implemented_by}
+- {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/aave.py", type: implemented_by}
+- {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/reading.py", type: implemented_by}
+- {from: wi-patrimoine-defi-read, to: feat-patrimoine-defi, type: delivers}
+
+
 # 2027-01-02: feat-patrimoine-global-risk (brain features)
 - {from: feat-patrimoine-global-risk, to: "code:patrimoine:src/patrimoine/exposure.py", type: implemented_by}
 - {from: wi-patrimoine-global-risk, to: feat-patrimoine-global-risk, type: delivers}
