@@ -95,15 +95,18 @@ def set_personal(data: Path, body: dict, today: dt.date) -> dict:
     return {"saved": sorted(given)}
 
 
+def _cash(snap: Snapshot, accounts: set[str]) -> float:
+    """The cash lines of ``accounts`` in a snapshot, in EUR at its own rates."""
+    fx = Rates(frozen(snap.fx, snap.fx_from, snap.date))
+    return sum(fx.to_eur(ln.quantity * ln.price, ln.currency) for ln in snap.lines
+               if ln.account_id in accounts and ln.asset_class is AssetClass.CASH)
+
+
 def reserve(p: Personal, group: Group, root: str, snap: Snapshot | None) -> dict:
     """The cash in the root's own bank accounts at the latest snapshot, in months of the expenses the owner gave, and the
     gap to the number of months the owner chose. Neither figure is suggested."""
     accounts = {a.id: a.label for a in group.accounts_of(root) if a.kind is AccountKind.BANK}
-    cash = None
-    if snap is not None:
-        fx = Rates(frozen(snap.fx, snap.fx_from, snap.date))
-        cash = sum(fx.to_eur(ln.quantity * ln.price, ln.currency) for ln in snap.lines
-                   if ln.account_id in accounts and ln.asset_class is AssetClass.CASH)
+    cash = _cash(snap, set(accounts)) if snap is not None else None
     spent, months = p.monthly_expenses_eur, p.reserve_months
     target = spent * months if spent and months else None
     return {

@@ -29,3 +29,5 @@
    title: src/patrimoine/loader.py}
 - {id: "code:patrimoine:src/patrimoine/latent.py", type: CodeRef, status: active,
    title: src/patrimoine/latent.py}
+- {id: "code:patrimoine:src/patrimoine/personal.py", type: CodeRef, status: active,
+   title: src/patrimoine/personal.py}
