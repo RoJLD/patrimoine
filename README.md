@@ -201,7 +201,9 @@ tracked; the block between `# >>> hub kit` and `# <<< hub kit` in `.gitignore`, 
 `adopt`, keeps every other kit file out of git. The app's own code is `src/app.ts` (its routes on the kit's Hono
 server), `src/server/api.ts` (the routes, no framework) and `src/server/engine.ts` (the engine's runner).
 
-Each route runs `python -m patrimoine api <verb>` once and gives its JSON back as it is; the server computes nothing:
+Each route gives back as it is the JSON of `python -m patrimoine api <verb>`; the server computes nothing. The engine is kept
+loaded (`src/patrimoine/worker.py`): one Python process from the server's start, three at most while a page asks for several
+verbs, each answering one request at a time; the others stop after a minute without a request, all of them with the server:
 
 | Route | Engine |
 |---|---|
@@ -216,7 +218,7 @@ heuristic cache kept. The API keeps its `no-store`.
 Query parameters, each passed as the verb's flag: `at` (`YYYY-MM-DD`), `root` (an entity id), `offline` and
 `schedule` (`1`/`true` or `0`/`false`); any other is refused (400) before the engine runs, and so is a wrong method
 (405, with `Allow`). The engine's failure is loud: 503 when it cannot start, 502 when it fails (its last error line)
-or answers no JSON, 504 past 60 s. The engine runs from this repo (`src/` first on `PYTHONPATH`, UTF-8 both ways)
+or answers no JSON, 504 past four minutes. The engine runs from this repo (`src/` first on `PYTHONPATH`, UTF-8 both ways)
 with `PATRIMOINE_PYTHON` (else the `.venv` `setup.mjs` made, else `python`, `python3` off Windows) and reads the data home itself (`PATRIMOINE_DATA`,
 else `<BRAIN_HOME>/app-data/patrimoine`): never the repo.
 
@@ -255,12 +257,14 @@ checks, `tests/app.test.ts` and `tests/pages.test.ts`, which the hub's local CI 
 The page (`web/index.html`, `web/app.js`) is one document of the hub kit's declarative page (`hubui.page`,
 `ui/page.js`), written in `web/pages.js` (`web/defi.js` for the DeFi tab, `web/personal.js` and `web/crypto.js` for the last one): seven tabs whose panels are the kit's tables, charts, stat tiles and forms.
 `web/import.js` draws the import's panel, which the kit's forms cannot: a file, then its lines to review.
-These seven files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
+`web/overview.js` draws the top of the Bilan and the first start's example, with `web/overview.css`. The app's colours and its titles'
+face, the look « Titre », are in `web/look.css`, `web/look.json` and `web/fonts/` (Bodoni Moda, OFL 1.1); the icon takes its colour from `web/manifest.webmanifest`.
+These files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
 extension point); every other file of `web/` stays the kit's.
 
 | Tab | Panels |
 |---|---|
-| Bilan | the net worth, assets and liabilities at the latest snapshot (its trend, snapshot by snapshot); the curve of every snapshot (net, assets, liabilities), never re-priced; the assets by asset class; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target; the latent tax, rate by rate |
+| Bilan | the net worth at the latest snapshot, its change over a year and its curve, assets and debts, what it is made of by asset class, each account; the curve of every snapshot (net, assets, liabilities), never re-priced; the net by entity; the split by asset class, currency and liquidity; the gap to your declared target; the latent tax, rate by rate |
 | Risque | what moves with the markets, added up; what each shock would take; each class's amount and part of the risk; the largest lines; the declared limits (« The whole risk » above) |
 | DeFi | the last reading: net, the closest liquidation, each position, each token with its rate and the accounts that hold the same one; what could not be read; the settings and the wallets (« DeFi positions » above) |
 | Comptes | the form for one account line (merged into the date's snapshot); the import of a bank's or a broker's file, reviewed line by line; each account's value; the form to add an account; the form for a PEA's opening day and payments; each line with its price, source and price date |
@@ -272,8 +276,9 @@ verb asked once per page load and shared by the panels that read it) or posts a 
 write the page is built again from the engine's answers, so the forms' choices (accounts, records, goals, loans)
 follow what was added or removed, and the form says what was done. A removal asks the browser's confirmation first;
 « no » sends nothing. It reshapes the engine's JSON into rows (French labels, a weight shown as a percentage, a rate in
-percent turned into the fraction the engine stores) and computes no figure. The tab is in the address
-(`/#comptes`). The first time, with nothing entered yet, the page is one form: the owner's name and a first account. A holding, an
+percent turned into the fraction the engine stores) and computes no figure, but for the top of the Bilan: the difference of two points and each class's share. The tab is in the address
+(`/#comptes`). The first time, with nothing entered yet, the page is one form, the owner's name and a first account, beside an example with invented figures. Until an account
+is filled, the Bilan shows only the total and a button to fill one. A holding, an
 SCI and who owns what are still written by hand in `group.yaml`. When `group.yaml` cannot be read, or is gone while other
 entries are there, the Bilan tab says what the engine answered and what the data folder needs: nothing is made over it.
 

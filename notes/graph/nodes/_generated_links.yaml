@@ -28,7 +28,7 @@
 - {id: "doc:patrimoine:README.md::the-app-s-server", type: Doc, status: active,
    title: "README.md § The app's server",
    anchor: "README.md#the-apps-server",
-   props: {paths: [kit.json]}}
+   props: {paths: [kit.json, src/patrimoine/worker.py]}}
 - {id: "doc:patrimoine:README.md::the-app-v1-in-progress", type: Doc, status: active,
    title: "README.md § The app (v1, in progress)",
    anchor: "README.md#the-app-v1-in-progress",
@@ -40,7 +40,7 @@
 - {id: "doc:patrimoine:README.md::the-pages", type: Doc, status: active,
    title: "README.md § The pages",
    anchor: "README.md#the-pages",
-   props: {paths: [tests/fixtures/group.yaml]}}
+   props: {paths: [tests/fixtures/group.yaml, web/look.json]}}
 - {id: "doc:patrimoine:README.md::the-whole-risk", type: Doc, status: active,
    title: "README.md § The whole risk",
    anchor: "README.md#the-whole-risk",
@@ -341,7 +341,8 @@
    props: {paths: [tests/fixtures/prices.yaml]}}
 - {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::4", type: Doc, status: active,
    title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 4. Form and stack (PA-3)",
-   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#4-form-and-stack-pa-3"}
+   anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#4-form-and-stack-pa-3",
+   props: {paths: [src/patrimoine/worker.py]}}
 - {id: "doc:patrimoine:docs/specs/2026-12-09-patrimoine-app-v1-design.md::5", type: Doc, status: active,
    title: "docs/specs/2026-12-09-patrimoine-app-v1-design.md § 5. What stays private (PA-4, PA-5, PA-6)",
    anchor: "docs/specs/2026-12-09-patrimoine-app-v1-design.md#5-what-stays-private-pa-4-pa-5-pa-6"}
@@ -372,9 +373,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 42 test module(s), 388 test(s)",
+   title: "tests/: 44 test module(s), 396 test(s)",
    anchor: "tests#tests",
-   props: {modules: 42, cases: 388}}
+   props: {modules: 44, cases: 396}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -384,9 +385,9 @@
    anchor: "tests/pages.test.ts#tests",
    props: {framework: js, cases: 4, covers: [web/pages.js]}}
 - {id: "test:patrimoine:tests/server", type: Test, status: active,
-   title: "tests/server/: 4 test module(s), 32 test(s)",
+   title: "tests/server/: 4 test module(s), 35 test(s)",
    anchor: "tests/server#tests",
-   props: {modules: 4, cases: 32}}
+   props: {modules: 4, cases: 35}}
 - {id: "test:patrimoine:tests/server/api.spec.ts", type: Test, status: active,
    title: tests/server/api.spec.ts,
    anchor: "tests/server/api.spec.ts#tests",
@@ -394,7 +395,7 @@
 - {id: "test:patrimoine:tests/server/engine.spec.ts", type: Test, status: active,
    title: tests/server/engine.spec.ts,
    anchor: "tests/server/engine.spec.ts#tests",
-   props: {framework: js, cases: 14}}
+   props: {framework: js, cases: 17}}
 - {id: "test:patrimoine:tests/server/links.spec.ts", type: Test, status: active,
    title: tests/server/links.spec.ts,
    anchor: "tests/server/links.spec.ts#tests",
@@ -547,14 +548,18 @@
    title: tests/test_valuation.py,
    anchor: "tests/test_valuation.py#tests",
    props: {framework: pytest, cases: 4, covers: [src/patrimoine/model.py, src/patrimoine/valuation.py]}}
+- {id: "test:patrimoine:tests/test_worker.py", type: Test, status: active,
+   title: "tests/test_worker.py: The engine kept loaded (patrimoine.worker) answers as the command line does, …",
+   anchor: "tests/test_worker.py#tests",
+   props: {framework: pytest, cases: 2, covers: [src/patrimoine/worker.py]}}
 - {id: "test:patrimoine:tests/update.test.ts", type: Test, status: active,
    title: tests/update.test.ts,
    anchor: "tests/update.test.ts#tests",
    props: {framework: js, cases: 1, covers: [web/app.js]}}
 - {id: "test:patrimoine:tests/web", type: Test, status: active,
-   title: "tests/web/: 3 test module(s), 41 test(s)",
+   title: "tests/web/: 4 test module(s), 44 test(s)",
    anchor: "tests/web#tests",
-   props: {modules: 3, cases: 41}}
+   props: {modules: 4, cases: 44}}
 - {id: "test:patrimoine:tests/web/defi.spec.ts", type: Test, status: active,
    title: tests/web/defi.spec.ts,
    anchor: "tests/web/defi.spec.ts#tests",
@@ -563,6 +568,10 @@
    title: tests/web/import.spec.ts,
    anchor: "tests/web/import.spec.ts#tests",
    props: {framework: js, cases: 8, covers: [web/pages.js]}}
+- {id: "test:patrimoine:tests/web/overview.spec.ts", type: Test, status: active,
+   title: tests/web/overview.spec.ts,
+   anchor: "tests/web/overview.spec.ts#tests",
+   props: {framework: js, cases: 3, covers: [web/overview.js]}}
 - {id: "test:patrimoine:tests/web/pages.spec.ts", type: Test, status: active,
    title: tests/web/pages.spec.ts,
    anchor: "tests/web/pages.spec.ts#tests",

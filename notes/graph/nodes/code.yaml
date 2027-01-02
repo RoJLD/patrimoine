@@ -59,3 +59,11 @@
    title: src/patrimoine/links.py}
 - {id: "code:patrimoine:src/server/links.ts", type: CodeRef, status: active,
    title: src/server/links.ts}
+- {id: "code:patrimoine:web/overview.js", type: CodeRef, status: active,
+   title: web/overview.js}
+- {id: "code:patrimoine:web/look.css", type: CodeRef, status: active,
+   title: web/look.css}
+- {id: "code:patrimoine:web/overview.css", type: CodeRef, status: active,
+   title: web/overview.css}
+- {id: "code:patrimoine:src/patrimoine/worker.py", type: CodeRef, status: active,
+   title: src/patrimoine/worker.py}

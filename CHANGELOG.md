@@ -6,6 +6,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- Patrimoine's look, « Titre » (`web/look.css`, `web/look.json`): the wine red of an engraved share certificate and the ochre of its
+  stamp, by day and by night, with a face for the titles kept beside the app. The name and the tabs sit in a bar.
+- The Bilan opens on the net worth in full, its change over a year, its curve, what it is made of and the accounts (`web/overview.js`).
+  The first start says what to do and shows an invented example beside the form.
 - The « DeFi » tab (`wi-patrimoine-defi-page`): allow the reading, name a public address, read on a click. It shows each position, how far it is
   from a liquidation, and which accounts already hold the same crypto. Nothing of it enters the balance sheet.
 - Morpho's lending markets and vaults are read too, once asked for (`wi-patrimoine-defi-protocols`, `defi-set` with `protocols`): its API then
@@ -43,6 +47,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Changed
 
+- **The app opens faster** (`wi-patrimoine-fast-open`). Its server keeps the engine loaded instead of starting a Python process for each
+  answer, and the Bilan is shown as soon as its own figures are there, without waiting for what the other tabs' forms need. The
+  first start asks for nothing more than the accounts.
 - **Nothing is exchanged with Budget and Valeur contre cours until you say yes.** A common folder (`HUB_DATA`) was enough before. Aqueduc's
   prices keep their own setting, « Qui collecte les cours ? ».
 - The kit is 0.114.0 (0.61.1 before) and comes from its public repo, app-kit: `node setup.mjs --apply` needs no address any more. On a

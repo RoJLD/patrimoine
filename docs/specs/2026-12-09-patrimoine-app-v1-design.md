@@ -42,8 +42,8 @@ No bank aggregator: its account and keys would be the owner's to open; no creden
 
 - The hub kit's web template is adopted into this repo (`hub.ps1 new` with this folder as its root): a Node server with
   the kit's accounts, store, bus and PWA, on this PC first.
-- The server calls the Python engine, one process per request: `python -m patrimoine api <verb> --data <dir>`, JSON on
-  stdout (and on stdin for a write). The engine stays the one place the figures are computed, with its tests.
+- The server calls the Python engine, `python -m patrimoine api <verb> --data <dir>`, JSON on stdout (and on stdin for a
+  write); since 2027-01-02 by a few processes kept loaded (`src/patrimoine/worker.py`), no longer one per request. The engine stays the one place the figures are computed, with its tests.
 - The pages: **Bilan** (net worth, its curve, the split), **Comptes** (the snapshot form, imports), **Immobilier** (the
   property and its loan), **Revenus et objectifs**. A Claude artifact face may come later over the same server.
 
