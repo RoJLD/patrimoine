@@ -373,9 +373,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 44 test module(s), 395 test(s)",
+   title: "tests/: 44 test module(s), 397 test(s)",
    anchor: "tests#tests",
-   props: {modules: 44, cases: 395}}
+   props: {modules: 44, cases: 397}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -385,9 +385,9 @@
    anchor: "tests/pages.test.ts#tests",
    props: {framework: js, cases: 4, covers: [web/pages.js]}}
 - {id: "test:patrimoine:tests/server", type: Test, status: active,
-   title: "tests/server/: 4 test module(s), 35 test(s)",
+   title: "tests/server/: 4 test module(s), 37 test(s)",
    anchor: "tests/server#tests",
-   props: {modules: 4, cases: 35}}
+   props: {modules: 4, cases: 37}}
 - {id: "test:patrimoine:tests/server/api.spec.ts", type: Test, status: active,
    title: tests/server/api.spec.ts,
    anchor: "tests/server/api.spec.ts#tests",
@@ -395,7 +395,7 @@
 - {id: "test:patrimoine:tests/server/engine.spec.ts", type: Test, status: active,
    title: tests/server/engine.spec.ts,
    anchor: "tests/server/engine.spec.ts#tests",
-   props: {framework: js, cases: 17}}
+   props: {framework: js, cases: 19}}
 - {id: "test:patrimoine:tests/server/links.spec.ts", type: Test, status: active,
    title: tests/server/links.spec.ts,
    anchor: "tests/server/links.spec.ts#tests",
