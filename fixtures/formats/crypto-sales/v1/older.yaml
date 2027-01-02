@@ -1,0 +1,4 @@
+v: 1
+operations:
+- {id: purchase_2026_01_01, entity_id: alex, date: 2026-01-01, kind: purchase, amount_eur: 1000.0, note: kept as written}
+- {id: sale_2026_03_01, entity_id: alex, date: 2026-03-01, kind: sale, amount_eur: 450.0, portfolio_eur: 1200.0}

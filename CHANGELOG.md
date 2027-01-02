@@ -6,6 +6,9 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- The gain of each crypto sale, by the lines of form 2086, on the « Réserve, retraite, impôts » tab: purchases and sales are entered
+  (engine verbs `crypto-sales`, `crypto-add`, `crypto-remove`; file `crypto_sales.yaml` v1). Not covered: an exchange with a cash
+  adjustment, cryptos received as a gift or earned.
 - The « Réserve, retraite, impôts » tab (engine verbs `personal` and `personal-set`, file `personal.yaml`
   v1): the cash at hand in months of expenses against the target you choose; the legal age and the quarters left, by the rules read on
   2027-01-02; the income entered last year with its tax box, and the forms your accounts may call for. It files nothing and advises

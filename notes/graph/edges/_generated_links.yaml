@@ -97,6 +97,7 @@
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_budget.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_cli.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_collect.py", type: tested_by}
+- {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_crypto_sales.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_engine_v1.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_entries.py", type: tested_by}
 - {from: feat-patrimoine-app-api, to: "test:patrimoine:tests/test_exposure.py", type: tested_by}
@@ -130,6 +131,7 @@
 - {from: "test:patrimoine:tests/test_cli.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_collect.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_consolidate.py", to: "test:patrimoine:tests", type: part_of}
+- {from: "test:patrimoine:tests/test_crypto_sales.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_engine_v1.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_entries.py", to: "test:patrimoine:tests", type: part_of}
 - {from: "test:patrimoine:tests/test_exposure.py", to: "test:patrimoine:tests", type: part_of}
