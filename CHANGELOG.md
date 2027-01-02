@@ -49,7 +49,7 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 - **The app opens faster** (`wi-patrimoine-fast-open`). Its server keeps the engine loaded instead of starting a Python process for each
   answer, and the Bilan is shown as soon as its own figures are there, without waiting for what the other tabs' forms need. The
-  first start asks for nothing more than the accounts.
+  first start asks for nothing more than the accounts. An answer never waits for a second engine to load when the first is free.
 - **Nothing is exchanged with Budget and Valeur contre cours until you say yes.** A common folder (`HUB_DATA`) was enough before. Aqueduc's
   prices keep their own setting, « Qui collecte les cours ? ».
 - The kit is 0.114.0 (0.61.1 before) and comes from its public repo, app-kit: `node setup.mjs --apply` needs no address any more. On a

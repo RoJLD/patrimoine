@@ -2,10 +2,17 @@
 // answers what it was given (its arguments, its stdin, its process, its working folder and environment), or fails the way
 // FAKE_MODE asks.
 /* global process, setTimeout */
+import { existsSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
 const mode = process.env.FAKE_MODE ?? "echo";
 const reply = (/** @type {Record<string, unknown>} */ answer) => process.stdout.write(JSON.stringify({ code: 0, out: "", err: "", ...answer }) + "\n");
+
+// "slow-start": the first one is ready at once, the next ones after two seconds (the test's folder keeps count)
+const first = process.env.FAKE_FIRST;
+const wait = mode === "slow-start" && first && existsSync(first) ? 2000 : 0;
+if (first) writeFileSync(first, "");
+if (mode !== "never-ready") setTimeout(() => process.stdout.write('{"ready": true}\r\n'), wait);
 
 createInterface({ input: process.stdin }).on("line", (line) => {
   const { argv, stdin } = JSON.parse(line);

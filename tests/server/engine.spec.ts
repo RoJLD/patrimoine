@@ -65,7 +65,27 @@ describe("the engine's runner, on a stand-in", () => {
     const pid = async (): Promise<number> => ((await engine({ verb: "summary", args: [] })) as { doc: { pid: number } }).doc.pid;
     const first = await pid();
     assert.equal(await pid(), first);
-    assert.equal(new Set(await Promise.all(Array.from({ length: 8 }, pid))).size, 2);
+    const used = new Set(await Promise.all(Array.from({ length: 8 }, pid)));
+    assert.ok(used.has(first) && used.size <= 2);
+  });
+
+  it("gives the waiting calls to the engine already loaded, not to one still loading", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "first-"));
+    try {
+      const engine = fake("slow-start", { env: { ...process.env, FAKE_MODE: "slow-start", FAKE_FIRST: join(dir, "first") } });
+      assert.ok((await engine({ verb: "summary", args: [] })).ok);
+      const t = Date.now();
+      await Promise.all(Array.from({ length: 6 }, () => engine({ verb: "income", args: [] })));
+      assert.ok(Date.now() - t < 1000, `${Date.now() - t} ms`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("says an engine that never loads, to each call", async () => {
+    const engine = fake("never-ready", { workers: 2, timeoutMs: 300 });
+    const rs = await Promise.all([1, 2, 3].map(() => engine({ verb: "income", args: [] })));
+    assert.deepEqual(rs.map((r) => (r as { kind: string }).kind), ["timeout", "timeout", "timeout"]);
   });
 
   it("answers the other calls while one is slow, then replaces the engine it stopped", async () => {

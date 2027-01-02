@@ -83,6 +83,7 @@ export function createEngine(opts: EngineOptions = {}): Engine {
     PYTHONIOENCODING: "utf-8",
   };
   const failed = (err: string, code: number | null): EngineResult => ({ ok: false, kind: "failed", message: lastLine(err) || `the engine exited with ${code}`, code });
+  const late: EngineResult = { ok: false, kind: "timeout", message: `the engine did not answer within ${timeoutMs} ms` };
   const parsed = (out: string): EngineResult => {
     try {
       return { ok: true, doc: JSON.parse(out) };
@@ -92,8 +93,8 @@ export function createEngine(opts: EngineOptions = {}): Engine {
   };
 
   // The engines kept loaded (src/patrimoine/worker.py): loading the modules is most of a call, and a page asks for a
-  // dozen. One call at a time each, `workers` of them at most, a call waiting for the next one free: a price source that is
-  // slow to answer holds one, not the page. The others are let go once nothing was asked for a minute, one stays.
+  // dozen. One call at a time each, `workers` of them at most; a call goes to the first one free, never to one still loading,
+  // which takes longer than most answers. A price source that is slow to answer holds one, not the page. The others are let go once nothing was asked for a minute, one stays.
   const limit = opts.workers ?? 3;
   const pool: Worker[] = [];
   const queue: { call: EngineCall; resolve: (r: EngineResult) => void }[] = [];
@@ -101,6 +102,8 @@ export function createEngine(opts: EngineOptions = {}): Engine {
 
   interface Worker {
     child: ChildProcessWithoutNullStreams;
+    /** Its modules are loaded: it said so on its first line. */
+    ready: boolean;
     /** Takes the answer of the call it holds; none when it is free. */
     settle?: ((r: EngineResult) => void) | undefined;
     /** Stops it, its call answered so; another takes its place at the next call. */
@@ -125,12 +128,22 @@ export function createEngine(opts: EngineOptions = {}): Engine {
     let chunks: Buffer[] = [];
     let length = 0;
     let err = "";
+    let ended = false;
     const end = (r: EngineResult): void => {
+      if (ended) return;
+      ended = true;
+      clearTimeout(loading);
       drop(w);
       child.kill();
-      w.settle?.(r);
+      if (w.settle) w.settle(r);
+      else if (!w.ready) {
+        // it never loaded: one waiting call says so, rather than wait for ever
+        queue.shift()?.resolve(r);
+        next();
+      }
     };
-    const w: Worker = { child, end };
+    const w: Worker = { child, ready: false, end };
+    const loading = setTimeout(() => end(late), timeoutMs);
     pool.push(w);
     child.on("error", (e) => end({ ok: false, kind: "unavailable", message: `the engine could not start (${command}): ${e.message}` }));
     child.on("close", (code) => end(failed(err, code)));
@@ -146,6 +159,13 @@ export function createEngine(opts: EngineOptions = {}): Engine {
       const line = Buffer.concat(chunks).toString("utf8");
       chunks = [];
       length = 0;
+      // trimmed: Windows ends its lines with \r\n
+      if (!w.ready && line.trim() === '{"ready": true}') {
+        w.ready = true;
+        clearTimeout(loading);
+        hold(w, false);
+        return next();
+      }
       let a: { code: number; out: string; err: string };
       try {
         a = JSON.parse(line);
@@ -159,10 +179,10 @@ export function createEngine(opts: EngineOptions = {}): Engine {
 
   const next = (): void => {
     while (queue.length) {
-      const w = pool.find((x) => !x.settle) ?? (pool.length < limit ? open() : undefined);
-      if (!w) return;
+      const w = pool.find((x) => x.ready && !x.settle);
+      if (!w) break;
       const { call, resolve } = queue.shift()!;
-      const timer = setTimeout(() => w.end({ ok: false, kind: "timeout", message: `the engine did not answer within ${timeoutMs} ms` }), timeoutMs);
+      const timer = setTimeout(() => w.end(late), timeoutMs);
       w.settle = (r) => {
         clearTimeout(timer);
         w.settle = undefined;
@@ -173,9 +193,11 @@ export function createEngine(opts: EngineOptions = {}): Engine {
       hold(w, true);
       w.child.stdin.write(JSON.stringify({ argv: ["api", call.verb, ...(opts.dataDir ? ["--data", opts.dataDir] : []), ...call.args], stdin: call.stdin ?? "" }) + "\n");
     }
+    // One more for each call left waiting, as far as the limit: whichever is free first takes it.
+    while (pool.length < limit && pool.filter((x) => !x.ready).length < queue.length) open();
     clearTimeout(quiet);
     quiet = setTimeout(() => {
-      for (const w of pool.filter((x) => !x.settle).slice(1)) {
+      for (const w of pool.filter((x) => x.ready && !x.settle).slice(1)) {
         drop(w);
         w.child.stdin.end();
       }
@@ -183,7 +205,7 @@ export function createEngine(opts: EngineOptions = {}): Engine {
     quiet.unref();
   };
 
-  if (opts.warm) hold(open(), false);
+  if (opts.warm) open();
   return (call) =>
     new Promise((resolve) => {
       queue.push({ call, resolve });

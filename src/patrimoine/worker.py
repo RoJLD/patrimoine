@@ -1,7 +1,7 @@
 """The engine kept loaded for the app's server (``src/server/engine.ts``): one request a line, one answer a line.
 
 A request is ``{"argv": [...], "stdin": "..."}``, its answer ``{"code", "out", "err"}``: what ``patrimoine <argv>`` would
-have exited with and written. It runs the command line itself, so an answer is the same either way; only the loading of
+have exited with and written. Its first line, ``{"ready": true}``, says the modules are loaded. It runs the command line itself, so an answer is the same either way; only the loading of
 the modules is saved (seconds on a busy Windows computer). Private to the server of the same commit, no public contract.
 It ends with its standard input, so never outlives the server.
 """
@@ -37,6 +37,8 @@ def answer(line: str) -> dict:
 
 
 def serve(lines: IO[str], out: IO[str]) -> None:
+    out.write('{"ready": true}\n')
+    out.flush()
     while line := lines.readline():
         out.write(json.dumps(answer(line)) + "\n")
         out.flush()
