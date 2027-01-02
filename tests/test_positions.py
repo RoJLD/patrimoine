@@ -14,6 +14,8 @@ from patrimoine.loader import load_group
 from patrimoine.positions import FILE, HOLDINGS_FILE, share
 
 FIXTURES = Path(__file__).parent / "fixtures"
+POSITIONS = ("patrimoine", "valeur-contre-cours", "patrimoine/positions")
+HOLDINGS = ("patrimoine", "valeur-contre-cours", "patrimoine/avoirs")
 DAY = dt.date(2026, 6, 30)
 
 
@@ -28,10 +30,11 @@ def data(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def hub(tmp_path, monkeypatch):
+def hub(tmp_path, allow):
+    """The folder the owner's apps share, both exchanges allowed."""
     root = tmp_path / "hub"
     root.mkdir()
-    monkeypatch.setenv("HUB_DATA", str(root))
+    allow(root, POSITIONS, HOLDINGS)
     return root
 
 
@@ -80,12 +83,28 @@ def test_no_file_for_a_first_empty_list(data, hub):
     assert list(hub.iterdir()) == []
 
 
-@pytest.mark.parametrize("where", [None, "relative", "gone"])
-def test_patrimoine_works_without_the_common_folder(data, tmp_path, monkeypatch, where):
-    if where is None:
-        monkeypatch.delenv("HUB_DATA", raising=False)
-    else:
-        monkeypatch.setenv("HUB_DATA", where if where == "relative" else str(tmp_path / where))
+@pytest.mark.parametrize("link, other", [(POSITIONS, HOLDINGS_FILE), (HOLDINGS, FILE)])
+def test_each_file_is_an_exchange_of_its_own(data, tmp_path, allow, link, other):
+    allow(tmp_path, link)
+    merge(data, "alex_pea", "CW8", 1.0)
+    written = {p.relative_to(tmp_path) for p in tmp_path.glob("patrimoine/**/*.json")}
+    assert written == {FILE, HOLDINGS_FILE} - {other}
+
+
+@pytest.mark.parametrize("said", ["nothing", "no", "damaged"])
+def test_nothing_is_written_without_a_yes(data, tmp_path, monkeypatch, brain_home, allow, said):
+    monkeypatch.setenv("HUB_DATA", str(tmp_path))   # a common folder alone is not the owner's yes
+    if said == "no":
+        allow(tmp_path, POSITIONS, HOLDINGS, allowed=False)
+    elif said == "damaged":
+        (brain_home / "app-links.json").write_text("{", encoding="utf-8")
+    assert merge(data, "alex_pea", "CW8", 1.0)["net_worth_eur"]
+    assert not (tmp_path / "patrimoine").exists()
+
+
+@pytest.mark.parametrize("where", ["relative", "gone"])
+def test_patrimoine_works_without_the_common_folder(data, tmp_path, allow, where):
+    allow(where if where == "relative" else tmp_path / where, POSITIONS, HOLDINGS)
     assert merge(data, "alex_pea", "CW8", 1.0)["net_worth_eur"]
     assert call("accounts", data)["accounts"]
     assert not (tmp_path / "gone").exists()

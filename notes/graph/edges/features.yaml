@@ -49,6 +49,8 @@
 # 2027-01-02: feat-patrimoine-app-api (brain adr new)
 - {from: feat-patrimoine-app-api, to: adr-2027-01-02-the-reserve-the-retirement-and-the-tax-return-s, type: decided_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/budget.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/links.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/server/links.ts", type: implemented_by}
 
 # 2027-01-02: feat-patrimoine-defi (brain features)
 - {from: feat-patrimoine-defi, to: "code:patrimoine:src/patrimoine/defi/morpho.py", type: implemented_by}

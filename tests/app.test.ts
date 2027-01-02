@@ -5,14 +5,48 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildServer } from "@hub/web-kit/server/node";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, STATIC_CACHE } from "../src/app.ts";
+import { linkedRoot } from "@hub/web-kit/links/node";
 import { createEngine, findRepo, type Engine, type EngineCall } from "../src/server/engine.ts";
 
 function recorder(): { engine: Engine; calls: EngineCall[] } {
   const calls: EngineCall[] = [];
   return { calls, engine: (call) => (calls.push(call), Promise.resolve({ ok: true, doc: { verb: call.verb } })) };
 }
+
+afterEach(() => void vi.unstubAllEnvs());
+
+describe("the exchanges with the owner's other apps", () => {
+  const GIVEN = { from: "patrimoine", to: "valeur-contre-cours", topic: "patrimoine/positions" };
+  const answer = (app: ReturnType<typeof createApp>, link: object, allowed: boolean) =>
+    app.request("http://127.0.0.1:8840/api/app/links", {
+      method: "POST",
+      headers: { "content-type": "application/json", host: "127.0.0.1:8840", origin: "http://127.0.0.1:8840" },
+      body: JSON.stringify({ ...link, allowed }),
+    });
+
+  it("are asked, kept, then written at once after a yes alone", async () => {
+    const home = mkdtempSync(join(tmpdir(), "patrimoine-links-"));
+    vi.stubEnv("BRAIN_HOME", home);
+    vi.stubEnv("HUB_DATA", "");
+    try {
+      const { engine, calls } = recorder();
+      const app = createApp(engine);
+      const asked = await app.request("http://127.0.0.1:8840/api/app/links", { headers: { host: "127.0.0.1:8840" } });
+      expect(((await asked.json()) as { links: { state: string }[] }).links.map((l) => l.state)).toEqual(["asked", "asked", "asked"]);
+      expect((await answer(app, GIVEN, true)).status).toBe(200);
+      expect(linkedRoot(GIVEN)).toBe(join(home, "app-shared"));
+      expect(calls).toEqual([{ verb: "accounts", args: ["--offline"] }]);
+      expect((await answer(app, GIVEN, false)).status).toBe(200);
+      expect((await answer(app, { from: "budget", to: "patrimoine", topic: "budget/mois" }, true)).status).toBe(200);
+      expect(linkedRoot(GIVEN)).toBeNull();
+      expect(calls).toHaveLength(1);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("app", () => {
   it("answers the hub's health check on /api/health", async () => {

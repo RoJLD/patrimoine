@@ -13,6 +13,12 @@
 <link rel="stylesheet" href="/ui/motion.css">
 <style>
 body{padding-block:var(--ui-space-6)}
+/* the exchanges with the owner's other apps: each question on the tab its data is on, the setting folded in the footer */
+#links-ask section{margin-bottom:var(--ui-space-4);padding:var(--ui-space-4);border:1px solid var(--ui-line);border-radius:var(--ui-radius,8px)}
+#links-ask h3{margin-top:0}
+#links-ask-box[data-tab=comptes] #links-ask>section:has([data-links$=" patrimoine budget/mois"]),
+#links-ask-box[data-tab=revenus] #links-ask>section:has([data-links*=" patrimoine valeur-contre-cours "]){display:none}
+#links-box summary{cursor:pointer;text-decoration:underline}
 /* the import's panel (import.js): a line per title, its fields side by side where there is room */
 .import-review{display:grid;gap:var(--ui-space-3);margin-top:var(--ui-space-3)}
 .import-lines{list-style:none;margin:0;padding:0;display:grid;gap:var(--ui-space-3)}
@@ -27,8 +33,10 @@ body{padding-block:var(--ui-space-6)}
 </style>
 </head>
 <body class="wrap">
+<div id="links-ask-box" hidden><section id="links-ask" hidden></section></div>
 <main id="app" aria-busy="true"><p class="mute">Chargement…</p></main>
 <footer>
+<details id="links-box" hidden><summary>Réglages : les échanges avec vos autres apps</summary><section id="links"></section></details>
 <p id="push" class="mute" hidden>Notifications : <span id="push-state" role="status">…</span> <button id="push-on" type="button" hidden>Activer</button> <button id="push-off" type="button" hidden>Désactiver</button> <button id="push-test" type="button" hidden>Tester</button></p>
 <p data-dev-only>Mode dev : l'API est sous <code>/api/</code>, la page dans <code>web/</code> (<code>web/pages.js</code> : les quatre onglets).</p>
 </footer>

@@ -1,6 +1,6 @@
 {
-  "kit_version": "0.79.2",
-  "kit_commit": "d731469e40a794dfa480f1fda5f0a92b79a665be",
+  "kit_version": "0.114.0",
+  "kit_commit": "7d81bd05da0386f4f84fa3c96655224a497ea06f",
   "app": "patrimoine",
   "files": "installed",
   "template": "web",

@@ -53,3 +53,7 @@
    title: src/patrimoine/defi/morpho.py}
 - {id: "code:patrimoine:src/patrimoine/defi/position.py", type: CodeRef, status: active,
    title: src/patrimoine/defi/position.py}
+- {id: "code:patrimoine:src/patrimoine/links.py", type: CodeRef, status: active,
+   title: src/patrimoine/links.py}
+- {id: "code:patrimoine:src/server/links.ts", type: CodeRef, status: active,
+   title: src/server/links.ts}
