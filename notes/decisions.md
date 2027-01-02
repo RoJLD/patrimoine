@@ -472,6 +472,26 @@ never entered.
 
 **Revisit if.** a reader needs the wallets one by one
 
+## 2027-01-02 — Morpho's places come from its API, its figures from the contracts
+
+**Context.** Morpho's contracts do not list what an address holds, and hold no price in dollars. Its GraphQL API
+closes on 2027-01-31; its REST API needs no key.
+
+**Decision.** Morpho is read only when protocols names it, because its API then learns the addresses. The API says
+which markets and vaults, and what a vault earned over seven days; every amount, debt and price is read from the
+contracts. Aave's oracle prices the token lent, the market's own oracle the collateral. A token Aave does not list has
+no value: it is said unknown, never zero.
+
+**Scope.** the key protocols of defi.yaml v1; the keys market, rate_basis and protocol (of a fault) of the reading
+
+**Why.** A debt and its distance to a liquidation are not taken from a third party when the chain says them. No new
+price source.
+
+**Target compatibility.**
+- Leaves open: another source of prices for the tokens Aave does not list; other protocols
+
+**Revisit if.** the API closes or asks for a key, or most positions have no price
+
 ## 2027-01-02 — Nothing goes between this app and another one without the owner's yes, one per exchange
 
 **Context.** A common folder set for the computer was enough for positions.json, avoirs.json and the budget's months

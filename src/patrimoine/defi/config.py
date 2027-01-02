@@ -16,6 +16,7 @@ from ..formats import KNOWN, check_version
 from .rpc import CHAINS
 
 FILE = "defi.yaml"
+PROTOCOLS = ("aave-v3", "morpho")
 ADDRESS = re.compile(r"0x[0-9a-fA-F]{40}")
 
 
@@ -55,8 +56,18 @@ class DefiConfig(BaseModel):
     model_config = ConfigDict(extra="allow")
     v: int = KNOWN["defi"]
     enabled: StrictBool = False
+    # Morpho is asked for by name: its API then learns the addresses, where Aave needs a node alone
+    protocols: list[str] = Field(default_factory=lambda: [PROTOCOLS[0]], min_length=1)
     wallets: list[Wallet] = Field(default_factory=list)
     rpc: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("protocols")
+    @classmethod
+    def _read_here(cls, v: list[str]) -> list[str]:
+        for name in v:
+            if name not in PROTOCOLS:
+                raise ValueError(f"unknown protocol {name!r}: one of {', '.join(PROTOCOLS)}")
+        return list(dict.fromkeys(v))
 
     @field_validator("rpc")
     @classmethod
@@ -113,14 +124,20 @@ def _nodes(cfg: DefiConfig, given: object) -> None:
     cfg.rpc = {k: v for k, v in {**cfg.rpc, **given}.items() if v is not None}
 
 
-CHANGES = {"enabled": _switch, "wallet": _add, "remove": _remove, "rpc": _nodes}
+def _protocols(cfg: DefiConfig, given: object) -> None:
+    if not isinstance(given, list):
+        raise TypeError("protocols is the list of those to read")
+    cfg.protocols = given
+
+
+CHANGES = {"enabled": _switch, "protocols": _protocols, "wallet": _add, "remove": _remove, "rpc": _nodes}
 
 
 def change(data: Path, body: dict) -> DefiConfig:
-    """``{enabled?, wallet?, remove?, rpc?}``: turn reading on or off, add a wallet (or replace the one of the same
+    """``{enabled?, protocols?, wallet?, remove?, rpc?}``: turn reading on or off, say which protocols, add a wallet (or replace the one of the same
     address), remove one by its address, name a node for a chain (null: the default one again)."""
     if not body or set(body) - set(CHANGES):
-        raise ValueError("give enabled, wallet, remove or rpc")
+        raise ValueError("give enabled, protocols, wallet, remove or rpc")
     cfg = load(data)
     for key, apply in CHANGES.items():
         if key in body:

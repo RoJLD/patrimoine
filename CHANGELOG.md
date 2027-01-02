@@ -6,6 +6,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Added
 
+- Morpho's lending markets and vaults are read too, once asked for (`wi-patrimoine-defi-protocols`, `defi-set` with `protocols`): its API then
+  learns the addresses. A token without a price is shown as unknown, and the total says it is not complete. Not tried on a real address.
 - The engine reads Aave v3 positions from a public address (`wi-patrimoine-defi-read`, verbs `defi`, `defi-set` and `defi-read`): supplied,
   borrowed, rates, health factor. Off by default, outside the balance sheet, and no page yet. Not tried on a real address.
 - Each exchange with another app is asked once, on the page, and can be cut in « Réglages : les échanges avec vos autres apps »

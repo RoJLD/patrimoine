@@ -44,19 +44,27 @@ class NodeError(Exception):
 Post = Callable[[str, bytes], bytes]
 
 
-def post(url: str, body: bytes) -> bytes:
-    req = urllib.request.Request(url, data=body, method="POST", headers={
-        "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "patrimoine"})
+def _fetch(req: urllib.request.Request, who: str) -> bytes:
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
             out = r.read(MAX_BYTES + 1)
     except urllib.error.HTTPError as e:
-        raise NodeError(f"the node answered HTTP {e.code}") from None
+        raise NodeError(f"{who} answered HTTP {e.code}") from None
     except (OSError, ValueError):
-        raise NodeError("the node does not answer") from None
+        raise NodeError(f"{who} does not answer") from None
     if len(out) > MAX_BYTES:
-        raise NodeError("the node's answer is too long")
+        raise NodeError(f"{who} answered too much")
     return out
+
+
+def post(url: str, body: bytes) -> bytes:
+    return _fetch(urllib.request.Request(url, data=body, method="POST", headers={
+        "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "patrimoine"}), "the node")
+
+
+def get(url: str) -> bytes:
+    """An API's answer, for what no contract says."""
+    return _fetch(urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "patrimoine"}), "the API")
 
 
 # --- the contracts' encoding: 32-byte words ------------------------------------------------------------------------------

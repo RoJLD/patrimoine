@@ -464,8 +464,8 @@ def _collect_set(c: Ctx) -> dict:
     return {**_collect(c), "told": told}
 
 
-DEFI_NOTE = ("Positions lues à la demande, hors du Bilan. Lire montre tes adresses publiques et ton adresse IP au serveur "
-             "interrogé. Récompenses non comptées. Calcul indicatif : pas un conseil, aucun ordre.")
+DEFI_NOTE = ("Positions lues à la demande, hors du Bilan. Lire montre tes adresses publiques et ton adresse IP aux serveurs "
+             "interrogés. Récompenses non comptées. Calcul indicatif : pas un conseil, aucun ordre.")
 
 
 def _defi(c: Ctx) -> dict:
