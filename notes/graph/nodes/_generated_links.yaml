@@ -372,9 +372,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 41 test module(s), 383 test(s)",
+   title: "tests/: 42 test module(s), 387 test(s)",
    anchor: "tests#tests",
-   props: {modules: 41, cases: 383}}
+   props: {modules: 42, cases: 387}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -437,7 +437,7 @@
    title: "tests/test_defi.py: DeFi positions read from a public address: invented wallets and an invented nod…",
    anchor: "tests/test_defi.py#tests",
    props: {framework: pytest, cases: 14,
-           covers: [src/patrimoine/api.py, src/patrimoine/defi/aave.py, src/patrimoine/defi/config.py, src/patrimoine/defi/reading.py, src/patrimoine/defi/rpc.py]}}
+           covers: [src/patrimoine/api.py, src/patrimoine/defi/aave.py, src/patrimoine/defi/config.py, src/patrimoine/defi/reading.py, src/patrimoine/defi/rpc.py, web/defi.js]}}
 - {id: "test:patrimoine:tests/test_defi_morpho.py", type: Test, status: active,
    title: "tests/test_defi_morpho.py: Morpho's markets and vaults read from a public address: an invented node…",
    anchor: "tests/test_defi_morpho.py#tests",
@@ -552,9 +552,13 @@
    anchor: "tests/update.test.ts#tests",
    props: {framework: js, cases: 1, covers: [web/app.js]}}
 - {id: "test:patrimoine:tests/web", type: Test, status: active,
-   title: "tests/web/: 2 test module(s), 37 test(s)",
+   title: "tests/web/: 3 test module(s), 41 test(s)",
    anchor: "tests/web#tests",
-   props: {modules: 2, cases: 37}}
+   props: {modules: 3, cases: 41}}
+- {id: "test:patrimoine:tests/web/defi.spec.ts", type: Test, status: active,
+   title: tests/web/defi.spec.ts,
+   anchor: "tests/web/defi.spec.ts#tests",
+   props: {framework: js, cases: 4, covers: [web/pages.js]}}
 - {id: "test:patrimoine:tests/web/import.spec.ts", type: Test, status: active,
    title: tests/web/import.spec.ts,
    anchor: "tests/web/import.spec.ts#tests",

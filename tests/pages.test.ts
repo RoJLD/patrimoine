@@ -27,7 +27,7 @@ describe("the pages, read by the kit", () => {
     for (const spec of [pageSpec({ accounts: ACCOUNTS }), pageSpec(null, { problem: "missing file group.yaml" })]) {
       const page = hubui.page.read(spec);
       expect(page.notes).toEqual([]);
-      expect(page.tabs.map((t) => t.id)).toEqual(["bilan", "risque", "comptes", "immobilier", "revenus", "perso"]);
+      expect(page.tabs.map((t) => t.id)).toEqual(["bilan", "risque", "defi", "comptes", "immobilier", "revenus", "perso"]);
       expect(page.panels.every((p) => p.known)).toBe(true);
     }
   });

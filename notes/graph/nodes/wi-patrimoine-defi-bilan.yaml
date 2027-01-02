@@ -1,0 +1,5 @@
+- {id: wi-patrimoine-defi-bilan, type: WorkItem, status: todo,
+   title: "A DeFi position in the balance sheet, on the owner's choice and counted once; a shock that reaches a liquidation",
+   props: {priority: P3, priority_reason: "waits for a first real reading", theme: defi,
+           idea: "the owner, 2027-01-02", created: "2027-01-02",
+           size_reason: "a merge rule, the risk view and what VCC is told", size: M}}

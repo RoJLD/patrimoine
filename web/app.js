@@ -26,11 +26,11 @@ function showAsk() {
 // built again (the old one, and its message, are gone).
 async function draw(rt, tab, done) {
   const read = (path) => rt.doc(path).catch((e) => ({ failed: e && e.message ? e.message : String(e) }));
-  const [accounts, income, goals, loans, collect, personal, crypto] = await Promise.all(["accounts", "income", "goals?offline=1", "loans", "collect", "personal", "crypto-sales"].map(read));
+  const [accounts, income, goals, loans, collect, personal, crypto, defi] = await Promise.all(["accounts", "income", "goals?offline=1", "loans", "collect", "personal", "crypto-sales", "defi"].map(read));
   const ok = (d) => (d && !d.failed ? d : null);
   const problem = accounts && accounts.failed ? accounts.failed : null;
   const y = globalThis.scrollY;
-  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect), personal: ok(personal), crypto: ok(crypto) }, { problem });
+  const spec = pageSpec({ accounts: ok(accounts), income: ok(income), goals: ok(goals), loans: ok(loans), collect: ok(collect), personal: ok(personal), crypto: ok(crypto), defi: ok(defi) }, { problem });
   handle = hubui.page(host, spec, { rt, tab });
   started = !!(ok(accounts) && ok(accounts).accounts.length);
   showAsk();
