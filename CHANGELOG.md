@@ -82,6 +82,8 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 - `.github/dependabot.yml`: a weekly pull request for the Python libraries and the CI's actions.
 
 ### Fixed
+- The safety reserve counts the cash already entered before the first snapshot, as the Bilan does; the crypto forms refuse zero
+  before sending.
 - `patrimoine tax` reads the latest snapshot: it read `group.yaml` alone, so it found no tax on what the pages had entered. Cash without
   a cost is no longer listed among the lines whose cost is missing.
 - A price typed for an instrument held in two accounts no longer writes a snapshot the pages cannot read (one instrument at two

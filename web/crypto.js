@@ -49,7 +49,7 @@ export function cryptoPanels(doc, removal) {
     },
     cryptoPurchaseEntry: {
       kind: "form", title: "Cryptos achetées", submit: { verb: "crypto-purchase" }, submitLabel: "Ajouter l'achat", wide: false,
-      schema: { type: "object", required: ["date", "amount"], properties: { date: DATE, amount: { type: "number", title: "Payé en euros (€)", exclusiveMinimum: 0 }, label: LABEL } },
+      schema: { type: "object", required: ["date", "amount"], properties: { date: DATE, amount: { type: "number", title: "Payé en euros (€)", minimum: 0.01 }, label: LABEL } },
       help: "Tous vos achats comptent, même gardés ou revendus. Un total suffit pour une période sans vente, à la date du dernier achat.",
     },
     cryptoSaleEntry: {
@@ -58,9 +58,9 @@ export function cryptoPanels(doc, removal) {
         type: "object", required: ["date", "price", "portfolio"],
         properties: {
           date: DATE,
-          price: { type: "number", title: "Prix de vente, avant frais (€)", exclusiveMinimum: 0 },
+          price: { type: "number", title: "Prix de vente, avant frais (€)", minimum: 0.01 },
           fees: { type: "number", title: "Frais de vente (€)", minimum: 0 },
-          portfolio: { type: "number", title: "Valeur de toutes vos cryptos juste avant (€)", exclusiveMinimum: 0, description: "Toutes plateformes et tous portefeuilles réunis, ce que vous vendez compris." },
+          portfolio: { type: "number", title: "Valeur de toutes vos cryptos juste avant (€)", minimum: 0.01, description: "Toutes plateformes et tous portefeuilles réunis, ce que vous vendez compris." },
           label: LABEL,
         },
       },

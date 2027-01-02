@@ -34,12 +34,20 @@ def _view(data):
 
 
 def test_the_reserve_counts_the_bank_cash_of_the_person_alone(data):
-    assert _view(data)["reserve"]["cash_eur"] is None   # no snapshot yet: said, not guessed
     _write(data, "snapshot-add", date="2026-12-31")
     _write(data, "personal-set", monthly_expenses_eur=2000, reserve_months=12)
     r = _view(data)["reserve"]
     assert (r["accounts"], r["cash_eur"], r["months_covered"]) == (["Cash"], 20000.0, 10.0)
     assert (r["target_eur"], r["gap_eur"], r["as_of"]) == (24000.0, 4000.0, "2026-12-31")
+
+
+def test_before_any_snapshot_the_reserve_reads_the_group_s_cash_and_saves_nothing(data):
+    r = _view(data)["reserve"]
+    assert (r["cash_eur"], r["as_of"]) == (20000.0, TODAY.isoformat())
+    assert not list((data / "snapshots").glob("*.yaml"))
+    group = data / "group.yaml"
+    group.write_text(group.read_text(encoding="utf-8").replace("instrument: EUR,", "instrument: LIVRET,"), encoding="utf-8")
+    assert _view(data)["reserve"]["cash_eur"] is None   # a line without its price: said, not guessed
 
 
 def test_cash_in_another_currency_is_counted_at_the_snapshot_s_rate(data):
