@@ -126,7 +126,7 @@ export const shape = {
     }));
   },
   riskLines(doc) {
-    return (doc.top_lines || []).map((l) => ({ instrument: l.instrument, classe: label(LABELS.asset_class, l.asset_class), eur: l.eur, part: pct(l.of_gross) }));
+    return (doc.top_lines || []).map((l, i) => ({ rang: i + 1, instrument: l.instrument, classe: label(LABELS.asset_class, l.asset_class), eur: l.eur, part: pct(l.of_gross) }));
   },
   riskLimits(doc) {
     return (doc.limits || []).map((l) => ({
@@ -627,6 +627,7 @@ export function pageSpec(docs, o = {}) {
       title: "Si les marchés chutaient", rows: { verb: "risque-chocs" },
       columns: [{ key: "choc", title: "Choc" }, { key: "eur", title: "Effet", ...EUR }, { key: "part", title: "Part du patrimoine net", ...PCT },
         { key: "apres", title: "Patrimoine net après", ...EUR }, { key: "sans", title: "Classes non touchées" }],
+      sorts: ["eur", "choc"],
       empty: "Aucun choc déclaré.",
       help: "Des chutes supposées, pas prévues. Les dettes ne baissent pas avec les actifs. Pour vos propres chocs : scenarios, dans risk_model.yaml.",
     },
@@ -636,8 +637,8 @@ export function pageSpec(docs, o = {}) {
       help: "La part du risque demande une volatilité pour chaque classe détenue (vols, dans risk_model.yaml). Deux classes sans corrélation déclarée sont supposées bouger ensemble.",
     },
     riskLines: {
-      title: "Plus grosses lignes", rows: { verb: "risque-lignes" }, wide: false,
-      columns: [{ key: "instrument", title: "Instrument" }, { key: "classe", title: "Classe" }, { key: "eur", title: "Montant", ...EUR }, { key: "part", title: "Part des actifs", ...PCT }],
+      title: "Plus grosses lignes", rows: { verb: "risque-lignes" },
+      columns: [{ key: "rang", title: "Rang", num: true, digits: 0 }, { key: "instrument", title: "Instrument" }, { key: "classe", title: "Classe" }, { key: "eur", title: "Montant", ...EUR }, { key: "part", title: "Part des actifs", ...PCT }],
       empty: "Aucune ligne hors liquidités.", help: "Une ligne tenue dans plusieurs comptes est additionnée.",
     },
     riskLimits: {

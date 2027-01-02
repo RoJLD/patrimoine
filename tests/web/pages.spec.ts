@@ -95,7 +95,7 @@ describe("the risk tab", () => {
     assert.equal(stats[3].unit, "à déclarer : Actions");
     assert.deepEqual((await rows("risque-classes"))[2], { classe: "Fonds", eur: 0, risque: null });
     assert.deepEqual((await rows("risque-chocs"))[0], { choc: "Actions −40 %", eur: -4400, part: -2.9, apres: 146600, sans: "Immobilier, Crypto" });
-    assert.deepEqual(await rows("risque-lignes"), [{ instrument: "APPT_A", classe: "Immobilier", eur: 180000, part: 74.7 }]);
+    assert.deepEqual(await rows("risque-lignes"), [{ rang: 1, instrument: "APPT_A", classe: "Immobilier", eur: 180000, part: 74.7 }]);
     assert.deepEqual(await rows("risque-limites"), [{ etat: "Dépassée", limite: "Immobilier, au plus", seuil: 50, actuel: 74.7 }]);
   });
 
