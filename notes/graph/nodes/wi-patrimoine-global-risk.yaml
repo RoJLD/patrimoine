@@ -1,5 +1,6 @@
-- {id: wi-patrimoine-global-risk, type: WorkItem, status: doing,
+- {id: wi-patrimoine-global-risk, type: WorkItem, status: done,
    title: "The whole risk in one view: shares, cryptos and real money in a fund added up, shocks, volatility, limits",
    props: {priority: P1, priority_reason: "no tool added the owner's market exposures up", theme: risk,
            idea: "the owner, 2027-01-02: go, on the gap « global risk »", created: "2027-01-02",
-           size_reason: "one engine module, a verb, a command, a tab, their tests", size: M}}
+           size_reason: "one engine module, a verb, a command, a tab, their tests", size: M, pr: "patrimoine #37",
+           done: "2027-01-02"}}

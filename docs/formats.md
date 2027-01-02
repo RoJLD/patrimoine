@@ -50,9 +50,15 @@ An asset class may be `fund`, real money paid into a fund, or `stablecoin`, a to
 2027-01-02 refuses a file that has one. A liability of `group.yaml` or of a snapshot may have `asset_class` (optional): the class its
 value moves with, `crypto` for ETH borrowed, with its `amount` in euros at the day's price. Without it, the debt is a fixed sum, as before.
 
-One file tells the owner's other apps which shares are held (`patrimoine.positions`), `<HUB_DATA>/patrimoine/shared/personal/patrimoine/positions.json`,
+One file tells the owner's other apps which shares are held (`patrimoine.positions`), `<shared folder>/patrimoine/shared/personal/patrimoine/positions.json`,
 in the hub kit's feed format 1: `v`, `topic` (`patrimoine/positions`), `owner` (`patrimoine`), `usage` (`personal`),
 `written_at` (UTC), `records`. Valeur contre cours reads it.
+
+The shared folder is the one `app-links.json` names (the kit's `contracts/schemas/app-links-1.schema.json`), and each of this file,
+`avoirs.json` and `mois.json` below goes through it only while the owner's answer there is yes, for its three words `from`, `to` and
+`topic`: `patrimoine`, `valeur-contre-cours`, `patrimoine/positions`; `patrimoine`, `valeur-contre-cours`, `patrimoine/avoirs`; `budget`,
+`patrimoine`, `budget/mois`. Patrimoine reads that file (`patrimoine.links`) and never writes it from the engine: the page's answer goes
+through the kit's route `/api/app/links`. Missing, damaged, or of a newer format, it is a no.
 
 - One record per share and account of the latest snapshot, else of `group.yaml`: `instrument`, `account_kind` (`cto` or `pea`, no
   other), `quantity` (above 0, the whole line whatever the owner's part of a holding), `ref` (its public reference in
@@ -76,7 +82,7 @@ An account of `group.yaml` may have `opened` (a date) and `contributions` (euros
 was opened and what was paid in since, for its tax (`account-set`). `tax_rules.yaml` may have `pea_after_5_years`, a rate as a fraction. A
 file without them reads as it did.
 
-The budget app's months are read from `<HUB_DATA>/budget/shared/personal/budget/mois.json` (`patrimoine.budget`), the same feed format 1
+The budget app's months are read from `<shared folder>/budget/shared/personal/budget/mois.json` (`patrimoine.budget`), the same feed format 1
 (topic `budget/mois`, owner `budget`). A record has `month` (`2026-11`), `compartment` (`perso` or `business`; `perso` alone is used),
 `currency` (`EUR`), `income`, `expenses` (positive, negative when refunds exceed them), `net` and `complete`. Transfers between the owner's own accounts are
 left out by the writer. An incomplete month is shown and left out of the averages. One unusable record, or a month given twice, refuses the

@@ -1,4 +1,5 @@
-- {id: wi-patrimoine-avoirs-feed, type: WorkItem, status: doing,
+- {id: wi-patrimoine-avoirs-feed, type: WorkItem, status: done,
    title: "The crypto-assets and the cash of the securities accounts are told to the owner's other apps",
    props: {priority: P1, priority_reason: "the owner, 2027-01-02: this app is the one source of what is held",
-           theme: data, created: "2027-01-02", size_reason: "one more file beside positions.json, its tests", size: S}}
+           theme: data, created: "2027-01-02", size_reason: "one more file beside positions.json, its tests",
+           size: S, pr: "patrimoine #39", done: "2027-01-02"}}

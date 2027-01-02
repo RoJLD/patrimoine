@@ -136,3 +136,10 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 ## 2027-01-02 — The budget's months beside the goals
 
 - wi-patrimoine-budget-savings: budget/mois v1 is read, never copied nor added to income.yaml; invented data only.
+
+## 2027-01-02 — The exchanges with the other apps wait for a yes
+
+- Positions, avoirs and the budget's months each need the owner's answer, asked on the page and kept by the kit
+  (app-links.json); HUB_DATA serves for prices alone. Tried in a browser on invented data: nothing written before the
+  yes, the file erased after the cut.
+- The kit's commit is the one of its pull request 63, to replace by the merged one before this is merged.

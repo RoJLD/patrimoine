@@ -33,7 +33,7 @@
 - {id: "doc:patrimoine:README.md::the-json-api-for-the-app-s-server", type: Doc, status: active,
    title: "README.md § The JSON API (for the app's server)",
    anchor: "README.md#the-json-api-for-the-apps-server",
-   props: {paths: [docs/formats.md, src/patrimoine/api.py, tests/fixtures/group.yaml, tests/fixtures/limits.yaml, tests/fixtures/sources.yaml, tests/fixtures/target.yaml]}}
+   props: {paths: [docs/formats.md, src/patrimoine/api.py, src/patrimoine/links.py, tests/fixtures/group.yaml, tests/fixtures/limits.yaml, tests/fixtures/sources.yaml, tests/fixtures/target.yaml]}}
 - {id: "doc:patrimoine:README.md::the-pages", type: Doc, status: active,
    title: "README.md § The pages",
    anchor: "README.md#the-pages",
@@ -369,21 +369,21 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 35 test module(s), 331 test(s)",
+   title: "tests/: 37 test module(s), 338 test(s)",
    anchor: "tests#tests",
-   props: {modules: 35, cases: 331}}
+   props: {modules: 37, cases: 338}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
-   props: {framework: js, cases: 7, covers: [web/pages.js]}}
+   props: {framework: js, cases: 8, covers: [web/pages.js]}}
 - {id: "test:patrimoine:tests/pages.test.ts", type: Test, status: active,
    title: tests/pages.test.ts,
    anchor: "tests/pages.test.ts#tests",
    props: {framework: js, cases: 4, covers: [web/pages.js]}}
 - {id: "test:patrimoine:tests/server", type: Test, status: active,
-   title: "tests/server/: 3 test module(s), 30 test(s)",
+   title: "tests/server/: 4 test module(s), 32 test(s)",
    anchor: "tests/server#tests",
-   props: {modules: 3, cases: 30}}
+   props: {modules: 4, cases: 32}}
 - {id: "test:patrimoine:tests/server/api.spec.ts", type: Test, status: active,
    title: tests/server/api.spec.ts,
    anchor: "tests/server/api.spec.ts#tests",
@@ -392,6 +392,10 @@
    title: tests/server/engine.spec.ts,
    anchor: "tests/server/engine.spec.ts#tests",
    props: {framework: js, cases: 14}}
+- {id: "test:patrimoine:tests/server/links.spec.ts", type: Test, status: active,
+   title: tests/server/links.spec.ts,
+   anchor: "tests/server/links.spec.ts#tests",
+   props: {framework: js, cases: 2}}
 - {id: "test:patrimoine:tests/server/setup.spec.ts", type: Test, status: active,
    title: tests/server/setup.spec.ts,
    anchor: "tests/server/setup.spec.ts#tests",
@@ -403,7 +407,7 @@
 - {id: "test:patrimoine:tests/test_budget.py", type: Test, status: active,
    title: "tests/test_budget.py: The months the budget app writes in the common folder. Invented data only.",
    anchor: "tests/test_budget.py#tests",
-   props: {framework: pytest, cases: 4, covers: [src/patrimoine/budget.py]}}
+   props: {framework: pytest, cases: 5, covers: [src/patrimoine/budget.py]}}
 - {id: "test:patrimoine:tests/test_cfo.py", type: Test, status: active,
    title: tests/test_cfo.py,
    anchor: "tests/test_cfo.py#tests",
@@ -449,6 +453,10 @@
    title: tests/test_legal.py,
    anchor: "tests/test_legal.py#tests",
    props: {framework: pytest, cases: 8, covers: [src/patrimoine/legal/texts.py]}}
+- {id: "test:patrimoine:tests/test_links.py", type: Test, status: active,
+   title: "tests/test_links.py: The exchanges with the owner's other apps: the engine and the server ask the s…",
+   anchor: "tests/test_links.py#tests",
+   props: {framework: pytest, cases: 1, covers: [src/patrimoine/links.py, src/server/links.ts]}}
 - {id: "test:patrimoine:tests/test_loader_opt.py", type: Test, status: active,
    title: tests/test_loader_opt.py,
    anchor: "tests/test_loader_opt.py#tests",
@@ -480,7 +488,7 @@
 - {id: "test:patrimoine:tests/test_positions.py", type: Test, status: active,
    title: "tests/test_positions.py: The shares told to the owner's other apps, in the common folder. Invented …",
    anchor: "tests/test_positions.py#tests",
-   props: {framework: pytest, cases: 10,
+   props: {framework: pytest, cases: 12,
            covers: [src/patrimoine/api.py, src/patrimoine/loader.py, src/patrimoine/positions.py, src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_proposal.py", type: Test, status: active,
    title: tests/test_proposal.py,

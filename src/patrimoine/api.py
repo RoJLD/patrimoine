@@ -332,7 +332,7 @@ def _accounts(c: Ctx) -> dict:
     """The group's entities and accounts, and each account's lines in the latest snapshot at their frozen prices,
     valued in EUR at 100 % (not weighted by ownership). Without a snapshot, the group's positions with no price:
     this verb never calls a price source, so the forms always have their accounts. The page reads it at each opening:
-    the shares told to the other apps are brought up to date with it (a file edited by hand, a first ``HUB_DATA``)."""
+    the shares told to the other apps are brought up to date with it (a file edited by hand, an exchange just allowed)."""
     share(c.data, c.group)
     snaps = load_snapshots(c.data)
     names = {e.id: e.name for e in c.group.entities}

@@ -34,3 +34,5 @@
 - {from: wi-patrimoine-global-risk, to: feat-patrimoine-global-risk, type: delivers}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/latent.py", type: implemented_by}
 - {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/budget.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/patrimoine/links.py", type: implemented_by}
+- {from: feat-patrimoine-app-api, to: "code:patrimoine:src/server/links.ts", type: implemented_by}

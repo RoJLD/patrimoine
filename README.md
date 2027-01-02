@@ -84,12 +84,21 @@ the variable `HUB_DATA` names, and asks its own sources for each instrument the 
 missing, too old or unreadable. A price from the ETL is named « ETL (its source) » and keeps the day it is of. The files:
 `docs/formats.md`. Nothing is sent to anyone, and `--offline` keeps the manual prices alone, as before.
 
-**The shares told to the other apps** (`wi-patrimoine-vcc-source`): when `HUB_DATA` names a common folder, `snapshot-add` and
-`accounts` keep `patrimoine/shared/personal/patrimoine/positions.json` up to date there: each share held in a CTO or a PEA, its
+**The shares told to the other apps** (`wi-patrimoine-vcc-source`): once the owner allows it, `snapshot-add` and
+`accounts` keep `patrimoine/shared/personal/patrimoine/positions.json` up to date in the folder the apps share: each share held in a CTO or a PEA, its
 quantity and what one cost, for Valeur contre cours. Beside it, `avoirs.json` tells the crypto-assets and the cash waiting in the
 CTO and PEA accounts (`wi-patrimoine-avoirs-feed`). No account name, no owner, no amount in the bank. The files stay on
-this computer, readable by their owner alone (`docs/formats.md`). Without the folder nothing is written and nothing changes,
+this computer, readable by their owner alone (`docs/formats.md`). Without a yes nothing is written and nothing changes,
 and a folder tried with `--data` is never told.
+
+**Each exchange with another app is asked once** (`wi-patrimoine-app-links`): the months of Budget read, the shares given, the
+crypto-assets and the cash given are three questions, each with its own « Autoriser » and « Refuser ». The page asks the first
+on Revenus et objectifs and the two others on Comptes, once there is an account; « Réglages : les échanges avec vos autres
+apps », at the bottom, shows each answer and cuts it. No answer is a no. After a yes the files are written at once, in the folder
+the answers name; after a no they are erased. The answers are kept by the app kit in `~/.brain/app-links.json` (`BRAIN_HOME`
+names another folder), one file for all the apps of this account, which the engine reads before each write and each read
+(`src/patrimoine/links.py`, the kit's own copy). `HUB_DATA` alone allows nothing any more; it serves for Aqueduc's prices
+as before. It is an agreement between the apps, not a lock: another program of the same account can open these files.
 
 Options: `--data`, `--root`, `--offline`, `--at YYYY-MM-DD` (the day of the computation). The files it reads and
 writes are versioned formats (`docs/formats.md`). A write checks its body against its format's model (an unknown
