@@ -63,6 +63,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `income` | income received by month, kind and entity (`wi-patrimoine-income-goals`), and every record as entered (`records`) |
 | `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast; `savings`, what the budget app says was saved each month, and the average of the last six complete months |
 | `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
+| `personal` | for the root person: the cash of its bank accounts in months of expenses and the gap to the owner's own target, the legal retirement age and the quarters left, and what the return on last year's income needs (boxes, forms, accounts). Arithmetic and a list, never advice, nothing filed |
 | `collect` | who collects the prices (`mode`), whether Aqueduc's file is used or why not, the instruments each one serves, and each instrument's source (`instruments`); never calls a price source |
 | `defi` | the DeFi settings (`enabled`, the wallets) and the last reading kept; asks nobody (« DeFi positions » below) |
 | `tax` | the latent tax of the latest snapshot: the total, each rate with the gain it bears on, the articles and what was assumed (`lines`), and the lines without a cost (`unknown_cost_basis`) |
@@ -79,6 +80,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `defi-set` | reads `{enabled?, wallet?: {address, label?, chains?}, remove?: address, rpc?: {chain: url or null}}` and writes `defi.yaml` |
 | `defi-read` | reads the wallets' positions now, from public nodes, and keeps them in `cache/defi.json`. Refused while `enabled` is false and with `--offline` |
 | `collect-set` | reads `{mode}`, `own` or `delegated`, writes `collect.yaml` and tells the ETL which public references to collect (`told`: whether the common folder took it) |
+| `personal-set` | reads any of `{monthly_expenses_eur, reserve_months, birth_date, quarters, quarters_on}` and writes them to `personal.yaml`; `null` clears one, a field not given stays |
 | `goal-remove`, `loan-remove` | read `{id}` and remove that goal or loan; the snapshots that froze a loan's liability keep it |
 
 **Who collects the prices** (`wi-patrimoine-etl-prices`): Patrimoine itself, unless `collect.yaml` says `delegated` (the form
@@ -191,8 +193,8 @@ Each route runs `python -m patrimoine api <verb>` once and gives its JSON back a
 | Route | Engine |
 |---|---|
 | `GET /api/health` | none: `{"ok": true, "app": "patrimoine"}`, the hub's health check |
-| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/exposure`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect`, `/api/tax`, `/api/defi` | the verb of the same name |
-| `POST /api/import-read`, `/api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/account-set`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set`, `/api/defi-set`, `/api/defi-read` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
+| `GET /api/summary`, `/api/history`, `/api/allocation`, `/api/exposure`, `/api/loans`, `/api/income`, `/api/goals`, `/api/accounts`, `/api/collect`, `/api/tax`, `/api/personal`, `/api/defi` | the verb of the same name |
+| `POST /api/import-read`, `/api/snapshot-add`, `/api/snapshot-refresh`, `/api/account-add`, `/api/account-set`, `/api/income-add`, `/api/goal-set`, `/api/loan-set`, `/api/income-remove`, `/api/goal-remove`, `/api/loan-remove`, `/api/collect-set`, `/api/source-set`, `/api/personal-set`, `/api/defi-set`, `/api/defi-read` | the write of the same name, the body (a JSON object, 1 MiB at most) on its stdin |
 
 Every other GET answered without a `Cache-Control` (the page, `pages.js`, the kit's `ui/` files) is sent
 `no-cache` by `src/app.ts`: the browser asks again and gets the new file after an update, instead of a copy its
@@ -238,9 +240,9 @@ checks, `tests/app.test.ts` and `tests/pages.test.ts`, which the hub's local CI 
 ## The pages
 
 The page (`web/index.html`, `web/app.js`) is one document of the hub kit's declarative page (`hubui.page`,
-`ui/page.js`), written in `web/pages.js`: five tabs whose panels are the kit's tables, charts, stat tiles and forms.
+`ui/page.js`), written in `web/pages.js` (`web/personal.js` for the last tab): six tabs whose panels are the kit's tables, charts, stat tiles and forms.
 `web/import.js` draws the import's panel, which the kit's forms cannot: a file, then its lines to review.
-These four files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
+These five files are the app's own, tracked although `web/` is in the kit's block (`git add -f`, the kit ADR's
 extension point); every other file of `web/` stays the kit's.
 
 | Tab | Panels |

@@ -1,9 +1,10 @@
-// Patrimoine's four pages (wi-patrimoine-pages; spec-patrimoine-app-v1 §2, §4): one hubui.page/v1 document (the hub
-// kit's declarative page, ui/page.js) with four tabs, Bilan, Comptes, Immobilier, Revenus et objectifs, and the
+// Patrimoine's pages (wi-patrimoine-pages; spec-patrimoine-app-v1 §2, §4): one hubui.page/v1 document (the hub
+// kit's declarative page, ui/page.js) with six tabs, Bilan, Risque, Comptes, Immobilier, Revenus et objectifs, Réserve, retraite, impôts, and the
 // runtime its panels call (rt.call(verb, args)). Each of the runtime's verbs reads or writes the app's API
 // (/api/<engine verb>) and reshapes the engine's answer into the rows a panel draws: labels in French, a weight as a
 // percentage, a long table for a chart. No figure is computed here: every amount is the engine's.
 // A plain ES module with no DOM, so Node's test runner tests it (tests/web/pages.spec.ts) and the page imports it.
+import { personalPanels, personalShape } from "./personal.js";
 
 export const LABELS = {
   asset_class: { crypto: "Crypto", stablecoin: "Stablecoins", equity: "Actions", cash: "Liquidités", real_estate: "Immobilier", fund: "Fonds", other: "Autre" },
@@ -278,12 +279,21 @@ export const shape = {
       taux_mensuel: g.monthly_rate === null || g.monthly_rate === undefined ? null : Math.round(g.monthly_rate * 100000) / 1000,
     }));
   },
+  ...personalShape,
+  // Impôts: the income entered for the year with its box.
+  taxIncome(doc) {
+    return doc.tax_return.income.map((i) => ({ type: label(LABELS.income_kind, i.kind), eur: i.total_eur, case: i.box || "selon le cas" }));
+  },
 };
 
 // ---------------------------------------------------------------- the bodies each form posts (form data in, engine body out)
 
 function money(v) {
   return typeof v === "number" ? v : Number(String(v).replace(",", "."));
+}
+
+function orNull(v, read = (x) => x) {
+  return v === undefined || v === null || v === "" ? null : read(v);
 }
 
 export const body = {
@@ -342,6 +352,13 @@ export const body = {
   collect(d) {
     return { mode: d.mode };
   },
+  // The form is filled with what is kept, so a field left empty is one the owner emptied: null clears it.
+  reserve(d) {
+    return { monthly_expenses_eur: orNull(d.expenses, money), reserve_months: orNull(d.months, money) };
+  },
+  retirement(d) {
+    return { birth_date: orNull(d.birth_date), quarters: orNull(d.quarters, money), quarters_on: orNull(d.quarters_on) };
+  },
   // An instrument's source: the engine checks the code and completes it (BTC is asked as BTC/EUR).
   source(d) {
     if (d.source === "none") return { instrument: d.instrument, venue: null };
@@ -385,6 +402,9 @@ const CONFIRM = {
 
 // ---------------------------------------------------------------- the runtime: the page's verbs on the app's API
 
+// The kit sorts a table by a column: a list read in its own order carries its number.
+const numbered = (rows) => rows.map((r, i) => ({ n: i + 1, ...r }));
+
 // What each read verb asks the API for, and how it reshapes the answers.
 const READS = {
   "bilan-stats": [["summary", "history"], (s, h) => shape.stats(s, h)],
@@ -411,6 +431,10 @@ const READS = {
   "revenus-months": [["income"], (d) => shape.incomeMonths(d)],
   "revenus-records": [["income", "accounts"], (d, a) => shape.incomeRecords(d, Object.fromEntries((a.entities || []).map((e) => [e.id, e.name])))],
   "objectifs-list": [["goals"], (d) => shape.goals(d)],
+  "perso-reserve": [["personal"], (d) => numbered(shape.reserve(d))],
+  "perso-retraite": [["personal"], (d) => numbered(shape.retirement(d))],
+  "perso-revenus": [["personal"], (d) => shape.taxIncome(d)],
+  "perso-declaration": [["personal"], (d) => numbered(shape.taxChecks(d))],
   "objectifs-savings": [["goals"], (d) => shape.savings(d)],
 };
 
@@ -428,6 +452,8 @@ const WRITES = {
   "goal-set": ["goal-set", body.goal],
   "collect-set": ["collect-set", body.collect],
   "source-set": ["source-set", body.source],
+  "reserve-set": ["personal-set", body.reserve],
+  "retirement-set": ["personal-set", body.retirement],
   "income-remove": ["income-remove", body.incomeRecord],
   "goal-remove": ["goal-remove", body.byId],
   "loan-remove": ["loan-remove", body.byId],
@@ -555,7 +581,7 @@ function startSpec() {
 }
 
 // The page from the engine's answers the forms choose from: docs.accounts (the entities and accounts), docs.income
-// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), each null when it could not be read. `problem` is the
+// (its records), docs.goals and docs.loans (their ids), docs.collect (the setting), docs.personal (what its forms are filled with), each null when it could not be read. `problem` is the
 // engine's failure when the accounts could not be read: the page then says so and keeps its panels. The page is
 // built again after each write (web/app.js), so these choices follow what was added or removed.
 export function pageSpec(docs, o = {}) {
@@ -833,6 +859,8 @@ export function pageSpec(docs, o = {}) {
     "Retire le prêt de loans.yaml. Les instantanés qui ont figé ce passif le gardent ; les autres ne le comptent plus.");
   panels.goalRemove = removal("Supprimer un objectif", "id", goalEnum, "goal-remove", "Retire l'objectif de goals.yaml.");
 
+  Object.assign(panels, personalPanels(docs && docs.personal ? docs.personal : null));
+
   panels.accountEntry = accountForm("Ajouter un compte", "entity_id", entityField, entities.labels, "account-add", "Ajouter le compte", {
     wide: false,
     help: "Pour saisir ce qu'il contient, choisissez-le ensuite dans « Saisir une ligne de compte ».",
@@ -923,9 +951,10 @@ export function pageSpec(docs, o = {}) {
       { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", ...(peas.length ? ["peaEntry"] : []), "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
       { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "savings", "goalEntry", "goalRemove"] },
+      { id: "perso", label: "Réserve, retraite, impôts", question: "Ai-je de quoi tenir, quand puis-je partir, et que dois-je déclarer ?", panels: ["reserve", "reserveEntry", "retirement", "retirementEntry", "taxIncome", "taxChecks"] },
     ],
     status: { health: "/api/health" },
   };
 }
 
-export const TABS = ["bilan", "risque", "comptes", "immobilier", "revenus"];
+export const TABS = ["bilan", "risque", "comptes", "immobilier", "revenus", "perso"];
