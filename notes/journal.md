@@ -131,3 +131,11 @@ Decisions go to `notes/decisions.md` (ADR, `brain adr new`), the work to the gra
 - Rules read on 2027-01-02: the Cnav's circular 2026-07 for the ages and quarters, the 2026 forms for the boxes; to
   read again when the 2027 forms are out
 - Left: the gain of each crypto sale (form 2086), and the month's expenses taken from Budget instead of typed
+
+## 2027-01-02 — The crypto-assets and the cash are told too
+
+- wi-patrimoine-avoirs-feed: avoirs.json beside positions.json, read by Valeur contre cours; invented data only.
+
+## 2027-01-02 — The budget's months beside the goals
+
+- wi-patrimoine-budget-savings: budget/mois v1 is read, never copied nor added to income.yaml; invented data only.

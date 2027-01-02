@@ -60,7 +60,7 @@ and computes nothing itself (`src/patrimoine/api.py`, `wi-patrimoine-api`, merge
 | `allocation` | the weights by asset class, currency and liquidity, and the gaps to `target.yaml` |
 | `loans` | each loan's payment, principal left and end (`--schedule`: every payment) (`wi-patrimoine-loans`) |
 | `income` | income received by month, kind and entity (`wi-patrimoine-income-goals`), and every record as entered (`records`) |
-| `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast |
+| `goals` | each goal's gap and the constant monthly amount or rate that would close it: arithmetic, not a forecast; `savings`, what the budget app says was saved each month, and the average of the last six complete months |
 | `accounts` | the group's entities and accounts, each account's lines in the latest snapshot at their frozen prices and its value in EUR at 100 %; never calls a price source (`wi-patrimoine-pages`) |
 | `personal` | for the root person: the cash of its bank accounts in months of expenses and the gap to the owner's own target, the legal retirement age and the quarters left, and what the return on last year's income needs (boxes, forms, accounts). Arithmetic and a list, never advice, nothing filed |
 | `collect` | who collects the prices (`mode`), whether Aqueduc's file is used or why not, the instruments each one serves, and each instrument's source (`instruments`); never calls a price source |
@@ -87,8 +87,9 @@ missing, too old or unreadable. A price from the ETL is named « ETL (its source
 
 **The shares told to the other apps** (`wi-patrimoine-vcc-source`): when `HUB_DATA` names a common folder, `snapshot-add` and
 `accounts` keep `patrimoine/shared/personal/patrimoine/positions.json` up to date there: each share held in a CTO or a PEA, its
-quantity and what one cost, for Valeur contre cours. No account name, no owner, no amount in the bank. The file stays on
-this computer, readable by its owner alone (`docs/formats.md`). Without the folder nothing is written and nothing changes,
+quantity and what one cost, for Valeur contre cours. Beside it, `avoirs.json` tells the crypto-assets and the cash waiting in the
+CTO and PEA accounts (`wi-patrimoine-avoirs-feed`). No account name, no owner, no amount in the bank. The files stay on
+this computer, readable by their owner alone (`docs/formats.md`). Without the folder nothing is written and nothing changes,
 and a folder tried with `--data` is never told.
 
 Options: `--data`, `--root`, `--offline`, `--at YYYY-MM-DD` (the day of the computation). The files it reads and

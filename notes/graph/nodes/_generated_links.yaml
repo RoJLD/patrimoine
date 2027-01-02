@@ -365,9 +365,9 @@
    anchor: "fixtures/formats/README.md#the-old-formats-fixtures",
    props: {paths: [docs/formats.md, tests/conftest.py, tests/test_engine_v1.py]}}
 - {id: "test:patrimoine:tests", type: Test, status: active,
-   title: "tests/: 34 test module(s), 313 test(s)",
+   title: "tests/: 35 test module(s), 320 test(s)",
    anchor: "tests#tests",
-   props: {modules: 34, cases: 313}}
+   props: {modules: 35, cases: 320}}
 - {id: "test:patrimoine:tests/app.test.ts", type: Test, status: active,
    title: tests/app.test.ts,
    anchor: "tests/app.test.ts#tests",
@@ -396,6 +396,10 @@
    title: tests/test_allocation.py,
    anchor: "tests/test_allocation.py#tests",
    props: {framework: pytest, cases: 7, covers: [src/patrimoine/allocation.py, src/patrimoine/model.py]}}
+- {id: "test:patrimoine:tests/test_budget.py", type: Test, status: active,
+   title: "tests/test_budget.py: The months the budget app writes in the common folder. Invented data only.",
+   anchor: "tests/test_budget.py#tests",
+   props: {framework: pytest, cases: 4, covers: [src/patrimoine/budget.py]}}
 - {id: "test:patrimoine:tests/test_cfo.py", type: Test, status: active,
    title: tests/test_cfo.py,
    anchor: "tests/test_cfo.py#tests",
@@ -472,7 +476,8 @@
 - {id: "test:patrimoine:tests/test_positions.py", type: Test, status: active,
    title: "tests/test_positions.py: The shares told to the owner's other apps, in the common folder. Invented …",
    anchor: "tests/test_positions.py#tests",
-   props: {framework: pytest, cases: 6, covers: [src/patrimoine/api.py, src/patrimoine/positions.py]}}
+   props: {framework: pytest, cases: 9,
+           covers: [src/patrimoine/api.py, src/patrimoine/loader.py, src/patrimoine/positions.py, src/patrimoine/sources/crypto.py]}}
 - {id: "test:patrimoine:tests/test_proposal.py", type: Test, status: active,
    title: tests/test_proposal.py,
    anchor: "tests/test_proposal.py#tests",

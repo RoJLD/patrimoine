@@ -49,9 +49,26 @@ in the hub kit's feed format 1: `v`, `topic` (`patrimoine/positions`), `owner` (
 - The records are all that is held: a share not there is not held. The file is first written once there is a share, then at each
   change; it is emptied, not removed, once all are sold. It is replaced whole, readable by its owner alone (Linux and macOS).
 
+A second file beside it, `avoirs.json` (topic `patrimoine/avoirs`, the same feed format 1), tells the crypto-assets and the cash
+of the latest snapshot, at its frozen prices and rates, in euros:
+
+- `covers`: the parts Patrimoine answers for, among `cash` and `crypto`. A part is there once a line of it was ever entered, and
+  stays: with no record it means nothing is held. A part not named says nothing, and the reader keeps its own figures.
+- a cash record: `kind` `cash`, `account_kind` (`cto` or `pea`), `amount`, `currency` `EUR`. A bank account is never told.
+- a crypto record, one per instrument, all wallets together: `kind` `crypto`, `instrument`, `quantity` (above 0), `price`,
+  `currency` `EUR`, `price_date`, and `unit_cost` when every line has its cost. A wallet's cash is such a record, `instrument`
+  its name.
+- Without a snapshot nothing is written; when a currency has no rate the last file stays.
+
 An account of `group.yaml` may have `opened` (a date) and `contributions` (euros, above 0), both optional and a PEA's alone: the day it
 was opened and what was paid in since, for its tax (`account-set`). `tax_rules.yaml` may have `pea_after_5_years`, a rate as a fraction. A
 file without them reads as it did.
+
+The budget app's months are read from `<HUB_DATA>/budget/shared/personal/budget/mois.json` (`patrimoine.budget`), the same feed format 1
+(topic `budget/mois`, owner `budget`). A record has `month` (`2026-11`), `compartment` (`perso` or `business`; `perso` alone is used),
+`currency` (`EUR`), `income`, `expenses` (positive, negative when refunds exceed them), `net` and `complete`. Transfers between the owner's own accounts are
+left out by the writer. An incomplete month is shown and left out of the averages. One unusable record, or a month given twice, refuses the
+file; a newer format is said, not read.
 
 Two more files are exchanged with Aqueduc, in the common folder `HUB_DATA` names, never in the data home
 (`patrimoine.collect`):

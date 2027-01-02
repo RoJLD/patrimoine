@@ -10,6 +10,10 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
   v1): the cash at hand in months of expenses against the target you choose; the legal age and the quarters left, by the rules read on
   2027-01-02; the income entered last year with its tax box, and the forms your accounts may call for. It files nothing and advises
   nothing. The boxes are those of the 2026 forms: to be read again when the 2027 ones are out.
+- « Épargne constatée, selon Budget » on the Revenus et objectifs page (`wi-patrimoine-budget-savings`): the months the budget app
+  writes in the common folder, and their average beside what each goal asks per month.
+- The crypto-assets and the cash of the CTO and PEA accounts are told to the other apps too (`wi-patrimoine-avoirs-feed`), in
+  `patrimoine/shared/personal/patrimoine/avoirs.json` of the common folder. `positions.json` does not change.
 - A person's PEA has its own latent tax (`wi-patrimoine-pea-tax`): on the whole plan, 18.6 % from its fifth anniversary on, 31.4 % before.
   « Préciser un PEA » on the Comptes page asks the day it was opened and the total paid in (engine verb `account-set`).
 - « Impôt latent indicatif » on the Bilan page (engine verb `tax`): each rate, what it bears on and what was assumed.

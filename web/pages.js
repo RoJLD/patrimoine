@@ -233,6 +233,14 @@ export const shape = {
       libelle: r.label || "",
     })).reverse();
   },
+  // What the budget app says of each month, newest first; nothing when it is not there.
+  savings(doc) {
+    const s = doc.savings;
+    if (!s) return [];
+    if (s.problem) return [{ mois: s.problem === "newer-format" ? "Fichier de Budget d'un format plus récent que cette app" : "Fichier de Budget illisible" }];
+    const mean = s.averaged.length ? [{ mois: `Moyenne de ${s.averaged.length} mois`, depenses: s.average_expenses_eur, epargne: s.average_net_eur }] : [];
+    return [...mean, ...s.months.map((m) => ({ mois: m.complete ? m.month : `${m.month} (incomplet)`, entrees: m.income, depenses: m.expenses, epargne: m.net }))];
+  },
   goals(doc) {
     return (doc.goals || []).map((g) => ({
       objectif: doc.complete === false ? `${g.label} (bilan incomplet)` : g.label,
@@ -243,6 +251,7 @@ export const shape = {
       mois: g.months_left,
       atteint: g.reached,
       par_mois: g.monthly_amount_eur,
+      epargne: doc.savings ? doc.savings.average_net_eur : null,
       taux_mensuel: g.monthly_rate === null || g.monthly_rate === undefined ? null : Math.round(g.monthly_rate * 100000) / 1000,
     }));
   },
@@ -428,6 +437,7 @@ const READS = {
   "perso-retraite": [["personal"], (d) => numbered(shape.retirement(d))],
   "perso-revenus": [["personal"], (d) => shape.taxIncome(d)],
   "perso-declaration": [["personal"], (d) => numbered(shape.taxChecks(d))],
+  "objectifs-savings": [["goals"], (d) => shape.savings(d)],
 };
 
 // What each write verb posts: the engine's verb and the body built from the form's data.
@@ -785,9 +795,15 @@ export function pageSpec(docs, o = {}) {
       title: "Objectifs", rows: { verb: "objectifs-list" },
       columns: [{ key: "objectif", title: "Objectif" }, { key: "cible", title: "Cible", ...EUR }, { key: "echeance", title: "Échéance" },
         { key: "net", title: "Net actuel", ...EUR }, { key: "ecart", title: "Écart", ...EUR }, { key: "mois", title: "Mois restants", num: true, digits: 0 },
-        { key: "atteint", title: "Atteint" }, { key: "par_mois", title: "Par mois", ...EUR }, { key: "taux_mensuel", title: "Croissance mensuelle", num: true, unit: "%", digits: 2 }],
+        { key: "atteint", title: "Atteint" }, { key: "par_mois", title: "Par mois", ...EUR }, { key: "epargne", title: "Épargne constatée", ...EUR }, { key: "taux_mensuel", title: "Croissance mensuelle", num: true, unit: "%", digits: 2 }],
       empty: "Aucun objectif : fixez-en un ci-dessous.",
       help: "Arithmétique sur vos chiffres : l'écart, et la somme ou la croissance mensuelle constante qui le comblerait. Pas une prévision, pas un conseil.",
+    },
+    savings: {
+      title: "Épargne constatée, selon Budget", rows: { verb: "objectifs-savings" },
+      columns: [{ key: "mois", title: "Mois" }, { key: "entrees", title: "Entrées", ...EUR }, { key: "depenses", title: "Dépenses", ...EUR }, { key: "epargne", title: "Épargne", ...EUR }],
+      empty: "L'app Budget n'a encore rien transmis.",
+      help: "Budget donne les totaux de chaque mois, sans les virements entre vos comptes. La moyenne porte sur les six derniers mois complets ; « Par mois », dans les objectifs, s'y compare. Les gains et les pertes des placements n'y sont pas.",
     },
     goalEntry: {
       kind: "form", title: "Fixer un objectif", submit: { verb: "goal-set" }, submitLabel: "Enregistrer l'objectif", wide: false,
@@ -957,7 +973,7 @@ export function pageSpec(docs, o = {}) {
       { id: "bilan", label: "Bilan", question: "Que vaut mon patrimoine, et comment a-t-il évolué ?", panels: bilan },
       { id: "comptes", label: "Comptes", question: "Que contient chaque compte, et quoi mettre à jour ?", panels: ["entry", ...(canImport ? [IMPORT_PANEL] : []), "accounts", "accountEntry", ...(peas.length ? ["peaEntry"] : []), "lines", ...(instruments.length ? ["sources", "sourceEntry"] : []), "collect", "collectEntry"] },
       { id: "immobilier", label: "Immobilier", question: "Que valent mes biens, et que reste-t-il à rembourser ?", panels: ["properties", "loans", "loanCurve", "propertyValue", "loanEntry", "loanRemove"] },
-      { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "goalEntry", "goalRemove"] },
+      { id: "revenus", label: "Revenus et objectifs", question: "Que m'ont rapporté mes actifs, et où en sont mes objectifs ?", panels: ["incomeBars", "incomeMonths", "incomeEntry", "incomeRecords", "incomeRemove", "goals", "savings", "goalEntry", "goalRemove"] },
       { id: "perso", label: "Réserve, retraite, impôts", question: "Ai-je de quoi tenir, quand puis-je partir, et que dois-je déclarer ?", panels: ["reserve", "reserveEntry", "retirement", "retirementEntry", "taxIncome", "taxChecks"] },
     ],
     status: { health: "/api/health" },
