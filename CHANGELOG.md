@@ -43,6 +43,7 @@ All notable changes to Patrimoine. Dates are ISO; the repo has no release tag ye
 
 ### Changed
 
+- The CI names its actions by their commit, and its token can only read the repo.
 - **Nothing is exchanged with Budget and Valeur contre cours until you say yes.** A common folder (`HUB_DATA`) was enough before. Aqueduc's
   prices keep their own setting, « Qui collecte les cours ? ».
 - The kit is 0.114.0 (0.61.1 before) and comes from its public repo, app-kit: `node setup.mjs --apply` needs no address any more. On a
